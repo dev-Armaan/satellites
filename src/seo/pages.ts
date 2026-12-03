@@ -301,6 +301,7 @@ export function directoryPage(d: Directory): string {
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">${jsonForScript({ '@context': 'https://schema.org', '@graph': graph })}</script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 ${d.stylesheets.map((href) => `    <link rel="stylesheet" href="${esc(href)}" />`).join('\n')}
   </head>
   <body class="doc-page">

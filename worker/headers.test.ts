@@ -29,6 +29,7 @@ async function headersFor(path: string): Promise<Headers> {
 
 const SECURITY = Object.fromEntries(Object.entries(SECURITY_HEADERS).map(([k, v]) => [k.toLowerCase(), v]))
 const IMMUTABLE = 'public, max-age=31536000, immutable'
+const ICON = 'public, max-age=86400'
 const CATALOG = 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400'
 const ADMIN = { 'x-robots-tag': 'noindex, nofollow', 'x-frame-options': 'DENY', 'cache-control': 'no-cache' }
 
@@ -45,6 +46,10 @@ const EXPECTED: [path: string, headers: Headers][] = [
   ['/data/catalog.json', { 'cache-control': CATALOG }],
   ['/data/catalog-names.json', { 'cache-control': CATALOG }],
   ['/og-default.png', { 'cache-control': 'public, max-age=86400, s-maxage=604800' }],
+  // Asked for by name on every visit and share: files, kept a day (scripts/build-icons.ts).
+  ['/favicon.ico', { 'cache-control': ICON }],
+  ['/apple-touch-icon.png', { 'cache-control': ICON }],
+  ['/apple-touch-icon-precomposed.png', { 'cache-control': ICON }],
   ['/admin', ADMIN],
   ['/admin.html', ADMIN],
 ]

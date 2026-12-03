@@ -27,6 +27,16 @@
 /og-default.png
   Cache-Control: public, max-age=86400, s-maxage=604800
 
+# The icons asked for by name (scripts/build-icons.ts): the mark changes rarely, so a browser keeps them a day.
+/favicon.ico
+  Cache-Control: public, max-age=86400
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+
+/apple-touch-icon-precomposed.png
+  Cache-Control: public, max-age=86400
+
 /admin
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY

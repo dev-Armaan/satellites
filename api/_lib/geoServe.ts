@@ -1,8 +1,8 @@
 /**
  * Reading the Meteosat frame cache for a visitor: what api/geo.ts and api/geo-frames.ts share.
  *
- * The store is Workers KV, where every read is counted. Two free layers stand in front of it, so a busy hour costs
- * little more than a quiet one:
+ * The store is Workers KV and R2 (worker/geoStore.ts), where every read is counted. Two free layers stand in front of
+ * it, so a busy hour costs little more than a quiet one:
  *  - the list of stored frames is kept for 10 seconds by the running Worker and for a minute in Cloudflare's cache
  *    (per data centre); it is read afresh, at most every 10 seconds, only when someone asks for a frame it does not
  *    name (a frame is listed two minutes after it is stored, so that is rare: geoFill.ts);

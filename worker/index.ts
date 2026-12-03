@@ -8,9 +8,10 @@
  * through the ASSETS binding (wrangler.jsonc).
  *
  * The Worker also keeps the Meteosat frame cache: `scheduled`
- * runs the fill once a minute (api/_lib/geoFill.ts), into the GEO_FRAMES KV namespace, and /api/geo and
- * /api/geo-frames read it. Without that binding (a fork that has not deployed yet) the two answer 503 and the fill
- * does nothing.
+ * runs the fill once a minute (api/_lib/geoFill.ts), into the GEO_FRAMES KV namespace and the GEO_TILES bucket
+ * (geoStore.ts says what is kept where), and /api/geo and /api/geo-frames read it. Without the namespace (a fork that
+ * has not deployed yet) the two answer 503 and the fill does nothing; without the bucket the tiles are in the
+ * namespace too.
  */
 import yoga from '../node_modules/satori/yoga.wasm'
 import resvg from '../node_modules/@resvg/resvg-wasm/index_bg.wasm'
@@ -49,6 +50,7 @@ import { panCacheQuery } from '../api/_lib/pan.js'
 import { cardCacheQuery } from '../api/_lib/share.js'
 import { handlePan } from '../api/pan.ts'
 import { handleSharePage } from '../api/s.ts'
+import { geoStore, type KvNamespace, type TileBucket } from './geoStore.ts'
 import { jpegCodec } from './jpegCodec.ts'
 import { route, type EdgeCache, type Routes } from './router.ts'
 
@@ -79,17 +81,12 @@ registerBundled({
   '_assets/og-default-plate.jpg': plate,
 })
 
-/** The parts of a Workers KV namespace the frame cache uses. */
-interface KvNamespace {
-  get(key: string, options: { type: 'text'; cacheTtl?: number }): Promise<string | null>
-  get(key: string, options: { type: 'arrayBuffer'; cacheTtl?: number }): Promise<ArrayBuffer | null>
-  put(key: string, value: string | ArrayBufferView, options?: { expirationTtl?: number }): Promise<void>
-}
-
 interface Env {
   ASSETS: Routes['assets']
   /** The Meteosat frame cache (wrangler.jsonc); absent until a deploy has created it */
   GEO_FRAMES?: KvNamespace
+  /** Its tiles (geoStore.ts); absent where no bucket is bound, and the tiles are then in GEO_FRAMES */
+  GEO_TILES?: TileBucket
   /** Another GeoServer than EUMETView's, for `wrangler dev` only (.dev.vars) */
   GEO_UPSTREAM?: string
 }
@@ -103,28 +100,18 @@ const edgeCache = (caches as unknown as { default: EdgeCache }).default
 
 const codec = jpegCodec(mozjpegDecoder, mozjpegEncoder)
 
-/**
- * The frame cache's store on KV. The state is read at most 30 seconds old (KV's shortest); a tile never changes, so a
- * data centre keeps the ones it has read for an hour.
- */
-const storeOf = (kv: KvNamespace): GeoStore => ({
-  getText: (key) => kv.get(key, { type: 'text', cacheTtl: 30 }),
-  getBytes: (key) => kv.get(key, { type: 'arrayBuffer', cacheTtl: 3600 }),
-  put: (key, value, ttlSeconds) => kv.put(key, value, ttlSeconds ? { expirationTtl: ttlSeconds } : undefined),
-})
-
 /** One store object per namespace, so what api/_lib/geoServe.ts remembers per store lasts as long as the Worker runs. */
 const stores = new WeakMap<KvNamespace, GeoStore>()
-function store(kv: KvNamespace): GeoStore {
+function store(kv: KvNamespace, bucket?: TileBucket): GeoStore {
   let s = stores.get(kv)
-  if (!s) stores.set(kv, (s = storeOf(kv)))
+  if (!s) stores.set(kv, (s = geoStore(kv, bucket)))
   return s
 }
 
 export default {
   fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
     const waitUntil = (work: Promise<unknown>) => ctx.waitUntil(work)
-    const geo: GeoServe | null = env.GEO_FRAMES ? { store: store(env.GEO_FRAMES), cache: edgeCache, waitUntil, encode: codec.encode } : null
+    const geo: GeoServe | null = env.GEO_FRAMES ? { store: store(env.GEO_FRAMES, env.GEO_TILES), cache: edgeCache, waitUntil, encode: codec.encode } : null
     return route(request, {
       assets: env.ASSETS,
       og: handleOg,
@@ -143,9 +130,9 @@ export default {
   /** Once a minute (wrangler.jsonc `triggers`): keep the frame cache full. Most minutes there is nothing to do. */
   scheduled(_event: unknown, env: Env, ctx: Context): void {
     if (!env.GEO_FRAMES) return
-    const run = runFill({ store: store(env.GEO_FRAMES), fetch: (url, init) => fetch(url, init), decode: codec.decode, geoserver: env.GEO_UPSTREAM || undefined }).then(
+    const run = runFill({ store: store(env.GEO_FRAMES, env.GEO_TILES), fetch: (url, init) => fetch(url, init), decode: codec.decode, geoserver: env.GEO_UPSTREAM || undefined }).then(
       (report) => {
-        if (report.ready.length || report.failed.length) console.log('[geo] fill', JSON.stringify(report))
+        if (report.ready.length || report.failed.length || report.dropped.length) console.log('[geo] fill', JSON.stringify(report))
       },
       (err: unknown) => console.error('[geo] fill failed', err),
     )

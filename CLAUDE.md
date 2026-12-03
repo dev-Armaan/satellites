@@ -36,6 +36,17 @@
   without one a build takes the binding from the Worker's LAST UPLOADED version, and a branch from before the frame
   cache uploads one that has none, after which every build fails ("a namespace with this account ID and title already
   exists", 2026-11-21), production's too. A build that fails that way: merge `main` into the branch.
+- The Cloudflare bill (Workers Paid, $5 a month) includes 10 million Worker requests, 30 million CPU ms and 1 GB of
+  KV; beyond that a million requests are $0.30 and a million CPU ms $0.02. A static file is free and never runs the
+  Worker. Everything in `run_worker_first` does, and so does every request no file matches, which is why
+  `/favicon.ico` and the Apple touch icons are files (`scripts/build-icons.ts`: they were 20,000 to 100,000 Worker
+  requests a day as 404s). Where the CPU went over nine days (2026-11-24 to 2026-12-02, 54 million ms): a third
+  Meteosat cuts (769,000 at ~25 ms; only 6% of `/api/geo` requests find their cut in the data centre's cache), a
+  third share cards (23,700 at ~800 ms, most of it resvg drawing the embedded photo), a fifth the light requests
+  (half of all requests are `/api/e`, one every 4 s a tab), 3.5% the fill. An instance serves only a handful of
+  requests, so most work runs cold (a cut is 6 ms warm, 33 ms cold). Usage by day: GraphQL
+  `workersInvocationsAdaptive` (sum `cpuTimeUs`, by `eventType`), `kvStorageAdaptiveGroups`, and the zone's
+  `httpRequestsAdaptiveGroups` by `requestSource` (the Worker's own cache reads and writes are rows there too).
 - Supabase project `etiebfmgepkcewkkbxwi`: use the Management API
   (`POST https://api.supabase.com/v1/projects/etiebfmgepkcewkkbxwi/database/query`; the session proxy adds the token).
   Do NOT use the Supabase MCP connector: it points at an unrelated project (`xcinlndzgpzjmvmeujor`).

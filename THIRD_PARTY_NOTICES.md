@@ -62,6 +62,6 @@ Meteosat data" and the year. Credit for each appears in the app and README.
 
 ## Brand
 
-`public/brand/*.svg`, `public/favicon.svg` and the wordmark in `api/_lib/wordmark.ts` are original to this project.
+`public/brand/*.svg`, `public/favicon.svg` (and the icons `scripts/build-icons.ts` draws from it) and the wordmark in `api/_lib/wordmark.ts` are original to this project.
 They are covered by the MIT license as code, but the "Watched" name and wordmark identify the official site at
 www.watched.earth: please don't use them to present a fork as the official site.

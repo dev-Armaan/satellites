@@ -37,6 +37,11 @@ const english = (notes: readonly (string | MessageRef)[]) => notes.map((n) => re
 let now: number
 const waterloo: Place = { label: 'Waterloo', ...WATERLOO, source: 'demo' }
 const tokyo: Place = { label: 'Tokyo', ...TOKYO, source: 'demo' }
+/**
+ * The MODIS imager the straggler tests hold back: Aqua. They used Terra until its science ended on 2026-12-01 and
+ * CelesTrak took it out of the active list, so the shipped catalog has no Terra passes to hold back.
+ */
+const MODIS = 27424
 
 function passesOf(norad: number, place: LatLon): Pass[] {
   const t = passTargetFor(getSatInfo(norad)!, getRow(norad)!)!
@@ -171,11 +176,11 @@ describe('computeReport', () => {
     expect(imaged[0].norad).toBe(43013)
     expect(imaged[0].captureId).toBe('VIIRS@day')
     expect(report.captures.map((c) => c.id)).toEqual(['VIIRS@day'])
-    // One call per (GIBS satellite, UTC day): NOAA-20, NOAA-21, Suomi NPP, Terra, Aqua over 7–8 days.
+    // One call per (GIBS satellite, UTC day): NOAA-20, NOAA-21, Suomi NPP, Aqua over 7–8 days.
     for (const c of calls) expect(c).toHaveLength(1)
-    expect(new Set(calls.flat())).toEqual(new Set([43013, 54234, 37849, 25994, 27424]))
-    expect(calls.length).toBeGreaterThanOrEqual(35)
-    expect(calls.length).toBeLessThanOrEqual(40)
+    expect(new Set(calls.flat())).toEqual(new Set([43013, 54234, 37849, 27424]))
+    expect(calls.length).toBeGreaterThanOrEqual(28)
+    expect(calls.length).toBeLessThanOrEqual(32)
     expect(report.notes).toEqual([])
   })
 
@@ -185,8 +190,8 @@ describe('computeReport', () => {
     imagery.weatherCaptures.mockImplementation((_place: LatLon, passes: Pass[], signal?: AbortSignal) => {
       const p = passes.find((x) => x.inSwath && x.sunElevationDeg > 5)
       if (!p) return Promise.resolve([])
-      // Terra's (MODIS) probes hang until aborted; everyone else answers at once.
-      if (p.norad === 25994) {
+      // Aqua's (MODIS) probes hang until aborted; everyone else answers at once.
+      if (p.norad === MODIS) {
         return new Promise((_, reject) =>
           signal?.addEventListener('abort', () => {
             aborted.push(p.norad)
@@ -194,14 +199,14 @@ describe('computeReport', () => {
           }),
         )
       }
-      return Promise.resolve([capture({ id: `G@${p.id}`, provider: 'gibs', platform: 'x', collection: 'gibs-modis-terra', norad: p.norad, datetime: p.tClosest, gsdM: 250 })])
+      return Promise.resolve([capture({ id: `G@${p.id}`, provider: 'gibs', platform: 'x', collection: 'gibs-viirs-noaa20', norad: p.norad, datetime: p.tClosest, gsdM: 375 })])
     })
     const t0 = performance.now()
     const report = await computeReport(waterloo, { now, budgetMs: 200 })
     const elapsed = performance.now() - t0
     const imagedSats = new Set(report.passes.filter((p) => p.verdict === 'imaged').map((p) => p.norad))
-    expect(imagedSats.has(25994)).toBe(false)
-    expect(imagedSats.size).toBe(4)
+    expect(imagedSats.has(MODIS)).toBe(false)
+    expect(imagedSats.size).toBe(3)
     // Nobody listens for late patches (no onUpdate): the stragglers are aborted at the budget.
     expect(aborted.length).toBeGreaterThan(0)
     expect(report.notes).toHaveLength(1)
@@ -220,11 +225,11 @@ describe('computeReport', () => {
     imagery.weatherCaptures.mockImplementation((_place: LatLon, passes: Pass[], signal?: AbortSignal) => {
       const p = passes.find((x) => x.inSwath && x.sunElevationDeg >= 5)
       if (!p) return Promise.resolve([])
-      // NOAA-20 (VIIRS): its latest day verifies, every earlier day hangs. Suomi NPP (VIIRS) and Terra
+      // NOAA-20 (VIIRS): its latest day verifies, every earlier day hangs. Suomi NPP (VIIRS) and Aqua
       // (MODIS) hang throughout. NOAA-21 answers "no data here".
       if (p.norad === 43013 && day(p.tClosest) === latest)
         return Promise.resolve([capture({ id: `VIIRS@${latest}`, provider: 'gibs', platform: 'noaa-20', collection: 'gibs-viirs-noaa20', norad: 43013, datetime: p.tClosest, gsdM: 375 })])
-      if (p.norad === 43013 || p.norad === 37849 || p.norad === 25994) return hang(signal)
+      if (p.norad === 43013 || p.norad === 37849 || p.norad === MODIS) return hang(signal)
       return Promise.resolve([])
     })
     const report = await computeReport(waterloo, { now, budgetMs: 200 })
@@ -237,7 +242,7 @@ describe('computeReport', () => {
     expect(ruleDays.length).toBeGreaterThan(0)
     for (const p of imaged) expect(Date.now() - p.tClosest > 86_400_000 || day(p.tClosest) === latest).toBe(true)
     expect(english(report.notes).some((n) => /slow to confirm .*VIIRS/.test(n))).toBe(true)
-    expect(english(report.notes).some((n) => /shown as likely/.test(n))).toBe(true) // Terra, Suomi NPP
+    expect(english(report.notes).some((n) => /shown as likely/.test(n))).toBe(true) // Aqua, Suomi NPP
   })
 
   it('patches the report upward when a straggler answers after the budget', async () => {
@@ -247,8 +252,8 @@ describe('computeReport', () => {
     imagery.weatherCaptures.mockImplementation(async (_place: LatLon, passes: Pass[]) => {
       const p = passes.find((x) => x.inSwath && x.sunElevationDeg > 5)
       if (!p) return []
-      if (p.norad === 25994) await gate // Terra answers late
-      return [capture({ id: `G@${p.id}`, provider: 'gibs', platform: 'terra', collection: 'gibs-modis-terra', norad: p.norad, datetime: p.tClosest, gsdM: 250 })]
+      if (p.norad === MODIS) await gate // Aqua answers late
+      return [capture({ id: `G@${p.id}`, provider: 'gibs', platform: 'aqua', collection: 'gibs-modis-aqua', norad: p.norad, datetime: p.tClosest, gsdM: 250 })]
     })
     const ctl = new AbortController()
     const updates: { imaged: number; notes: string[]; late?: number }[] = []
@@ -259,8 +264,8 @@ describe('computeReport', () => {
       onUpdate: (r) => updates.push({ imaged: r.counts.imaged, notes: english(r.notes), late: r.lateChecks }),
     })
     const before = report.counts.imaged
-    const terraBefore = report.passes.filter((p) => p.norad === 25994 && p.verdict === 'imaged').length
-    expect(terraBefore).toBe(0)
+    const aquaBefore = report.passes.filter((p) => p.norad === MODIS && p.verdict === 'imaged').length
+    expect(aquaBefore).toBe(0)
     // PH-02: the final report says its photo count can still grow while the stragglers probe.
     expect(report.lateChecks).toBeGreaterThan(0)
     release()
@@ -269,7 +274,7 @@ describe('computeReport', () => {
     // Upward only, one step at a time, and the delivered report is never mutated.
     updates.forEach((u, i) => expect(u.imaged).toBe(before + i + 1))
     expect(report.counts.imaged).toBe(before)
-    expect(report.passes.filter((p) => p.norad === 25994 && p.verdict === 'imaged')).toHaveLength(0)
+    expect(report.passes.filter((p) => p.norad === MODIS && p.verdict === 'imaged')).toHaveLength(0)
     expect(updates[updates.length - 1].notes.some((n) => /shown as likely/.test(n))).toBe(false)
     // …and the patch that settles the last straggler says the count is final.
     expect(updates[updates.length - 1].late ?? 0).toBe(0)
@@ -283,11 +288,11 @@ describe('computeReport', () => {
     imagery.weatherCaptures.mockImplementation(async (_place: LatLon, passes: Pass[]) => {
       const p = passes.find((x) => x.inSwath && x.sunElevationDeg > 5)
       if (!p) return []
-      if (p.norad === 25994) {
-        await gate // Terra answers late, with no data at the place
+      if (p.norad === MODIS) {
+        await gate // Aqua answers late, with no data at the place
         return []
       }
-      return [capture({ id: `G@${p.id}`, provider: 'gibs', platform: 'aqua', collection: 'gibs-modis-aqua', norad: p.norad, datetime: p.tClosest, gsdM: 250 })]
+      return [capture({ id: `G@${p.id}`, provider: 'gibs', platform: 'noaa-20', collection: 'gibs-viirs-noaa20', norad: p.norad, datetime: p.tClosest, gsdM: 375 })]
     })
     const ctl = new AbortController()
     const updates: { imaged: number; late?: number }[] = []

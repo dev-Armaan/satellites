@@ -22,13 +22,20 @@
     "run_worker_first": ["/", "/s/*", "/api/*", "/place", "/place/*"],
   },
   // The Meteosat frame cache (api/_lib/geoFill.ts): each frame is fetched from EUMETSAT once, by the timer below, and
-  // kept here as tiles that /api/geo cuts pictures from. The id is this site's namespace, named on purpose: without
+  // kept as tiles that /api/geo cuts pictures from. Here are the list of frames and the fill's state; the tiles
+  // are in the bucket below. The id is this site's namespace, named on purpose: without
   // one, wrangler takes the binding from the Worker's last uploaded version, and a branch from before the cache
   // uploads a version that has none. Every build after it then tried to create the namespace again and failed
   // ("a namespace with this account ID and title already exists", two preview builds on 2026-11-21); a production
   // deploy takes the same path. An id is not a secret and opens nothing outside this account. A fork removes the
   // `id` for its first deploy, which creates its own namespace, then writes that id here (docs/SELF-HOSTING.md).
   "kv_namespaces": [{ "binding": "GEO_FRAMES", "id": "850fcd2c858c4eaa806bd14401a57da5" }],
+  // The cache's tiles (worker/geoStore.ts): R2 bills the bytes that are there, where KV went on counting tiles that
+  // had expired (12 GB billed for 0.63 GB alive, 2026-12-03). The fill deletes a frame's tiles when it is done with
+  // the frame, and the bucket's own rule deletes any tile a day old, the net under that. A bucket is named in an
+  // account, not across Cloudflare: a fork makes one of this name, with that rule (docs/SELF-HOSTING.md has the two
+  // commands), or removes this line and keeps its tiles in the namespace above.
+  "r2_buckets": [{ "binding": "GEO_TILES", "bucket_name": "watched-geo-tiles" }],
   // Every minute; a run with nothing due reads one key and stops.
   "triggers": { "crons": ["* * * * *"] },
   // satori imports harfbuzzjs; the package's own loader compiles WebAssembly at runtime, which Workers refuse.

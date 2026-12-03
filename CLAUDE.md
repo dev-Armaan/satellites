@@ -255,8 +255,13 @@
   EUMETSAT wrote on 2026-11-17 that the app's visitors were far beyond fair use of its map service (each search asked
   it for a frame list and a 176 px picture per Meteosat: about 1,000 pictures a minute at the peak of 2026-11-15) and
   that it would throttle or block us; its measure is about one request a minute per layer. So the Worker's cron
-  fetches each frame ONCE (four 2048 px JPEG pieces a layer), keeps it about an hour as raw 512 px tiles in Workers KV
-  (`GEO_FRAMES`) and cuts every small picture (up to 176 px) itself; the app reads `/api/geo-frames` and `/api/geo`.
+  fetches each frame ONCE (four 2048 px JPEG pieces a layer), keeps it about an hour as raw 512 px tiles in an R2 bucket
+  (`GEO_TILES`; the list of frames and the fill's state are in Workers KV, `GEO_FRAMES`: `worker/geoStore.ts`) and cuts
+  every small picture (up to 176 px) itself; the app reads `/api/geo-frames` and `/api/geo`. The tiles left KV on
+  2026-12-03: KV billed 12 GB for 0.63 GB of live tiles, because keys that had expired were still counted (about a
+  day of them, 10 GB of writes). Nothing large and short-lived goes into KV with a time to live. R2 has none: the fill
+  deletes the tiles of every frame it is done with (`drop`, the state's `gone` list), and the bucket's rule
+  (`stray-tiles`: any `t/` object a day old) is only the net under it, so a tile the fill never deletes is a bug.
   Keep all of these true: nothing a visitor does may add a request to EUMETView except opening a frame (its 1024 px
   card, still direct, to `/geoserver/wms`): the globe never fetches a Meteosat frame ahead (`acquisition.ts coverPass`
   leads with a Sentinel-2 / Landsat photo or a daily mosaic, as the panel does; "not from GIBS" let Meteosat through),
@@ -269,7 +274,7 @@
   a Worker's 128 MB. KV is eventually consistent (up to a minute), which is why a frame is listed two minutes after
   it is stored and the fill keeps its own state key. The Worker stores no logs (Workers Logs would bill every
   request): what the fill's last 40 working runs saw is in that state, KV key `fill`, field `log` (read it with the
-  Cloudflare API: `…/storage/kv/namespaces/<id>/values/fill`). EUMETView publishes a frame 21–29 minutes after it
+  Cloudflare API: `…/storage/kv/namespaces/<id>/values/fill`; `dropped` names the frames whose tiles a run deleted). EUMETView publishes a frame 21–29 minutes after it
   is taken, and its cached list can lag minutes more (seen in the log on 2026-11-17), so every second read asks its tile service. `npm run dev` has no cache: the Meteosat rows say
   "No image just now" there; `npx wrangler dev --test-scheduled` has one (start a fill with `/__scheduled`, see
   docs/SELF-HOSTING.md). Cloud containers cannot reach EUMETView from `wrangler dev` (workerd ignores the proxy): set

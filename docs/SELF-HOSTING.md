@@ -111,13 +111,31 @@ loads no analytics script of its own.
 
 **Meteosat frames need the Worker.** EUMETSAT asks sites not to send each visitor's requests to its map service, so
 the Worker fetches each Meteosat frame once, on a timer (`triggers.crons` in `wrangler.jsonc`: every minute, most
-runs do nothing), keeps it about an hour in a Workers KV namespace and cuts every visitor's small picture from it
-(`api/_lib/geoFill.ts`, `api/geo.ts`). `wrangler.jsonc` names the namespace's binding (`GEO_FRAMES`) with the official site's namespace id, which no other
+runs do nothing), keeps it about an hour and cuts every visitor's small picture from it
+(`api/_lib/geoFill.ts`, `api/geo.ts`): the list of frames in a Workers KV namespace, the frame's tiles in an R2 bucket
+(`worker/geoStore.ts` says why two stores). `wrangler.jsonc` names the namespace's binding (`GEO_FRAMES`) with the official site's namespace id, which no other
 account can use: delete the `"id"` before your first `wrangler deploy`, which then creates a namespace for your
 account, and write that namespace's id in its place (`npx wrangler kv namespace list` prints it). With no id, a
 deploy takes the binding from the Worker's last uploaded version, and a branch that predates the cache leaves the
-next deploy without one. The fill writes an estimated half
-a million tiles a month, whatever the traffic, against the million writes Workers Paid includes. Under `npm run dev`,
+next deploy without one.
+
+The bucket (`GEO_TILES`, named `watched-geo-tiles` in `wrangler.jsonc`) is yours to make before the first deploy: turn R2
+on for your account in the dashboard (**Storage & databases > R2**; its first 10 GB are included, and the cache holds
+under 1 GB), then
+
+```bash
+npx wrangler r2 bucket create watched-geo-tiles --location weur
+npx wrangler r2 bucket lifecycle add watched-geo-tiles stray-tiles t/ --expire-days 1
+```
+
+The second command is the net under the fill: the fill deletes a frame's tiles itself when it is done with the frame
+(R2 has no time to live), and the rule deletes any tile a day old that a failed run left behind. Without R2, remove
+the `r2_buckets` line: the tiles are then kept in the KV namespace, with a time to live. That works, but KV's storage
+bill counted about a day of expired tiles (12 GB for a cache of 0.63 GB, on the official site in November 2026),
+which is why the official site moved them.
+
+The fill writes an estimated half
+a million tiles a month, whatever the traffic, against the million writes R2 includes (and Workers Paid includes for KV). Under `npm run dev`,
 which has no timer and no store, the two endpoints answer 503 and the Meteosat rows say "No image just now". To see
 them locally, run `npx wrangler dev --test-scheduled` after a build and start a
 fill by hand: `curl "http://localhost:8787/__scheduled?cron=*+*+*+*+*"`. A frame is listed two minutes after that.

@@ -30,7 +30,6 @@ const sats: typeof en = {
     // ── Weather satellites in polar orbit ──
     noaaViirs: `它的 VIIRS 成像儀掃描帶 3,040${NB}km 寬，每天涵蓋整個地球兩次。`,
     suomiNpp: `軌道上第一台 VIIRS 成像儀，從 2011${NB}年起持續掃描地面，掃描帶 3,040${NB}km 寬。`,
-    terra: `它的 MODIS 成像儀從 1999${NB}年起一直注視整個地球，一次涵蓋 2,330${NB}km 寬的範圍。`,
     aqua: `它的 MODIS 成像儀從 2002${NB}年起一直注視整個地球，一次涵蓋 2,330${NB}km 寬的範圍。`,
     metop: `歐洲的極軌氣象衛星，搭載的 AVHRR 成像儀掃描帶 2,900${NB}km 寬，每像素 1.1${NB}km。`,
     sentinel3: `它的 OLCI 儀器以 21${NB}個波段記錄陸地和海洋的顏色，掃描帶 1,270${NB}km 寬。`,

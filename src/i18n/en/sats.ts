@@ -35,9 +35,7 @@ export default ns('sats', {
     noaaViirs: 'Its VIIRS imager sweeps a 3,040 km swath, covering the whole planet twice a day.',
     /** Suomi NPP */
     suomiNpp: 'The first VIIRS imager in orbit, sweeping a 3,040 km swath since 2011.',
-    /** Terra: "has watched": the product's word for photographing (see the results' verdicts) */
-    terra: 'Its MODIS imager has watched the whole planet, 2,330 km at a time, since 1999.',
-    /** Aqua: as `terra`, a different year */
+    /** Aqua: "has watched": the product's word for photographing (see the results' verdicts) */
     aqua: 'Its MODIS imager has watched the whole planet, 2,330 km at a time, since 2002.',
     /** MetOp-B and MetOp-C: "at 1.1 km": its pixels are 1.1 km across */
     metop: 'European polar weather satellite; its AVHRR imager covers a 2,900 km swath at 1.1 km.',

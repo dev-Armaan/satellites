@@ -30,7 +30,6 @@ const sats: typeof en = {
     // ── Weather satellites in polar orbit ──
     noaaViirs: 'Son imageur VIIRS balaie une fauchée de 3\u202f040\u00a0km et couvre toute la planète deux fois par jour.',
     suomiNpp: 'Le premier imageur VIIRS mis en orbite, qui balaie une fauchée de 3\u202f040\u00a0km depuis 2011.',
-    terra: 'Son imageur MODIS observe toute la planète par fauchées de 2\u202f330\u00a0km depuis 1999.',
     aqua: 'Son imageur MODIS observe toute la planète par fauchées de 2\u202f330\u00a0km depuis 2002.',
     metop:
       'Satellite météo européen en orbite polaire\u202f; son imageur AVHRR couvre une fauchée de 2\u202f900\u00a0km, à 1,1\u00a0km par pixel.',

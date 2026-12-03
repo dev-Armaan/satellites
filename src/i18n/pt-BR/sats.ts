@@ -31,7 +31,6 @@ const sats: typeof en = {
 
     noaaViirs: 'O sensor VIIRS varre uma faixa de 3.040 km e cobre o planeta inteiro duas vezes por dia.',
     suomiNpp: 'O primeiro sensor VIIRS em órbita, que varre uma faixa de 3.040 km desde 2011.',
-    terra: 'O sensor MODIS observa o planeta inteiro, 2.330 km por vez, desde 1999.',
     aqua: 'O sensor MODIS observa o planeta inteiro, 2.330 km por vez, desde 2002.',
     metop: 'Satélite meteorológico europeu de órbita polar; o sensor AVHRR cobre uma faixa de 2.900 km com pixels de 1,1 km.',
     sentinel3: 'O instrumento OLCI capta a cor da terra e do oceano em 21 bandas, em uma faixa de 1.270 km.',

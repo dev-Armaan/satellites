@@ -27,7 +27,6 @@ const sats: typeof en = {
     noaaViirs: 'VIIRSイメージャーが観測幅3,040 kmで走査し、1日2回地球全体を覆う。',
     suomiNpp: '軌道に上がった最初のVIIRSイメージャーで、2011年から観測幅3,040 kmで走査している。',
     /** "has watched": the product's verb, 見る */
-    terra: 'MODISイメージャーが1999年から、観測幅2,330 kmで地球全体を見続けている。',
     aqua: 'MODISイメージャーが2002年から、観測幅2,330 kmで地球全体を見続けている。',
     metop: '欧州の極軌道気象衛星。AVHRRイメージャーは観測幅2,900 km、1ピクセル1.1 km。',
     sentinel3: 'OLCIセンサーが21バンドで陸と海の色を観測する。観測幅1,270 km。',

@@ -35,7 +35,6 @@ const sats: typeof en = {
     // ── Weather satellites in polar orbit ──
     noaaViirs: 'Der VIIRS-Sensor an Bord erfasst einen 3.040 km breiten Streifen und deckt so zweimal täglich den ganzen Planeten ab.',
     suomiNpp: 'Der erste VIIRS-Sensor im Orbit, der seit 2011 einen 3.040 km breiten Streifen erfasst.',
-    terra: 'Der MODIS-Sensor an Bord beobachtet seit 1999 den ganzen Planeten, in 2.330 km breiten Streifen.',
     aqua: 'Der MODIS-Sensor an Bord beobachtet seit 2002 den ganzen Planeten, in 2.330 km breiten Streifen.',
     metop:
       'Europäischer Wettersatellit auf polarer Bahn; der AVHRR-Sensor an Bord erfasst einen 2.900 km breiten Streifen mit 1,1 km pro Pixel.',

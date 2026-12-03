@@ -38,7 +38,6 @@ const sats: typeof en = {
     // ── Weather satellites in polar orbit ──
     noaaViirs: 'A műhold VIIRS képalkotója 3040\u00a0km széles sávot pásztáz, és naponta kétszer lefedi az egész bolygót.',
     suomiNpp: 'Az első pályára állított VIIRS képalkotó: 2011 óta pásztáz 3040\u00a0km széles sávot.',
-    terra: 'A műhold MODIS képalkotója 1999 óta figyeli az egész bolygót, egyszerre 2330\u00a0km széles sávban.',
     aqua: 'A műhold MODIS képalkotója 2002 óta figyeli az egész bolygót, egyszerre 2330\u00a0km széles sávban.',
     metop: 'Európai, poláris pályán keringő időjárási műhold; az AVHRR nevű képalkotója 2900\u00a0km széles sávot fed le, 1,1\u00a0km-es képpontokkal.',
     sentinel3: 'A műhold OLCI műszere 21\u00a0csatornán rögzíti a szárazföld és az óceán színét, 1270\u00a0km széles sávban.',

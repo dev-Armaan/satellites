@@ -41,7 +41,6 @@ const sats: typeof en = {
     noaaViirs: 'VIIRS görüntüleyicisi 3.040 km’lik bir şeridi tarar ve bütün gezegeni günde iki kez kapsar.',
     suomiNpp: 'Yörüngedeki ilk VIIRS görüntüleyicisi: 2011’den beri 3.040 km’lik bir şeridi tarıyor.',
     /** §3.13, word for word */
-    terra: 'MODIS görüntüleyicisi 1999’dan beri bütün gezegeni her seferinde 2.330 km’lik bir şeritle izliyor.',
     aqua: 'MODIS görüntüleyicisi 2002’den beri bütün gezegeni her seferinde 2.330 km’lik bir şeritle izliyor.',
     /** "at 1.1 km": pixels 1.1 km across */
     metop: 'Kutupsal yörüngedeki Avrupa meteoroloji uydusu; AVHRR görüntüleyicisi 2.900 km’lik bir şeridi 1,1 km’lik piksellerle kapsar.',

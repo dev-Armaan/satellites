@@ -28,7 +28,6 @@ const sats: typeof en = {
 
     noaaViirs: 'Su sensor VIIRS escanea una franja de 3040 km y cubre todo el planeta dos veces al día.',
     suomiNpp: 'Su sensor VIIRS, el primero en órbita, escanea una franja de 3040 km desde 2011.',
-    terra: 'Su sensor MODIS ha observado todo el planeta, en franjas de 2330 km, desde 1999.',
     aqua: 'Su sensor MODIS ha observado todo el planeta, en franjas de 2330 km, desde 2002.',
     metop: 'Satélite meteorológico europeo de órbita polar; su sensor AVHRR cubre una franja de 2900 km con píxeles de 1,1 km.',
     sentinel3: 'Su instrumento OLCI capta el color de la tierra y del océano en 21 bandas, en una franja de 1270 km.',

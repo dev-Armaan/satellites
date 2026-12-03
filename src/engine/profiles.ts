@@ -13,6 +13,9 @@
  *    (src/i18n/en/sats.ts) and a profile names its own by key: this table is loaded by the orbit-catalog worker at
  *    boot, which shows no words, and the pass view reads the blurb in the visitor's language (`profileBlurb`).
  *  - Display names, operators and agencies are proper names: the same in every language (shares carry them).
+ *  - A satellite that stops imaging leaves this table, or the app would show its passes as likely pictures. Terra
+ *    left when NASA ended its science (2026-12-01); its GIBS layer stays in src/imagery/gibs.ts for the shares that
+ *    hold one of its pictures.
  *
  * Resolution order: an exact NORAD id wins; otherwise the FIRST matching name pattern in table order.
  * Every catalog object that matches nothing is category 'other' (ambient only).
@@ -116,16 +119,6 @@ export const PROFILES: readonly (SatProfile & { blurb: SatBlurb })[] = [
     resolutionM: 375,
     gibs: { collection: 'gibs-viirs-snpp', layer: 'VIIRS_SNPP_CorrectedReflectance_TrueColor', kind: 'daily' },
     blurb: 'suomiNpp',
-  },
-  {
-    norad: [25994],
-    displayName: 'Terra',
-    operator: 'NASA',
-    category: 'weather-leo',
-    swathKm: 2330,
-    resolutionM: 250,
-    gibs: { collection: 'gibs-modis-terra', layer: 'MODIS_Terra_CorrectedReflectance_TrueColor', kind: 'daily' },
-    blurb: 'terra',
   },
   {
     norad: [27424],

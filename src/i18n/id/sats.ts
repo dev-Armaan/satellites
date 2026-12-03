@@ -23,7 +23,6 @@ const sats: typeof en = {
     // ── Weather satellites in polar orbit ──
     noaaViirs: 'Sensor VIIRS-nya memindai dengan sapuan selebar 3.040 km, mencakup seluruh planet dua kali sehari.',
     suomiNpp: 'Sensor VIIRS pertama di orbit, memindai dengan sapuan selebar 3.040 km sejak 2011.',
-    terra: 'Sensor MODIS-nya mengawasi seluruh planet sejak 1999, selebar 2.330 km per lintasan.',
     aqua: 'Sensor MODIS-nya mengawasi seluruh planet sejak 2002, selebar 2.330 km per lintasan.',
     metop: 'Satelit cuaca Eropa di orbit kutub; sensor AVHRR-nya memindai dengan sapuan selebar 2.900 km dan piksel 1,1 km.',
     sentinel3: 'Sensor OLCI-nya merekam warna daratan dan laut pada 21 kanal, dengan sapuan selebar 1.270 km.',

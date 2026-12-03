@@ -24,7 +24,6 @@ const sats: typeof en = {
     // ── Weather satellites in polar orbit ──
     noaaViirs: 'Cảm biến VIIRS quét dải rộng 3.040 km, phủ toàn bộ hành tinh hai lần mỗi ngày.',
     suomiNpp: 'Cảm biến VIIRS đầu tiên trên quỹ đạo, quét dải rộng 3.040 km từ năm 2011.',
-    terra: 'Cảm biến MODIS đã quan sát toàn bộ hành tinh, mỗi lần một dải 2.330 km, từ năm 1999.',
     aqua: 'Cảm biến MODIS đã quan sát toàn bộ hành tinh, mỗi lần một dải 2.330 km, từ năm 2002.',
     metop: 'Vệ tinh khí tượng quỹ đạo cực của châu Âu; cảm biến AVHRR phủ dải quét 2.900 km với độ phân giải 1,1 km.',
     sentinel3: 'Thiết bị OLCI ghi lại màu sắc của đất liền và đại dương ở 21 kênh, trên dải quét 1.270 km.',

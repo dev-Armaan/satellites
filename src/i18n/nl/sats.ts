@@ -31,7 +31,6 @@ const sats: typeof en = {
     /** nl.md §2, word for word */
     suomiNpp: 'De eerste VIIRS-camera in een baan om de aarde, die sinds 2011 een strook van 3.040 km bestrijkt.',
     /** nl.md §2, word for word: present tense with `sinds` */
-    terra: 'De MODIS-camera kijkt sinds 1999 naar de hele planeet, 2.330 km tegelijk.',
     aqua: 'De MODIS-camera kijkt sinds 2002 naar de hele planeet, 2.330 km tegelijk.',
     metop: 'Europese weersatelliet in een polaire baan; de AVHRR-camera bestrijkt een strook van 2.900 km met 1,1 km per pixel.',
     sentinel3: 'Het instrument OLCI legt de kleur van land en oceaan vast in 21 banden, over een strook van 1.270 km.',

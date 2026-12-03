@@ -23,7 +23,6 @@ const sats: typeof en = {
     // ── Weather satellites in polar orbit ──
     noaaViirs: '它的 VIIRS 成像仪扫过 3,040 km 宽的成像带，每天覆盖整个地球两次。',
     suomiNpp: '轨道上的第一台 VIIRS 成像仪，自2011年起以 3,040 km 的幅宽扫描地面。',
-    terra: '自1999年起，它的 MODIS 成像仪一直以 2,330 km 的幅宽注视整个地球。',
     aqua: '自2002年起，它的 MODIS 成像仪一直以 2,330 km 的幅宽注视整个地球。',
     metop: '欧洲的极轨气象卫星；搭载的 AVHRR 成像仪幅宽 2,900 km，每像素 1.1 km。',
     sentinel3: '它的 OLCI 仪器以 21 个波段记录陆地和海洋的颜色，幅宽 1,270 km。',

@@ -31,7 +31,6 @@ const sats: typeof en = {
     noaaViirs: 'VIIRS 이미저가 관측 폭 3,040 km를 훑으며 하루 두 번 지구 전체를 덮는다.',
     suomiNpp: '궤도에 오른 첫 VIIRS 이미저로, 2011년부터 관측 폭 3,040 km를 훑어 왔다.',
     /** "has watched": the product's verb, 지켜봐 왔다 */
-    terra: 'MODIS 이미저는 1999년부터 한 번에 2,330 km씩 지구 전체를 지켜봐 왔다.',
     aqua: 'MODIS 이미저는 2002년부터 한 번에 2,330 km씩 지구 전체를 지켜봐 왔다.',
     /** "at 1.1 km": its pixels */
     metop: '유럽의 극궤도 기상위성: AVHRR 이미저, 관측 폭 2,900 km, 픽셀 1.1 km.',

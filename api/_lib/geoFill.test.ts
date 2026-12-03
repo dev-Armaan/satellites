@@ -8,10 +8,15 @@ const FCI = 'mtg_fd:rgb_geocolour'
 const NAT = 'msg_iodc:rgb_naturalenhncd'
 const IR = 'msg_iodc:ir108'
 
-/** The store as a Map, counting what is written. */
-function memoryStore() {
+/**
+ * The store as a Map, counting what is written. `keeps`: a store with no time to live (R2), which has `drop`; each
+ * call's keys are in `drops`, and `refuse.drop` makes the next calls fail.
+ */
+function memoryStore(keeps = false) {
   const map = new Map<string, string | Uint8Array>()
   const puts: string[] = []
+  const drops: string[][] = []
+  const refuse = { drop: false }
   const store: GeoStore = {
     getText: async (k) => (map.get(k) as string | undefined) ?? null,
     getBytes: async (k) => {
@@ -22,8 +27,17 @@ function memoryStore() {
       puts.push(k)
       map.set(k, v)
     },
+    ...(keeps
+      ? {
+          drop: async (keys: string[]) => {
+            if (refuse.drop) throw new Error('bucket busy')
+            drops.push(keys)
+            for (const k of keys) map.delete(k)
+          },
+        }
+      : {}),
   }
-  return { store, map, puts }
+  return { store, map, puts, drops, refuse }
 }
 
 const caps = (newest: string) => `<Layer><Dimension name="time" default="${newest}" units="ISO8601" nearestValue="1">2024-09-23T00:00:00.000Z/${newest.replace('Z', '.000Z')}/PT10M</Dimension></Layer>`
@@ -33,10 +47,10 @@ const flat = new Map<number, Uint8Array>()
 const pixels = (v: number) => flat.get(v) ?? (flat.set(v, new Uint8Array(PIECE_PX * PIECE_PX * 3).fill(v)), flat.get(v)!)
 
 /** EUMETView as the fill sees it: each layer's newest frame, and pieces whose one byte says how bright they are. */
-function world(newest: Record<string, string>, opts: { fail?: (url: URL) => boolean; level?: (url: URL) => number; staleList?: Record<string, string> } = {}) {
+function world(newest: Record<string, string>, opts: { fail?: (url: URL) => boolean; level?: (url: URL) => number; staleList?: Record<string, string>; keeps?: boolean } = {}) {
   const calls: URL[] = []
   let now = 0
-  const s = memoryStore()
+  const s = memoryStore(opts.keeps)
   const deps: FillDeps = {
     store: s.store,
     now: () => now,
@@ -70,6 +84,8 @@ function world(newest: Record<string, string>, opts: { fail?: (url: URL) => bool
 
 const NOON = T('2026-11-17T09:00:00Z') // day over the whole of Meteosat-9's disc but its far east
 const frames = (w: ReturnType<typeof world>) => parseFrames(w.map.get(FRAMES_KEY) as string)
+/** What the fill keeps for itself, as stored. */
+const state = (w: ReturnType<typeof world>) => JSON.parse(w.map.get('fill') as string) as { gone?: { layer: string; t: number; at: number }[]; log: { at: string; dropped?: string[] }[] }
 
 describe('the newest frame a layer lists', () => {
   it('is the end of its time dimension, however that is written', () => {
@@ -265,5 +281,88 @@ describe('filling the frame cache', () => {
     w.at(NOON + 70 * MIN)
     await runFill(w.deps)
     expect(frames(w).layers[FCI].map((x) => x.t)).toEqual([T('2026-11-17T09:50:00Z')])
+    // This store has a time to live: the tiles go by themselves, and the fill notes nothing for removal.
+    expect(state(w).gone).toBeUndefined()
+  })
+})
+
+describe('filling a store that keeps tiles until told', () => {
+  const NEWEST = { [FCI]: '2026-11-17T08:40:00Z', [NAT]: '2026-11-17T08:30:00Z', [IR]: '2026-11-17T08:30:00Z' }
+  const tilesOf = (w: ReturnType<typeof world>, layer: string, time: string) => [...w.map.keys()].filter((k) => k.startsWith(`t/${layer}/${time}/`))
+  /** Meteosat-12's north-east quarter of the 08:40 frame: its second piece, so the first is stored before it fails. */
+  const secondPiece = (u: URL) => u.searchParams.get('layers') === FCI && u.searchParams.get('time') === '2026-11-17T08:40:00Z' && u.searchParams.get('bbox')!.startsWith('0.000000,0.000000')
+
+  it('takes a frame’s tiles out two minutes after it stops being cut, and not before', async () => {
+    const w = world(NEWEST, { keeps: true })
+    w.at(NOON)
+    await runFill(w.deps)
+    const f = frames(w).layers[FCI][0]
+    expect(tilesOf(w, FCI, '2026-11-17T08:40:00Z').length).toBe(64)
+    // A minute after it can no longer be cut: forgotten, noted, its tiles still there (a cut begun in time ends well).
+    w.at(f.exp + MIN)
+    const early = await runFill(w.deps)
+    expect(early.dropped).toEqual([])
+    expect(frames(w).layers[FCI]).toEqual([])
+    expect(state(w).gone).toEqual([{ layer: FCI, t: f.t, at: f.exp + 2 * MIN }])
+    expect(tilesOf(w, FCI, '2026-11-17T08:40:00Z').length).toBe(64)
+    // Two minutes later the next run that works removes them, in one call, and has nothing left to remember.
+    w.at(f.exp + 3 * MIN)
+    const late = await runFill(w.deps)
+    expect(late.dropped).toEqual([`${FCI}@2026-11-17T08:40:00.000Z`])
+    expect(tilesOf(w, FCI, '2026-11-17T08:40:00Z')).toEqual([])
+    expect(w.drops.length).toBe(1)
+    expect(w.drops[0].length).toBe(64)
+    expect(state(w).gone).toBeUndefined()
+    expect(state(w).log.at(-1)?.dropped).toEqual([`${FCI}@08:40`])
+    // Meteosat-9's frames have 20 minutes more: untouched.
+    expect(tilesOf(w, IR, '2026-11-17T08:30:00Z').length).toBe(64)
+  })
+
+  it('takes out what was stored of a frame a newer one overtook', async () => {
+    const w = world({ ...NEWEST }, { keeps: true, fail: secondPiece })
+    w.at(NOON)
+    await runFill(w.deps)
+    // One piece of the four is in the store when the frame's second piece fails.
+    expect(tilesOf(w, FCI, '2026-11-17T08:40:00Z').length).toBe(16)
+    w.newest[FCI] = '2026-11-17T08:50:00Z'
+    w.at(NOON + 10 * MIN)
+    const report = await runFill(w.deps)
+    expect(report.ready).toEqual([`${FCI}@2026-11-17T08:50:00.000Z`])
+    expect(report.dropped).toEqual([`${FCI}@2026-11-17T08:40:00.000Z`])
+    expect(tilesOf(w, FCI, '2026-11-17T08:40:00Z')).toEqual([])
+    expect(tilesOf(w, FCI, '2026-11-17T08:50:00Z').length).toBe(64)
+  })
+
+  it('takes out what was stored of a frame it gives up on, naming every tile the frame could have', async () => {
+    const w = world(NEWEST, { keeps: true, fail: secondPiece })
+    let last: Awaited<ReturnType<typeof runFill>> | undefined
+    for (let m = 0; m < 6; m++) {
+      w.at(NOON + m * MIN)
+      last = await runFill(w.deps)
+    }
+    expect(last?.failed.some((f) => f.includes('gave up'))).toBe(true)
+    expect(last?.dropped).toEqual([`${FCI}@2026-11-17T08:40:00.000Z`])
+    expect(tilesOf(w, FCI, '2026-11-17T08:40:00Z')).toEqual([])
+    // All 64, not the 16 the state knew of: a tile written by a run that died is named too.
+    expect(w.drops.at(-1)?.length).toBe(64)
+  })
+
+  it('tries again at the next run when the store refuses, without failing the run', async () => {
+    const w = world(NEWEST, { keeps: true })
+    w.at(NOON)
+    await runFill(w.deps)
+    const f = frames(w).layers[FCI][0]
+    w.refuse.drop = true
+    w.at(f.exp + 3 * MIN)
+    const refused = await runFill(w.deps)
+    expect(refused.dropped).toEqual([])
+    expect(refused.failed).toEqual(['drop bucket busy'])
+    expect(state(w).gone).toEqual([{ layer: FCI, t: f.t, at: f.exp + 2 * MIN }])
+    expect(tilesOf(w, FCI, '2026-11-17T08:40:00Z').length).toBe(64)
+    w.refuse.drop = false
+    w.at(f.exp + 4 * MIN)
+    expect((await runFill(w.deps)).dropped).toEqual([`${FCI}@2026-11-17T08:40:00.000Z`])
+    expect(tilesOf(w, FCI, '2026-11-17T08:40:00Z')).toEqual([])
+    expect(state(w).gone).toBeUndefined()
   })
 })

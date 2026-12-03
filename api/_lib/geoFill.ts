@@ -23,23 +23,35 @@
  *    next one awaited. Never a tight loop.
  *  - A daylight product is black where the sun is down. A piece wholly in the dark is not fetched, and a tile with
  *    nothing in it is not stored: fewer requests there, fewer writes here.
- *  - A frame is listed only two minutes after its last tile is stored: the store (Workers KV) takes up to a minute to
- *    show a new value everywhere, and a frame is never listed before it can be cut anywhere.
+ *  - A frame is listed only two minutes after its last tile is stored: Workers KV takes up to a minute to show a new
+ *    value everywhere, and a frame is never listed before it can be cut anywhere. (Where the tiles are in R2 they
+ *    can be read at once; the wait is kept, because where they are in KV it is needed.)
  *  - Runs must not overlap (a slow download can outlast the minute): a run that has pieces to fetch says so in the
  *    stored state first, and a run that finds that note leaves at once.
- *  - Tiles expire by themselves (the store's own time to live): a frame is kept while it can still be among the
- *    newest four its layer lists, and the state forgets it a little before the tiles go.
+ *  - A frame is kept while it can still be among the newest four its layer lists, and the state forgets it a little
+ *    before its tiles go. In a store with a time to live (Workers KV) the tiles then expire by themselves. In one
+ *    that keeps everything until told (R2, where the tiles are: worker/geoStore.ts says why) the fill takes them
+ *    out itself (`drop`), two minutes after the frame stops being cut: a frame it forgets, one it gave up on and one
+ *    a newer frame overtook are noted in the state (`gone`) and their tiles removed by the next run that works, and
+ *    again by the one after if that fails. Every tile a frame could have is named, not only those the state knows
+ *    of, so a tile written by a run that then died goes too.
  *
  * Costs on Cloudflare, by design: a piece is decoded once (WebAssembly, ~80 ms) instead of per visitor; about 50
  * tile writes a frame and two or three state writes; nothing is read or written in a minute with nothing due.
  */
-import { CACHE_LAYERS, NO_TILES, PIECE_COUNT, PIECE_PX, TILE_BYTES, TILE_PX, pieceRect, pieceUrl, sunElevation, tileKey, withTile, type CacheLayer } from './geoGrid.js'
+import { CACHE_LAYERS, NO_TILES, PIECE_COUNT, PIECE_PX, TILES, TILE_BYTES, TILE_PX, pieceRect, pieceUrl, sunElevation, tileKey, withTile, type CacheLayer } from './geoGrid.js'
 
-/** The store the cache lives in: Workers KV on Cloudflare (worker/index.ts), a Map in tests. */
+/** The store the cache lives in: Workers KV and R2 on Cloudflare (worker/geoStore.ts), a Map in tests. */
 export interface GeoStore {
   getText(key: string): Promise<string | null>
   getBytes(key: string): Promise<ArrayBuffer | null>
+  /** `ttlSeconds`: how long a tile is needed. A store with a time to live forgets it then; one without has `drop`. */
   put(key: string, value: string | Uint8Array, ttlSeconds?: number): Promise<void>
+  /**
+   * Take tiles out, whether or not each is there. Only a store that keeps tiles until told has this: the fill then
+   * removes the tiles of every frame it is done with (see the header). Rejects when the store could not do it.
+   */
+  drop?(keys: string[]): Promise<void>
 }
 
 export const GEOSERVER = 'https://view.eumetsat.int/geoserver'
@@ -89,8 +101,17 @@ interface FillState {
   layers: Record<string, FillLayer>
   /** The frames document as last written */
   pub: string
+  /** Frames the fill is done with, whose tiles are still to be taken out (only where the store has `drop`) */
+  gone?: GoneFrame[]
   /** What the last runs that did anything saw, oldest first */
   log?: RunNote[]
+}
+
+/** A frame whose tiles go once `at` has passed. */
+interface GoneFrame {
+  layer: string
+  t: number
+  at: number
 }
 
 /** One run, for whoever reads the state later: when, which lists it read and what each named, and how it went. */
@@ -101,6 +122,8 @@ interface RunNote {
   fetched: number
   ready: string[]
   failed: string[]
+  /** Frames whose tiles this run took out of the store: "<layer>@<frame time, HH:MM>" */
+  dropped?: string[]
 }
 const LOG_KEPT = 40
 
@@ -109,6 +132,13 @@ export const LISTED_FRAMES = 4
 /** A frame is kept while it can be listed, plus the time a list stays in a browser. */
 const frameTtlMs = (l: CacheLayer) => (LISTED_FRAMES * l.stepMin + 25) * 60_000
 const EXP_MARGIN_MS = 2 * 60_000
+/**
+ * Frames noted for removal at most. In normal running a handful wait; the list only grows while the store refuses
+ * every removal, and what falls off its end is left to the bucket's own rule (a day: docs/SELF-HOSTING.md).
+ */
+const GONE_KEPT = 200
+/** Tiles named in one removal: R2 takes 1,000 keys a call. */
+const DROP_BATCH = 1000
 /** A frame is listed this long after it is whole (see the header). */
 export const LIST_DELAY_MS = 120_000
 /** A listed frame can still be cut for at least this long: longer than a browser keeps a list. */
@@ -157,6 +187,8 @@ export interface FillReport {
   /** Frames made whole by this run: "<layer>@<time>" */
   ready: string[]
   failed: string[]
+  /** Frames whose tiles this run took out of the store: "<layer>@<time>" */
+  dropped: string[]
 }
 
 function parseState(text: string | null): FillState {
@@ -246,6 +278,31 @@ async function fetchPiece(deps: FillDeps, l: CacheLayer, piece: number, t: numbe
   return res.arrayBuffer()
 }
 
+/** Every tile a frame could have, stored or not. */
+function frameTileKeys(layer: string, t: number): string[] {
+  const keys: string[] = []
+  for (let row = 0; row < TILES; row++) for (let col = 0; col < TILES; col++) keys.push(tileKey(layer, t, row, col))
+  return keys
+}
+
+/**
+ * Take out the tiles of the frames whose time has come, and say which frames are still to go: those not yet due, and
+ * all of the due ones if the store refused (the next run that works tries again). Never throws.
+ */
+async function dropGone(store: GeoStore, gone: GoneFrame[], now: number, report: FillReport): Promise<GoneFrame[]> {
+  const due = gone.filter((g) => g.at <= now)
+  if (!due.length || !store.drop) return gone
+  const keys = due.flatMap((g) => frameTileKeys(g.layer, g.t))
+  try {
+    for (let i = 0; i < keys.length; i += DROP_BATCH) await store.drop(keys.slice(i, i + DROP_BATCH))
+  } catch (err) {
+    report.failed.push(`drop ${err instanceof Error ? err.message : String(err)}`)
+    return gone
+  }
+  for (const g of due) report.dropped.push(`${g.layer}@${new Date(g.t).toISOString()}`)
+  return gone.filter((g) => g.at > now)
+}
+
 /** One decoded piece into the store, as the tiles that hold anything. */
 async function storePiece(deps: FillDeps, l: CacheLayer, f: PendingFrame, piece: number, img: { data: Uint8Array | Uint8ClampedArray; width: number; height: number }): Promise<void> {
   if (img.width !== PIECE_PX || img.height !== PIECE_PX) throw new Error(`piece ${piece}: ${img.width}×${img.height}`)
@@ -319,13 +376,16 @@ export async function runFill(deps: FillDeps): Promise<FillReport> {
   const now = deps.now ?? Date.now
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
   const t0 = now()
-  const report: FillReport = { polled: [], fetched: 0, ready: [], failed: [] }
+  const report: FillReport = { polled: [], fetched: 0, ready: [], failed: [], dropped: [] }
   const state = parseState(await deps.store.getText(FILL_KEY))
   if (state.lease > t0) return { ...report, skipped: 'lease' }
   const layers = Object.values(CACHE_LAYERS)
   for (const l of layers) state.layers[l.layer] ??= { pollAt: 0, newest: 0, ready: [] }
   const of = (l: CacheLayer) => state.layers[l.layer]
   if (!layers.some((l) => of(l).pollAt <= t0 || of(l).pending)) return { ...report, skipped: 'idle' }
+  // Frames this run is done with. Noted only where the store keeps tiles until told; elsewhere they expire.
+  const gone: GoneFrame[] = deps.store.drop ? [...(state.gone ?? [])] : []
+  const forget = (l: CacheLayer, t: number, at: number) => void (deps.store.drop && gone.push({ layer: l.layer, t, at }))
 
   // ── is there a new frame? ──
   const lists: string[] = []
@@ -350,6 +410,7 @@ export async function runFill(deps: FillDeps): Promise<FillReport> {
           st.newest = newest
           st.misses = 0
           // An unfinished older frame gives way: the newest is the one people are shown.
+          if (st.pending) forget(l, st.pending.t, t0)
           st.pending = { t: newest, got: 0, tiles: NO_TILES, tries: 0, exp: t0 + frameTtlMs(l) - EXP_MARGIN_MS }
           // The next frame is a step later and is published no sooner than the lag after that.
           st.pollAt = Math.max(t0 + POLL_AGAIN_MS, newest + l.stepMin * 60_000 + PUBLISH_LAG_MS)
@@ -379,6 +440,7 @@ export async function runFill(deps: FillDeps): Promise<FillReport> {
         report.ready.push(`${l.layer}@${new Date(f.t).toISOString()}`)
       } else if (f.tries >= MAX_TRIES) {
         st.pending = undefined
+        forget(l, f.t, now())
         report.failed.push(`${l.layer} gave up on ${new Date(f.t).toISOString()}`)
       }
     }
@@ -386,9 +448,27 @@ export async function runFill(deps: FillDeps): Promise<FillReport> {
 
   // ── forget what has expired, and say what there is ──
   const end = now()
-  for (const l of layers) of(l).ready = of(l).ready.filter((f) => f.exp > end).slice(0, 2 * LISTED_FRAMES)
+  for (const l of layers) {
+    const kept = of(l).ready.filter((f) => f.exp > end).slice(0, 2 * LISTED_FRAMES)
+    // A frame is cut until `exp`; its tiles stay the margin longer, as they do where they expire by themselves.
+    for (const f of of(l).ready) if (!kept.includes(f)) forget(l, f.t, f.exp + EXP_MARGIN_MS)
+    of(l).ready = kept
+  }
+  const waiting = (await dropGone(deps.store, gone, end, report)).slice(-GONE_KEPT)
+  state.gone = waiting.length ? waiting : undefined
   state.lease = 0
-  state.log = [...(state.log ?? []), { at: new Date(t0).toISOString(), lists: lists.sort(), fetched: report.fetched, ready: report.ready, failed: report.failed.map((f) => f.slice(0, 120)) }].slice(-LOG_KEPT)
+  const hmOf = (frame: string) => `${frame.slice(0, frame.indexOf('@'))}@${frame.slice(-13, -8)}`
+  state.log = [
+    ...(state.log ?? []),
+    {
+      at: new Date(t0).toISOString(),
+      lists: lists.sort(),
+      fetched: report.fetched,
+      ready: report.ready,
+      failed: report.failed.map((f) => f.slice(0, 120)),
+      ...(report.dropped.length ? { dropped: report.dropped.map(hmOf) } : {}),
+    },
+  ].slice(-LOG_KEPT)
   const doc: FramesDoc = { v: 1, layers: Object.fromEntries(layers.map((l) => [l.layer, of(l).ready])) }
   const pub = JSON.stringify(doc)
   if (pub !== state.pub) {

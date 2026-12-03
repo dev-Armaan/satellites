@@ -94,14 +94,38 @@ export async function cardSvg(element: ReactElement, { width, height, fonts }: R
   return satori(element, { width, height, fonts: [...fonts, ...own], graphemeImages })
 }
 
-export async function renderCardPng(element: ReactElement, options: RenderOptions): Promise<Uint8Array> {
+/** resvg's picture of a card (the package exports no name for it). */
+type Drawn = ReturnType<InstanceType<typeof Resvg>['render']>
+
+/** A card drawn by resvg, read by `read` before the picture is let go. */
+async function draw<T>(element: ReactElement, options: RenderOptions, read: (image: Drawn) => T): Promise<T> {
   const svg = await cardSvg(element, options)
   const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: options.width } })
   const image = resvg.render()
   try {
-    return image.asPng()
+    return read(image)
   } finally {
     image.free()
     resvg.free()
   }
+}
+
+/** The card as a lossless PNG file: what public/og-default.png is baked from. */
+export async function renderCardPng(element: ReactElement, options: RenderOptions): Promise<Uint8Array> {
+  return draw(element, options, (image) => image.asPng())
+}
+
+/** A drawn card: RGBA, row 0 first, each colour multiplied by its alpha as resvg keeps it (opaque: the colour itself). */
+export interface CardPixels {
+  data: Uint8Array
+  width: number
+  height: number
+}
+
+/**
+ * The card as pixels, for an encoder that takes pixels (api/og.tsx's JPEG): the PNG above holds the same ones, but
+ * writing that file only to read it back cost about 60 ms of every card (og.tsx cardJpeg).
+ */
+export async function renderCardPixels(element: ReactElement, options: RenderOptions): Promise<CardPixels> {
+  return draw(element, options, (image) => ({ data: image.pixels, width: image.width, height: image.height }))
 }

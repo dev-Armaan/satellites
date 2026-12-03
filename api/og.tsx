@@ -1,6 +1,6 @@
 /**
- * GET /api/og — the 1200×630 share card (JPEG, R2SH4: satori draws a PNG, which is re-encoded as a
- * JPEG under 250 KB, because WhatsApp drops link previews whose image is much over ~300 KB).
+ * GET /api/og — the 1200×630 share card (JPEG, R2SH4: satori lays the card out, resvg draws it, and its pixels
+ * are encoded as a JPEG under 250 KB, because WhatsApp drops link previews whose image is much over ~300 KB).
  *
  *   /api/og?id=<shareId>          a stored share (read via get_share, without counting a view)
  *   /api/og?place=…&lat=…&…       explicit parameters (see shareFromParams), no database needed
@@ -35,7 +35,6 @@
  * no picture (EUMETSAT answers 502 for a frame it no longer has) is final too, where every other archive's miss is
  * tried again after five minutes.
  */
-import { decode as decodePng } from 'fast-png'
 import { encode as encodeJpeg } from 'jpeg-js'
 import { CARD_H, CARD_W, PLATE, defaultCard, defaultPlateDataUri, shareCard } from './_lib/card.js'
 import * as cardMeasure from './_lib/cardMeasure.js'
@@ -44,7 +43,7 @@ import { displayHost, siteOrigin } from './_lib/env.js'
 import { cardFonts } from './_lib/fonts.js'
 import { textOf } from './_lib/h.js'
 import { DEFAULT_LOCALE } from './_lib/i18n/locales.js'
-import { renderCardPng } from './_lib/ogRender.js'
+import { renderCardPixels, renderCardPng, type CardPixels } from './_lib/ogRender.js'
 import { asksEumetsat, cropPlan, fetchCropPicture, isMeteosatFrame } from './_lib/imagery.js'
 import { SHARE_ID_RE, cardInputFromShare, cardLocale, fetchShare, linkLocale, shareFromParams, shareTimeZone, summaryFromParams, type ShareRecord } from './_lib/share.js'
 
@@ -69,62 +68,43 @@ export const OG_MAX_BYTES = 250_000
 const JPEG_QUALITY = [80, 70] as const
 
 /**
- * Satori's PNG as a baseline JPEG: quality 80, or 70 if that is still over OG_MAX_BYTES. The card is
+ * A card's pixels as a baseline JPEG: quality 80, or 70 if that is still over OG_MAX_BYTES. The card is
  * flat ink with type and one photograph; at 80 the type's edges stay clean (no visible blocking at
  * 100 %). Measured: Sentinel-2 over a city 208 KB, clouded 133 KB, Landsat 158 KB, MODIS 83 KB, the
- * default card 153 KB; the step adds ~100–150 ms to a render.
+ * default card 153 KB.
+ *
+ * The pixels are resvg's own (ogRender.ts renderCardPixels). They used to make a detour: resvg wrote a PNG file,
+ * fast-png read it back, and the same pixels went to the encoder. That was 34 ms to write and 28 ms to read of a
+ * card's ~400 ms on a warm instance (2026-12-03), for every card drawn, when cards were a third of the Worker's
+ * billed CPU. The JPEG is byte for byte the one the detour made (api.test.ts holds that).
+ *
+ * resvg keeps each colour multiplied by its alpha, and a PNG file holds it divided back. A card is opaque from edge
+ * to edge, where the two are the same number; a pixel that is not opaque (no card draws one) is divided back here,
+ * so it would still be the colour the PNG had. The encoder reads red, green and blue and skips alpha.
  */
-export function pngToJpeg(png: ArrayBuffer | Uint8Array): Uint8Array<ArrayBuffer> {
-  const img = decodePng(png instanceof Uint8Array ? png : new Uint8Array(png))
-  const { width, height } = img
-  const px = width * height
-  let rgba: Uint8Array
-  if (img.palette) {
-    // Indexed colour: expand through the palette (satori/resvg don't emit it, but don't trust that).
-    const out = new Uint8Array(px * 4)
-    const idx = img.data
-    for (let i = 0; i < px; i++) {
-      const c = img.palette[idx[i]] ?? [0, 0, 0]
-      out[i * 4] = c[0]
-      out[i * 4 + 1] = c[1]
-      out[i * 4 + 2] = c[2]
-      out[i * 4 + 3] = 255
-    }
-    rgba = out
-  } else {
-    const ch = img.channels
-    const shift = img.depth === 16 ? 8 : 0
-    const src = img.data
-    const out = new Uint8Array(px * 4)
-    for (let i = 0; i < px; i++) {
-      const o = i * 4
-      const j = i * ch
-      if (ch >= 3) {
-        out[o] = src[j] >> shift
-        out[o + 1] = src[j + 1] >> shift
-        out[o + 2] = src[j + 2] >> shift
-      } else {
-        out[o] = out[o + 1] = out[o + 2] = src[j] >> shift // grey (± alpha)
-      }
-      out[o + 3] = 255 // the card is opaque; JPEG has no alpha
-    }
-    rgba = out
+export function cardJpeg({ data, width, height }: CardPixels): Uint8Array<ArrayBuffer> {
+  for (let i = 3; i < data.length; i += 4) {
+    const a = data[i]
+    if (a === 255 || a === 0) continue
+    for (let c = i - 3; c < i; c++) data[c] = Math.min(255, Math.round((data[c] * 255) / a))
   }
-  let jpeg = encodeJpeg({ data: rgba, width, height }, JPEG_QUALITY[0]).data
-  if (jpeg.byteLength >= OG_MAX_BYTES) jpeg = encodeJpeg({ data: rgba, width, height }, JPEG_QUALITY[1]).data
+  let jpeg = encodeJpeg({ data, width, height }, JPEG_QUALITY[0]).data
+  if (jpeg.byteLength >= OG_MAX_BYTES) jpeg = encodeJpeg({ data, width, height }, JPEG_QUALITY[1]).data
   return new Uint8Array(jpeg.buffer as ArrayBuffer, jpeg.byteOffset, jpeg.byteLength)
 }
 
+const cardOptions = async (element: ReturnType<typeof defaultCard>, locale: Locale) => ({ width: CARD_W, height: CARD_H, fonts: await cardFonts(locale, textOf(element)) })
+
 /**
- * The lossless PNG of a card (the JPEG's source; also what scripts/backend-render-og.ts bakes og-default.png from), in
- * the fonts its language and its words need (a card that prints no Cyrillic reads none of the Cyrillic files).
+ * The lossless PNG of a card (what scripts/backend-render-og.ts bakes og-default.png from), in the fonts its language
+ * and its words need (a card that prints no Cyrillic reads none of the Cyrillic files).
  */
 async function renderPng(element: ReturnType<typeof defaultCard>, locale: Locale): Promise<Uint8Array> {
-  return renderCardPng(element, { width: CARD_W, height: CARD_H, fonts: await cardFonts(locale, textOf(element)) })
+  return renderCardPng(element, await cardOptions(element, locale))
 }
 
 async function render(element: ReturnType<typeof defaultCard>, locale: Locale, cacheControl: string, status = 200): Promise<Response> {
-  const jpeg = pngToJpeg(await renderPng(element, locale))
+  const jpeg = cardJpeg(await renderCardPixels(element, await cardOptions(element, locale)))
   return new Response(jpeg, {
     status,
     headers: {

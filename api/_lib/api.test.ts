@@ -8,7 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { handleSharePage } from '../s.js'
 import { niceLength } from './card.js'
 import { buildCardSpec, buildSummarySpec } from './cardSpec.js'
+import { displayHost, siteOrigin } from './env.js'
 import { esc, jsonForScript, sharePageHtml } from './html.js'
+import { decode as decodePng } from 'fast-png'
 import { encode as encodeJpeg } from 'jpeg-js'
 import { decode as decodeJpeg } from 'jpeg-js'
 import { bboxAround, cropPlan, fetchCropPicture } from './imagery.js'
@@ -509,6 +511,38 @@ describe('og card', () => {
     // IHDR: 1200 × 630
     const dv = new DataView(png.buffer, png.byteOffset)
     expect([dv.getUint32(16), dv.getUint32(20)]).toEqual([1200, 630])
+  })
+
+  it('encodes a card from resvg’s own pixels: byte for byte the JPEG its lossless PNG gives', async () => {
+    const og = (await import('../og.tsx' as string)) as { handleOg: (r: Request) => Promise<Response>; defaultCardPng: (host: string) => Promise<Uint8Array> }
+    const request = new Request('https://www.watched.earth/api/og')
+    const served = new Uint8Array(await (await og.handleOg(request)).arrayBuffer())
+    // The way a card was made until 2026-12-03: resvg's PNG file, read back, its red, green and blue encoded.
+    const png = decodePng(await og.defaultCardPng(displayHost(siteOrigin(request))))
+    expect([png.width, png.height, png.channels, png.depth]).toEqual([1200, 630, 4, 8])
+    const rgba = new Uint8Array(png.data.buffer, png.data.byteOffset, png.data.byteLength)
+    // Opaque from edge to edge: resvg's pixels (colour times alpha) are then the PNG's own.
+    let clear = 0
+    for (let i = 3; i < rgba.length; i += 4) if (rgba[i] !== 255) clear++
+    expect(clear).toBe(0)
+    const viaPng = encodeJpeg({ data: rgba, width: png.width, height: png.height }, 80).data
+    expect(served.length).toBe(viaPng.length)
+    expect(Buffer.from(served).equals(Buffer.from(viaPng))).toBe(true)
+  })
+
+  it('gives a pixel that is not opaque the colour its PNG would hold', async () => {
+    const { cardJpeg } = (await import('../og.tsx' as string)) as { cardJpeg: (p: { data: Uint8Array; width: number; height: number }) => Uint8Array }
+    const side = 16
+    const multiplied = new Uint8Array(side * side * 4)
+    const straight = new Uint8Array(side * side * 4)
+    for (let i = 0; i < side * side; i++) {
+      // Half the square at half alpha (colour × 128 / 255), half opaque; a clear pixel keeps its zeros.
+      const half = i % 2 === 0
+      multiplied.set(i === 5 ? [0, 0, 0, 0] : half ? [100, 50, 25, 128] : [200, 100, 50, 255], i * 4)
+      straight.set(i === 5 ? [0, 0, 0, 0] : half ? [199, 100, 50, 128] : [200, 100, 50, 255], i * 4)
+    }
+    const expected = encodeJpeg({ data: straight, width: side, height: side }, 80).data
+    expect(Buffer.from(cardJpeg({ data: multiplied, width: side, height: side })).equals(Buffer.from(expected))).toBe(true)
   })
 
   it('flags a plate toned without its cloud mask, so the card is not cached as final (CT-6)', async () => {

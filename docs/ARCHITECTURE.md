@@ -207,7 +207,7 @@ a swapped view is placed at once.
 - `supabase/migrations/*.sql`: tables `lookups`, `shares`; RLS on, no direct anon table access; `security definer` RPCs `record_lookup`, `create_share`, `get_share`, `get_stats`. `create_share` keeps a capture only from its collection allow-list (latest: 0012, which adds `sentinel-1-rtc`; a radar share's card is the same 12.6 km crop at 20 m, toned on the server with `api/_lib/radar.ts`, the app's tone).
 - `src/lib/backend.ts`: browser client wrappers (`recordLookup`, `createShare`, `getShare`, `getStats`) using `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. These must **no-op gracefully** when env vars are missing.
 - `api/og.tsx`: 1200×630 share card (satori lays it out, resvg rasterises it: `api/_lib/ogRender.ts`) in the Instrument style. Runtime cards are returned as `image/jpeg`
-  (under 250 KB; PNG decoded with `fast-png`, encoded with `jpeg-js`, both pure JS). `public/og-default.png` stays PNG.
+  (under 250 KB; resvg's pixels encoded with `jpeg-js`, pure JS, with no PNG file in between). `public/og-default.png` stays PNG.
   `api/s.ts`: share page HTML with OG tags that boots the app at `/?s=<id>`.
 - `worker/`: the Cloudflare Worker that serves the site. `router.ts` holds the routes (it rewrites `/s/:id`),
   `public/_headers` the static files' headers, and `index.ts` registers the fonts and WebAssembly the card renderer

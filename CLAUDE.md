@@ -57,9 +57,10 @@
   asked. Never run `supabase/tests/0004_*` against production (its DDL deadlocks against live traffic). Never
   delete real data, and never use a service-role or secret key; only the publishable key, which is public.
 - Analytics props are allow-listed in SQL (`overflight_private.event_props`, latest definition in
-  `supabase/migrations/0031_*`: 0029 adds `support_click`, the Buy Me a Coffee link's presses by place, 0030
+  `supabase/migrations/0034_*`: 0029 adds `support_click`, the Buy Me a Coffee link's presses by place, 0030
   two more places, and 0031 where a search's wait went: eight numbers on `results`, from a quarter of tabs,
-  `searchLegs` in `src/app/telemetry.ts`, on the admin page beside SPEED). A new enum value (a search source, an
+  `searchLegs` in `src/app/telemetry.ts`, on the admin page beside SPEED; 0034 two more support places, `welcome`, the
+  landing's banner for a returning browser, and `bar_early`, the results' bar on a first or second result). A new enum value (a search source, an
   action) is silently stored as null until a migration adds it. So is a tab's language: `log_events` lists the app's
   locales (latest definition in `supabase/migrations/0033_*`, which put Thai in Persian's place, as 0032 put Hungarian
   in Hindi's), and

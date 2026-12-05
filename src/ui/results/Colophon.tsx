@@ -6,8 +6,8 @@
  *
  * Where it is, and where it is not (owner, 2026-11-23):
  *  - Kept off the screens people screenshot and record to post (the headline, the photos, the globe, the time-lapse
- *    loop): an ask there would travel with every post. The one exception is <ColophonBar/> (below), and only for the
- *    people who keep searching: from a browser's third result, until they close it.
+ *    loop): an ask there would travel with every post. The one exception is <ColophonBar/> (below): on a phone's first
+ *    screen only for the people who keep searching (from a browser's third result), below the photos before that.
  *  - <ColophonLine/> sits at the foot of the share sheet: the people who open it have just decided the site was worth
  *    showing someone, and what they post is the card, drawn on its own, never the sheet.
  *  - <ColophonText/> stands in for the time-lapse's note while its video is made and saved (src/ui/timelapse): a file
@@ -35,7 +35,7 @@ import s from './Colophon.module.css'
  */
 export function pressedSupport(from: SupportFrom) {
   track('support_click', { from })
-  if (from === 'bar') finishBar()
+  if (from === 'bar' || from === 'bar_early') finishBar()
 }
 
 /** The row that closes the results overview: the ask as its title, where it goes under it. */
@@ -79,29 +79,36 @@ export function ColophonLine({ from, className }: { from: SupportFrom; className
 // ── The bar: for people who keep searching ────────────────────────────────────────────────────────────────────────────
 
 /**
- * The one ask on the results screen itself, for the people who use the site most (owner, 2026-11-23):
- *  - from a browser's third result on (places and windows; a first search's screenshots, the ones most often posted,
- *    never have it), on phones the first thing under the headline (the half-open sheet shows it), on laptops after the
- *    photos and the time-lapse row (still the first screen, never ahead of the headline);
+ * The one ask on the results screen itself (owner, 2026-11-23; from the first result since 2026-12-05):
+ *  - on a browser's first and second result ('early'), after the photos and the time-lapse row, on phones too: a
+ *    phone's first screen, the one most often screenshot and posted, has no ask, and whoever scrolls to the passes
+ *    meets it. Its presses are counted as 'bar_early' (migration 0034), so the owner can weigh it against the old place;
+ *  - from the third result on ('late'), for the people who keep searching: on phones the first thing under the headline
+ *    (the half-open sheet shows it), on laptops after the photos and the time-lapse row (still the first screen, never
+ *    ahead of the headline), as before. Its presses are 'bar';
  *  - gone for good once its × or its own link is pressed, in every later visit too (a press of the link anywhere else is
- *    counted, and leaves the bar to come);
+ *    counted, and leaves the bar to come); the landing's welcome banner, closed, ends it too (src/lib/maker.ts);
  *  - never beside the shared-link invite (one bar at a time);
  *  - decided once per place and window, when its overview first shows (Back from a pass, a partial report turning
- *    final: the same answer), so it never appears under a reader.
+ *    final: the same answer), so it never appears under a reader. The results view decides, because the answer says
+ *    where the bar goes (src/ui/results/ResultsView.tsx).
  */
-const FROM_RESULT = 3
+const LATE_FROM = 3
 
-const decided = new Map<string, boolean>()
+/** Which bar an overview shows: on a browser's first two results, from its third, or none. */
+export type BarShow = 'early' | 'late' | null
 
-/** Whether the overview of `placeKey` shows the bar (decided once per key; `blocked`: another bar is up). */
-export function decideBar(placeKey: string, blocked: boolean): boolean {
+const decided = new Map<string, BarShow>()
+
+/** Which bar the overview of `placeKey` shows (decided once per key; `blocked`: another bar is up). */
+export function decideBar(placeKey: string, blocked: boolean): BarShow {
   const known = decided.get(placeKey)
-  // (a press elsewhere, the landing's, ends it for places already decided too)
-  if (known !== undefined) return known && !readAsk().done
+  // (a press elsewhere that ends it, the welcome's ×, ends it for places already decided too)
+  if (known !== undefined) return known && !readAsk().done ? known : null
   const st = readAsk()
   st.results += 1
   writeAsk(st)
-  const show = !blocked && !st.done && st.results >= FROM_RESULT
+  const show: BarShow = blocked || st.done ? null : st.results >= LATE_FROM ? 'late' : 'early'
   decided.set(placeKey, show)
   return show
 }
@@ -109,7 +116,7 @@ export function decideBar(placeKey: string, blocked: boolean): boolean {
 /** Closed or pressed: never again, here (every place this tab decided, so a remounted overview stays without it) or later. */
 export function finishBar() {
   writeAsk({ ...readAsk(), done: true })
-  for (const k of decided.keys()) decided.set(k, false)
+  for (const k of decided.keys()) decided.set(k, null)
 }
 
 /** Tests: forget this tab's decisions. */
@@ -117,16 +124,17 @@ export function resetBarForTests() {
   decided.clear()
 }
 
-export function ColophonBar({ placeKey, blocked }: { placeKey: string; blocked: boolean }) {
+/** The bar `show` asks for (decideBar's answer for this overview), until its × or its link is pressed. */
+export function ColophonBar({ show }: { show: BarShow }) {
   const all = useMsgs(enResults)
   const m = all.colophon
   const [closed, setClosed] = useState(false)
-  if (closed || !decideBar(placeKey, blocked)) return null
+  if (closed || !show) return null
   return (
     <div className={s.bar}>
       <Glyph name="cup" size={16} className={s.mark} />
       <p className={s.barText}>
-        <a className={s.barLink} href={SUPPORT_URL} target="_blank" rel="noopener" onClick={() => pressedSupport('bar')}>
+        <a className={s.barLink} href={SUPPORT_URL} target="_blank" rel="noopener" onClick={() => pressedSupport(show === 'early' ? 'bar_early' : 'bar')}>
           {m.ask}
           <Glyph name="arrow-up-right" size={10} className={s.barArrow} />
         </a>

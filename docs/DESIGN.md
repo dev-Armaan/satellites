@@ -201,7 +201,8 @@ busy main thread never makes them late.
 
 - Name **Watched**, domain **www.watched.earth** (watched.earth and the old vercel.app host redirect to it).
 - Wordmark: serif "Watched." with the full stop in signal. Never set the name in mono caps as a logo.
-- The serif *you* in the hero and the wordmark's full stop are the two brand uses of signal outside data marks.
+- The serif *you* in the hero and the wordmark's full stop are the two brand uses of signal outside data marks. The
+  one other is the cup on the maker's Buy Me a Coffee asks (owner, 2026-12-05), so the ask stands out; its words stay bone.
 
 ## The pass sequence (signature moment, replaces the flat orange swath)
 

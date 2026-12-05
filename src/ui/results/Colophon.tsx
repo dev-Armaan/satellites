@@ -16,7 +16,8 @@
  *    credits, and the landing's foot on wide screens, have the same link.
  *
  * How it looks: the instrument's own parts (a 1px mark, mono caps, a hairline, the external arrow), quieter than the
- * rows around it; the arrow takes the signal colour only on hover (DESIGN §1). The class names say nothing about
+ * rows around it, save its cup, which is in signal (owner, 2026-12-05); the arrow takes the signal colour only on hover
+ * (DESIGN §1). The class names say nothing about
  * donating or sponsors, which generic cosmetic filters in blocker lists hide.
  */
 import { useState } from 'react'

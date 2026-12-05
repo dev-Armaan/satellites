@@ -36,9 +36,12 @@
   outline: 1px solid var(--signal);
   outline-offset: 2px;
 }
+/* The cup is in signal (owner, 2026-12-05: "make the coffee logo orange to make it stand out more"), the one use of
+   signal outside the data marks and the two brand ones (DESIGN §1). The words stay bone: the cup draws the eye, the
+   link stays a quiet row. */
 .mark {
   flex: none;
-  color: var(--bone-3-mark);
+  color: var(--signal);
 }
 .text {
   flex: 1;

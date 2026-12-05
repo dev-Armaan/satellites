@@ -14,6 +14,8 @@
  * Narrow phones (≤ 400 px) offer "Use my location" as a labelled "Near me" chip at the head of the
  * example row, so the field keeps its full width for "Search a place".
  *
+ * A browser that has been here before is greeted, on the landing it opens on, with the maker's ask (<Welcome/>).
+ *
  * It publishes what it covers (store.uiInsets) so the camera frames the globe in what is left.
  *
  * Entrance (once per session): after `enterDelay` (the boot curtain), the window kicker scrambles once,
@@ -31,7 +33,7 @@ import { useMsgs } from '@/i18n/runtime'
 import { DUR, EASE } from '@/lib/ease'
 import { INSET_CLEAR, SHORT_LANDSCAPE_QUERY, isStacked } from '@/lib/layout'
 import { useBackLayer } from '@/lib/backStack'
-import { SUPPORT_URL } from '@/lib/maker'
+import { SUPPORT_URL, finishWelcome, welcomeOnOpen } from '@/lib/maker'
 import { track } from '@/lib/telemetry'
 import { useApp, type Phase } from '@/state/store'
 import type { Place } from '@/types'
@@ -111,6 +113,15 @@ function LandingImpl({ onSubmit: onSubmitProp, enterDelay = 0 }: LandingProps) {
   searchingRef.current = searching
   const [first] = useState(() => !seen && previousPhase === 'boot')
   const [entered, setEntered] = useState(() => !first)
+  // Only on the landing a visit opens on (never one come back to from results), and never in a short landscape window.
+  const [welcome, setWelcome] = useState(() => first && welcomeOnOpen())
+  // Wide: whether the welcome found room on the top row (else the foot's link keeps the ask).
+  const [welcomeShown, setWelcomeShown] = useState(false)
+  const endWelcome = useCallback((closed: boolean) => {
+    finishWelcome(closed)
+    setWelcome(false)
+    setWelcomeShown(false)
+  }, [])
   const delay = prefersReducedMotion() ? 0 : enterDelay
   const rootRef = useRef<HTMLDivElement>(null)
   const columnRef = useRef<HTMLElement>(null)
@@ -298,8 +309,10 @@ function LandingImpl({ onSubmit: onSubmitProp, enterDelay = 0 }: LandingProps) {
       data-entered={entered ? '' : undefined}
       data-return={first ? undefined : ''}
     >
+      {welcome && !stacked && !shortLandscape ? <Welcome floating onEnd={endWelcome} onShown={setWelcomeShown} /> : null}
       <section ref={columnRef} className={s.column} style={balance} aria-labelledby="landing-headline">
         <div ref={contentRef} className={s.content}>
+          {welcome && stacked ? <Welcome floating={false} onEnd={endWelcome} /> : null}
           {/* The kicker wipes in after the headline's lines have started: on laptops it sits on the top row the boot
               curtain's wordmark slides along on its way to the HUD (PH-05: at 1280×800 it crossed the kicker mid-wipe). */}
           <Kicker delay={delay + 260} skip={!first} />
@@ -398,7 +411,7 @@ function LandingImpl({ onSubmit: onSubmitProp, enterDelay = 0 }: LandingProps) {
           </div>
 
           <Examples onPick={submit} disabled={locating} locate={locate} />
-          <LandingFoot />
+          <LandingFoot askAway={welcomeShown} />
         </div>
       </section>
     </div>
@@ -412,9 +425,10 @@ function LandingImpl({ onSubmit: onSubmitProp, enterDelay = 0 }: LandingProps) {
  * is never wrapped (a second one would push the column into the bottom readouts), so it is measured: where the whole ask
  * does not fit beside the credit (a long language, a narrow window), its short form does ("Help keep this free :)"),
  * and where that does not either, the link is left out. Phones never show it here: their ink panel has no room for it
- * (owner), and the results, the share sheet and About carry it.
+ * (owner), and the results, the share sheet and About carry it. While the welcome shows on the top row (`askAway`), it
+ * gives way too: one ask on the screen at a time.
  */
-function LandingFoot() {
+function LandingFoot({ askAway }: { askAway: boolean }) {
   const m = useMsgs(enLanding)
   const footRef = useRef<HTMLDivElement>(null)
   const creditRef = useRef<HTMLAnchorElement>(null)
@@ -453,7 +467,7 @@ function LandingFoot() {
     return () => ro.disconnect()
   }, [m])
   return (
-    <div ref={footRef} className={cx(s.foot, s.rise, s.riseExamples, ask === 'none' && s.footTight)} data-hero-copy>
+    <div ref={footRef} className={cx(s.foot, s.rise, s.riseExamples, ask === 'none' && s.footTight, askAway && s.askAway)} data-hero-copy>
       <a ref={creditRef} className={s.credit} href={CREDIT_URL} target="_blank" rel="noreferrer">
         {m.builtBy(CREDIT_HANDLE)}
       </a>
@@ -479,6 +493,132 @@ function LandingFoot() {
           <Glyph name="arrow-up-right" size={10} />
         </a>
       </span>
+    </div>
+  )
+}
+
+/** Wide: the welcome keeps this much air from the readouts on either side of it. */
+const WELCOME_GAP = 32
+
+/**
+ * The welcome (owner, 2026-12-05): "Welcome back." and the maker's ask (the results' words, "Help keep Watched free :)"),
+ * for a browser that has seen a result before (src/lib/maker.ts welcomeOnOpen), on the landing a visit opens on.
+ *
+ *   stacked   the first thing on the ink panel, above the headline: the greeting, then the ask under it. Search mode
+ *             puts it away with the rest of the copy. The panel grows by its height, and the globe frames itself in
+ *             what is left, as ever (useInsets).
+ *   wide      on the HUD's top row, between the top-left readout and the clock (the column has no room: at 1280 × 800
+ *             the copy is within 30 px of the readouts below it). One line where it fits, else the greeting over the
+ *             ask, else not at all: it never covers a readout. Measured against the corners themselves (their
+ *             `data-corner`), so a long language, the code link or a narrow window are all accounted for.
+ *   short landscape phones: none (no room on either side).
+ *
+ * The bar's own shape (src/ui/results/Colophon.module.css .bar): a hairline box, the cup in signal, the ask as the link,
+ * a × that ends it for good, and the results' bar with it (maker.ts finishWelcome). Its presses are 'welcome' (0034).
+ */
+function Welcome({ floating, onEnd, onShown }: { floating: boolean; onEnd: (closed: boolean) => void; onShown?: (shown: boolean) => void }) {
+  const m = useMsgs(enLanding)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const textRef = useRef<HTMLParagraphElement>(null)
+  const leadRef = useRef<HTMLSpanElement>(null)
+  const linkRef = useRef<HTMLAnchorElement>(null)
+  const shownRef = useRef(onShown)
+  shownRef.current = onShown
+  useLayoutEffect(() => {
+    const el = rootRef.current
+    if (!floating || !el) return
+    let shown: boolean | undefined
+    const place = () => {
+      const text = textRef.current
+      const lead = leadRef.current
+      const link = linkRef.current
+      const tl = document.querySelector<HTMLElement>('[data-corner="tl"]')
+      const tr = document.querySelector<HTMLElement>('[data-corner="tr"]')
+      let lines: 'one' | 'two' | 'none' = 'none'
+      if (text && lead && link && tl && tr) {
+        const W = window.innerWidth
+        // What each corner shows: its lines' parts that are seen (the code link gives way with visibility: hidden) and
+        // in the flow (a menu that opens from the language button is not part of the row).
+        const parts = (corner: HTMLElement) =>
+          [...corner.children]
+            .flatMap((line) => [...line.children])
+            .filter((c) => {
+              const cs = getComputedStyle(c)
+              return cs.visibility !== 'hidden' && cs.position !== 'absolute' && cs.position !== 'fixed'
+            })
+            .map((c) => c.getBoundingClientRect())
+            .filter((r) => r.width > 0 && r.height > 0)
+        const a = parts(tl)
+        const b = parts(tr)
+        if (a.length && b.length) {
+          // Right to left the corners swap sides: read the sides from where they are, never from the language.
+          const [left, right] = a[0].left < W / 2 ? [a, b] : [b, a]
+          const from = Math.max(...left.map((r) => r.right)) + WELCOME_GAP
+          const to = Math.min(...right.map((r) => r.left)) - WELCOME_GAP
+          const top = Math.min(...a.map((r) => r.top))
+          const bottom = Math.max(...a.map((r) => r.bottom))
+          // Every part is measured on its own and none changes size with the answer, so it cannot flip back and forth.
+          const chrome = el.offsetWidth - text.offsetWidth
+          const gap = parseFloat(getComputedStyle(text).columnGap) || 0
+          const one = chrome + lead.offsetWidth + gap + link.offsetWidth
+          const two = chrome + Math.max(lead.offsetWidth, link.offsetWidth)
+          lines = one <= to - from ? 'one' : two <= to - from ? 'two' : 'none'
+          el.dataset.lines = lines
+          if (lines !== 'none') {
+            const w = lines === 'one' ? one : two
+            el.style.left = `${Math.round(from + (to - from - w) / 2)}px`
+            el.style.top = `${Math.round((top + bottom) / 2 - el.offsetHeight / 2)}px`
+          }
+        }
+      }
+      el.dataset.lines = lines
+      if (shown !== (lines !== 'none')) {
+        shown = lines !== 'none'
+        shownRef.current?.(shown)
+      }
+    }
+    place()
+    window.addEventListener('resize', place)
+    const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(place)
+    const mo = new MutationObserver(place)
+    for (const corner of document.querySelectorAll<HTMLElement>('[data-corner="tl"], [data-corner="tr"]')) {
+      ro?.observe(corner)
+      // A line remounted (the HUD's entrance after boot), the code link given way.
+      mo.observe(corner, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-off'] })
+    }
+    for (const part of [leadRef.current, linkRef.current]) if (part) ro?.observe(part)
+    return () => {
+      window.removeEventListener('resize', place)
+      ro?.disconnect()
+      mo.disconnect()
+      shownRef.current?.(false)
+    }
+  }, [floating, m])
+  return (
+    <div ref={rootRef} className={cx(s.welcome, floating && s.welcomeFloat, s.rise, s.riseExamples)} data-hero-copy={floating ? undefined : ''}>
+      <Glyph name="cup" size={16} className={s.welcomeMark} />
+      <p ref={textRef} className={s.welcomeText}>
+        <span ref={leadRef} className={s.welcomeLead}>
+          {m.welcome}
+        </span>
+        <a
+          ref={linkRef}
+          className={s.welcomeLink}
+          href={SUPPORT_URL}
+          target="_blank"
+          rel="noopener"
+          onClick={() => {
+            track('support_click', { from: 'welcome' })
+            onEnd(false)
+          }}
+        >
+          {m.support}
+          <Glyph name="arrow-up-right" size={10} className={s.welcomeArrow} />
+        </a>
+      </p>
+      <button type="button" className={s.welcomeClose} onClick={() => onEnd(true)} aria-label={m.dismiss}>
+        <Glyph name="close" size={12} />
+      </button>
     </div>
   )
 }

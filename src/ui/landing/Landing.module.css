@@ -515,10 +515,114 @@
 .coffeeLink svg {
   flex: none;
 }
+/* While the welcome shows on the top row, the foot's link gives way: one ask on the screen at a time (LandingFoot). */
+.askAway .coffee {
+  display: none;
+}
 /* Right to left the arrow ends the line on the left, so it points up and out to the left, away from the words, as it
    points away from them here (PassDetail's arrows lead their words, so they keep pointing right). */
-:root[dir='rtl'] .coffeeLink svg {
+:root[dir='rtl'] .coffeeLink svg,
+:root[dir='rtl'] .welcomeArrow {
   scale: -1 1;
+}
+
+/* The welcome (Landing.tsx Welcome): the results' bar's shape (src/ui/results/Colophon.module.css .bar), copied here
+   because the landing's chunk must not pull in the results' styles. A hairline box, the cup in signal (owner,
+   2026-12-05), the greeting in bone-2 and the ask as the link. Stacked it opens the ink panel, the greeting over the
+   ask; wide it sits on the HUD's top row on a raised plate, placed and sized by Landing.tsx. */
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-block: 10px;
+  padding-inline: 12px 0;
+  border: 1px solid var(--line-strong);
+}
+.welcomeMark {
+  flex: none;
+  color: var(--signal);
+}
+.welcomeText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  column-gap: 0.3em;
+  row-gap: 2px;
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: calc(1.4 * var(--lh-text-k));
+  color: var(--bone-2);
+}
+.welcomeLead {
+  white-space: nowrap;
+}
+.welcomeLink {
+  color: var(--bone);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--bone-4);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--d-hover) var(--ease-out);
+}
+.welcomeArrow {
+  margin-inline-start: 4px;
+  vertical-align: baseline;
+  color: var(--bone-3);
+  transition: color var(--d-hover) var(--ease-out);
+}
+.welcomeClose {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-block: -8px;
+  color: var(--bone-3);
+}
+.welcomeLink:focus-visible,
+.welcomeClose:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .welcomeLink:hover {
+    text-decoration-color: var(--bone-3);
+  }
+  .welcomeLink:hover .welcomeArrow {
+    color: var(--signal);
+  }
+  .welcomeClose:hover {
+    color: var(--bone);
+  }
+}
+@media (pointer: coarse) {
+  .welcomeClose {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* Wide: out of the column, on the top row. Unseen until it is placed, and wherever it finds no room. */
+.welcomeFloat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  margin: 0;
+  background: var(--ink-1);
+  pointer-events: auto;
+}
+.welcomeFloat[data-lines='one'] .welcomeText {
+  flex-direction: row;
+  align-items: baseline;
+}
+.welcomeFloat:not([data-lines]),
+.welcomeFloat[data-lines='none'] {
+  visibility: hidden;
+  pointer-events: none;
 }
 /* Touch (U-6): a 44 px tall target for the 15 px line, reaching mostly downward: the chips' own 44 px targets end
    ~6 px above it (10 px up took the bottom 3 px of the first chip's taps at 375 and 844 px wide). */
@@ -845,7 +949,7 @@
   .landing[data-searching='true'] .column:not([data-ghost])::before {
     display: none;
   }
-  .landing[data-searching='true'] .column:not([data-ghost]) :is(.kicker, .headline, .sub, .examples, .foot, .footnote, .error) {
+  .landing[data-searching='true'] .column:not([data-ghost]) :is(.welcome, .kicker, .headline, .sub, .examples, .foot, .footnote, .error) {
     display: none;
   }
   /* a flat ink band behind the field, edge to edge inside the bezel, so typing reads over the globe */
@@ -883,6 +987,10 @@
 
 /* Short phones (360 × 740, 375 × 667): tighter, so the globe keeps the top half. */
 @media (max-width: 760px) and (max-height: 760px) {
+  .welcome {
+    margin-bottom: 12px;
+    padding-block: 8px;
+  }
   .headline {
     font-size: clamp(36px, 10.6vw, 40px);
   }

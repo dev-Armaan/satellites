@@ -120,8 +120,10 @@ export const ACTION_NAMES: Record<string, string> = {
 export const TIMELAPSE_FROM_NAMES: Record<string, string> = { results: 'Row under the photos', viewer: 'Photo viewer', link: 'A shared link' }
 export const TIMELAPSE_ACTION_NAMES: Record<string, string> = { video: 'Video saved', link: 'Link shared' }
 
-/** Which Buy Me a Coffee link was pressed (0029's support_click.from; src/ui/results/Colophon.tsx). */
+/** Which Buy Me a Coffee link was pressed (0029's support_click.from, 0030 and 0034 add places; src/ui/results/Colophon.tsx). */
 export const SUPPORT_FROM_NAMES: Record<string, string> = {
+  welcome: 'Welcome back banner (on open)',
+  bar_early: 'Bar under the photos (1st–2nd search)',
   bar: 'Bar on results (3rd search on)',
   share: 'Share sheet',
   results: 'End of the results',

@@ -486,7 +486,7 @@ function Dashboard({ s, live, busy, onRefresh }: { s: AdminStats; live: LiveCoun
           <Panel title="SHARE ACTIONS">
             <Split rows={s.top['share_action.action']} total={t.share_action} names={ACTION_NAMES} />
           </Panel>
-          <Panel title="BUY ME A COFFEE · PRESSES" note="Presses of the support link, by where it was (0029). A press is not a coffee: the page it opens is Buy Me a Coffee's.">
+          <Panel title="BUY ME A COFFEE · PRESSES" note="Presses of the support link, by where it was (0029; the welcome banner and the early bar from 0034). A press is not a coffee: the page it opens is Buy Me a Coffee's.">
             <Split rows={s.top['support_click.from']} total={s.dimTotals['support_click.from'] ?? t.support_click ?? 0} names={SUPPORT_FROM_NAMES} />
           </Panel>
           <Panel title="DEVICES">

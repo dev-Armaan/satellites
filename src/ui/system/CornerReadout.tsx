@@ -7,7 +7,8 @@ export type Corner = 'tl' | 'tr' | 'bl' | 'br'
 /**
  * A fixed mono readout in one corner of the bezel (DESIGN §4). Lines stack; right corners align right.
  * The block ignores pointer events except for links and buttons inside it. The ref is the block (the
- * HUD measures the top pair to publish its inset).
+ * HUD measures the top pair to publish its inset); `data-corner` names it for what sits between the top pair (the
+ * landing's welcome, src/ui/landing/Landing.tsx), which lives outside the HUD.
  */
 export const CornerReadout = forwardRef<
   HTMLDivElement,
@@ -22,7 +23,14 @@ export const CornerReadout = forwardRef<
   }
 >(function CornerReadout({ corner, children, className, label, live }, ref) {
   return (
-    <div ref={ref} className={cx(s.corner, s[corner], className)} role={label ? 'group' : undefined} aria-label={label} aria-live={live}>
+    <div
+      ref={ref}
+      className={cx(s.corner, s[corner], className)}
+      data-corner={corner}
+      role={label ? 'group' : undefined}
+      aria-label={label}
+      aria-live={live}
+    >
       {children}
     </div>
   )

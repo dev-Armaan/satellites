@@ -55,6 +55,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `من صنع \u2066${handle}\u2069`,
   support: 'ساعد في إبقاء Watched مجانيًا :)',
   supportShort: 'ساعد في إبقائه مجانيًا :)',
+  welcome: 'مرحبًا بعودتك.',
 
   // ── The place search ──────────────────────────────────────────────────────────────────────
   searchPlaceholder: 'البحث عن مكان',

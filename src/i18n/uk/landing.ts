@@ -48,6 +48,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `Автор\u00a0— ${handle}`,
   support: 'Допоможіть Watched лишатися безплатним :)',
   supportShort: 'Допоможіть зберегти його безплатним :)',
+  welcome: 'З поверненням.',
 
   // ── The place search ──────────────────────────────────────────────────────────────────────
   searchPlaceholder: 'Пошук місця',

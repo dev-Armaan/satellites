@@ -75,6 +75,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `Yapan: ${handle}`,
   support: 'Watched’ın ücretsiz kalmasına destek ol :)',
   supportShort: 'Ücretsiz kalmasına destek ol :)',
+  welcome: 'Tekrar hoş geldin.',
 
   // ── The place search ──────────────────────────────────────────────────────────────────────
   searchPlaceholder: 'Bir yer ara',

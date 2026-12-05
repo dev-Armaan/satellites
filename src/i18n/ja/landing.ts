@@ -42,6 +42,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `制作 ${handle}`,
   support: 'Watchedの無料運営を応援する :)',
   supportShort: '無料運営を応援する :)',
+  welcome: 'おかえりなさい。',
 
   // ── The place search ──
   searchPlaceholder: '場所を検索',

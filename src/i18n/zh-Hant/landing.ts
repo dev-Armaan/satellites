@@ -46,6 +46,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `由 ${handle} 製作`,
   support: '幫 Watched 保持免費 :)',
   supportShort: '幫它保持免費 :)',
+  welcome: '歡迎回來。',
 
   // ── The place search ──
   searchPlaceholder: '搜尋地點',

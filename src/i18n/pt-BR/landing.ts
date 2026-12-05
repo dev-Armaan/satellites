@@ -54,6 +54,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `Feito por ${handle}`,
   support: 'Ajude o Watched a continuar grátis :)',
   supportShort: 'Ajude a mantê-lo grátis :)',
+  welcome: 'Que bom te ver de novo.',
 
   // ── The place search ──────────────────────────────────────────────────────────────────────
   searchPlaceholder: 'Buscar um lugar',

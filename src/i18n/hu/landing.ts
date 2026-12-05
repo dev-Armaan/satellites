@@ -75,6 +75,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `Készítette: ${handle}`,
   support: 'Segíts, hogy a Watched ingyenes maradjon :)',
   supportShort: 'Segíts, hogy ingyenes maradjon :)',
+  welcome: 'Üdv újra itt.',
 
   // ── The place search ──────────────────────────────────────────────────────────────────────
   searchPlaceholder: 'Keress egy helyet',

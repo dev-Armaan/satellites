@@ -40,6 +40,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `만든 사람 ${handle}`,
   support: 'Watched가 계속 무료일 수 있게 도와주세요 :)',
   supportShort: '계속 무료일 수 있게 도와주세요 :)',
+  welcome: '다시 오셨네요.',
 
   // ── The place search ──
   searchPlaceholder: '장소 검색',

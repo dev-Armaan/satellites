@@ -64,6 +64,12 @@ export default ns('landing', {
   support: 'Help keep Watched free :)',
   /** The same, shorter, where the line cannot hold the credit and the whole ask ("this" is Watched) */
   supportShort: 'Help keep this free :)',
+  /**
+   * The greeting that opens the banner for a browser that has been here before (Landing.tsx Welcome; owner,
+   * 2026-12-05), followed by the ask (`support`, word for word). On a phone it is a line of its own above the ask; on a
+   * laptop the two share a line. A greeting, never a claim about the visitor: the site knows no name
+   */
+  welcome: 'Welcome back.',
 
   // ── The place search ──────────────────────────────────────────────────────────────────────
   /** The empty field's prompt. Must fit beside the field's buttons on a 390 px phone (it ellipsises) */

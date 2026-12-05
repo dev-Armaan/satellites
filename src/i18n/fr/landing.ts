@@ -62,6 +62,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `Créé par ${handle}`,
   support: 'Aidez Watched à rester gratuit :)',
   supportShort: 'Aidez-le à rester gratuit :)',
+  welcome: 'Bon retour.',
 
   // ── The place search ──────────────────────────────────────────────────────────────────────
   // *Chercher*: *Rechercher un lieu* ellipsised at 1024 px, beside the locate button.

@@ -40,6 +40,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `Do ${handle} thực hiện`,
   support: 'Hãy giúp Watched luôn miễn phí :)',
   supportShort: 'Giúp nó luôn miễn phí :)',
+  welcome: 'Chào mừng bạn quay lại.',
 
   // ── The place search ──
   searchPlaceholder: 'Tìm địa điểm',

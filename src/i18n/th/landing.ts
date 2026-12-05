@@ -54,6 +54,7 @@ const landing: typeof en = {
   builtBy: (handle: string) => `สร้างโดย ${handle}`,
   support: 'ช่วยให้ Watched ฟรีต่อไป :)',
   supportShort: 'ช่วยให้ฟรีต่อไป :)',
+  welcome: 'ยินดีต้อนรับกลับมา',
 
   // ── The place search ──────────────────────────────────────────────────────────────────────
   searchPlaceholder: 'ค้นหาสถานที่',

@@ -8,7 +8,7 @@
  * plain Node (the offline place list carries them), where this runtime cannot load. Translate it here as usual
  * (src/i18n/<locale>/places.ts, typed against this namespace): every id, its own { chip?, label, sublabel }.
  *
- * What usage stats, record_lookup and shares keep stays the English label and sublabel (Place.canonicalLabel,
+ * What usage stats and shares keep stays the English label and sublabel (Place.canonicalLabel,
  * englishPlace in src/ui/landing/places.ts), so counts never split by language.
  */
 import { ns } from '../ns'

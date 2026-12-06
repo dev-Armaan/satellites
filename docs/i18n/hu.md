@@ -546,7 +546,7 @@ Sydney kikötője, Asszuáni-gát, Három-szurdok-gát, Itaipú-gát, Nagy Kék 
 place outward with commas and write countries as Hungarian does, short where Hungarian has a short everyday form
 (*USA, Egyesült Arab Emírségek, Egyesült Királyság, Dél-afrikai Köztársaság*). Chips stay under about 14 characters.
 A label is set in display headlines: tie a one-letter word and a number to the next word with a no-break space.
-Usage stats, lookups and shares keep the English label.
+Usage stats and shares keep the English label.
 
 ---
 

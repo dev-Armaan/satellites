@@ -730,7 +730,7 @@ Russian writes, most specific first, joined with commas; «и» joins two countr
 - The chip «Центральный парк» is 16 characters against the ~14 the English comment suggests: it is one nowrap line,
   fits beside the other chips at 1280 px and scrolls with them on phones (checked 2026-11-21). «Сентрал-парк» was
   rejected: the chip and its label would name the park two ways.
-- These are display names only: usage stats, `record_lookup` and shares keep the English label.
+- These are display names only: usage stats and shares keep the English label.
 
 ---
 

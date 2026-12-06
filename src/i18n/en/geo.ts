@@ -8,7 +8,7 @@
  *    browser's own country names), joined to the rest by `where` below.
  *  - The kind of place that tells two same-named search results apart ("Bus stop, Ushuaia, Tierra del Fuego,
  *    Argentina"): the code writes it in English from OpenStreetMap's tag ('bus_stop') into the place's "where" line,
- *    which is data (the stats and lookups keep it), and a place does not carry the tag itself, so on screen it stays
+ *    which is data (the stats and shares keep it), and a place does not carry the tag itself, so on screen it stays
  *    English in every language for now. It is expected, and rare (two search results that read exactly alike).
  *  - Why "Use my location" failed: that notice is the landing's (landing.ts `locateErrors`), the only one shown.
  *  - Coordinates ("43.4723°N 80.5449°W"): international notation, the same in every language (a Vietnamese page shows

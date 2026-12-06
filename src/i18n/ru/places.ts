@@ -8,7 +8,7 @@
  * Vladimir's gate and Istanbul's strait, and «Чернобыльская АЭС», because the pin is the plant, about 15 km from the
  * town (the one stated exception to §8's rule on sites of the war). Static copy uses the standard Russian exonyms
  * («Киевская область», «Турция»). Sublabels use the short forms Russian writes («США», «ОАЭ», «ЮАР»), most specific
- * first. Usage stats, record_lookup and shares keep the English label, so nothing here splits a count.
+ * first. Usage stats and shares keep the English label, so nothing here splits a count.
  */
 import type en from '../en/places'
 

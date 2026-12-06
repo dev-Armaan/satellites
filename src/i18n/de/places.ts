@@ -11,7 +11,7 @@
  * `Intl.DisplayNames('de')`'s long names, with *USA* and *Hongkong* in the short style (§6.7). *Garden City*'s circles
  * are centre-pivot irrigation, never *Kornkreise*; *Mount St. Helens* gets *Bundesstaat* so the state is not read as
  * the city; *Kīlauea* keeps its macron; the Chernobyl site keeps its established German name beside *Oblast Kyjiw*
- * (§8). Usage stats, lookups and shares keep the English label (Place.canonicalLabel), so nothing here splits a count.
+ * (§8). Usage stats and shares keep the English label (Place.canonicalLabel), so nothing here splits a count.
  */
 import type en from '../en/places'
 

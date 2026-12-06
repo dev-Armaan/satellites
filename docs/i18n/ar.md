@@ -1216,7 +1216,7 @@ request, a service, stored data, or a byte for a non-Arabic visitor.
      filed under Arabic shards. They resolve to the same place record, which is shown and stored under its canonical
      name.
    - Geocoders stay asked in English. Never add `language=ar`. Place names are data (`src/i18n/en/geo.ts`): one town is
-     one row in the stats, the lookups and the share links whatever the visitor's language.
+     one row in the stats and the share links whatever the visitor's language.
 8. **Country names** come from `Intl.DisplayNames(['ar-u-nu-latn'], { type: 'region' })` in the long style. Hong Kong and
    Macao take the short style for length (`هونغ كونغ`، `مكاو`), and so does Palestine (`فلسطين`, owner, 2026-11-19, §8):
    `shownCountryName` in `src/imagery/localPlaces.ts`, display only.

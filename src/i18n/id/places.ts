@@ -6,7 +6,7 @@
  * Indonesian readers know (*Terusan Suez*, *Gunung Fuji*, *Venesia*). A class noun (*Gunung*, *Danau*, *Bendungan*) is
  * allowed here because the place is known; runtime place slots never get one (id.md §5.1). Countries are CLDR `id`'s
  * names (*Amerika Serikat*, *Tiongkok*, *Yordania*), Hong Kong its short name, and Ukrainian places in Ukrainian
- * transliteration (*Kyiv*). Sublabels go most specific first, with commas. Stats, lookups and shares keep the English
+ * transliteration (*Kyiv*). Sublabels go most specific first, with commas. Stats and shares keep the English
  * label (Place.canonicalLabel), so nothing here splits a count.
  */
 import type en from '../en/places'

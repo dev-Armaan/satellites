@@ -2,7 +2,7 @@
  * The Korean names of four places Korean readers know by their own name (owner, 2026-11-19; docs/i18n/ko.md §8):
  * 동해, 독도, 백두산 and 황해, shown where the place data (the offline list, and the geocoders asked in English) says Sea
  * of Japan, Liancourt Rocks, Paektu-san or Yellow Sea, in the spellings the data uses. Display only, the name and
- * nothing else: the where line stays the data's, and the usage stats, record_lookup, links and shares keep the English
+ * nothing else: the where line stays the data's, and the usage stats, links and shares keep the English
  * label (src/imagery/exonyms.ts).
  *
  * Why by country: a name applies in the country the data puts the place in (Paektu-san: China in GeoNames, North Korea

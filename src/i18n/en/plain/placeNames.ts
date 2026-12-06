@@ -16,7 +16,7 @@
  *             (the chip's hover hint, the results header) and read with it by screen readers
  *
  * The English labels must stay unique: they are what a curated place is known by (Place.canonicalLabel) in usage
- * stats, record_lookup and links, and how "Surprise me" avoids the same place twice in a row. Translated labels need
+ * stats and links, and how "Surprise me" avoids the same place twice in a row. Translated labels need
  * not be unique: a translation only changes what is shown.
  */
 export const CURATED_NAMES = {

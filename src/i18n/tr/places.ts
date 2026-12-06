@@ -10,7 +10,7 @@
  * Garden City dairesel tarlaları*: centre-pivot fields, never *ekin çemberleri*, which are crop circles). Sublabels go
  * most specific first, with commas and *ve*, and write *ABD* and *BAE*, universal in Turkish and as short as the
  * English. Ukrainian places keep the gazetteer's form (*Kyiv Oblastı*, §8.4), and *İstanbul* is spelt the Turkish way
- * here, unlike the GeoNames labels (§8.5). The chips stay short on a 390 px phone (*Gize*). Stats, lookups and shares
+ * here, unlike the GeoNames labels (§8.5). The chips stay short on a 390 px phone (*Gize*). Stats and shares
  * keep the English label (Place.canonicalLabel), so nothing here splits a count.
  */
 import type en from '../en/places'

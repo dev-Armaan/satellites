@@ -19,8 +19,8 @@
  *
  * Labels are built for a two-line display: `label` is the thing itself ("Waterloo"),
  * `sublabel` is where it is ("Ontario, Canada"), with no part repeated. Both are data, in English whatever the
- * visitor's language (the geocoders are asked in English, the offline list is English): the usage stats and the
- * lookups count them, so one town is one row in every language. Only on screen does the sublabel's country follow the
+ * visitor's language (the geocoders are asked in English, the offline list is English): the usage stats and
+ * shares count them, so one town is one row in every language. Only on screen does the sublabel's country follow the
  * visitor's language (`displaySublabel`). A geocoder that names Russia for a point in Crimea is read, when its answer
  * is parsed, as naming Ukraine (CRIMEA below), as the offline list (GeoNames) names it.
  */
@@ -116,7 +116,7 @@ export function joinUnique(parts: (string | undefined)[], exclude: (string | und
  * says so, the browser's name for it (Германия for Germany, as the where line names it; a country is known by the
  * browser's English names or by the offline list's own, Palestinian Territory: isListCountry), else its label as it
  * came, in the language's apostrophe (Italian: L’Aquila, exonymApostrophes). In English, the label itself. Read at call
- * time, as displaySublabel is; the Place keeps its English label, which is what the usage stats and lookups send.
+ * time, as displaySublabel is; the Place keeps its English label, which is what the usage stats and shares send.
  */
 export function displayLabel(place: Pick<Place, 'label' | 'countryCode' | 'kind'>): string {
   const bank = place.kind === 'region' ? westBank(place.label, place.countryCode) : undefined
@@ -175,7 +175,7 @@ function westBank(name: string, cc: string | undefined): string | undefined {
  * ./exonyms.ts exonymContested), shows no where line at all.
  *
  * Read at call time: React callers subscribe to the language (useLocale()) so a switch re-renders it. The Place keeps
- * its English sublabel, which is what the usage stats and lookups send.
+ * its English sublabel, which is what the usage stats and shares send.
  */
 export function displaySublabel(
   place: Pick<Place, 'sublabel' | 'countryCode'> & Partial<Pick<Place, 'label' | 'kind' | 'lat' | 'lon'>>,
@@ -274,7 +274,7 @@ function inList(names: string[], locale: string): string {
 
 /**
  * "43.4723°N 80.5449°W": international notation, the same in every language, Vietnamese included (a place's label is
- * data: it travels in share links and lookups, so it never takes one page's hemisphere letters, fmtLat).
+ * data: it travels in share links and the usage stats, so it never takes one page's hemisphere letters, fmtLat).
  */
 export function coordinateLabel(lat: number, lon: number): string {
   const l = ((((lon + 180) % 360) + 360) % 360) - 180
@@ -337,7 +337,7 @@ const namesRussia = (country: string | undefined, code: string | undefined) =>
 /**
  * A geocoder's country for a point, with Crimea in Ukraine: an answer that names Russia for a point on the peninsula
  * is read as Ukraine (in every language: this is the place's data, as the offline list has it from GeoNames, and what
- * the stats and lookups keep). Anything else is returned as it came.
+ * the stats and shares keep). Anything else is returned as it came.
  */
 function crimeaCountry(country: string | undefined, code: string | undefined, lat: number, lon: number): { country?: string; code?: string } | undefined {
   if (!namesRussia(country, code) || !inCrimea(lat, lon)) return undefined
@@ -491,7 +491,7 @@ export function preferSettlements(hits: Hit[]): Hit[] {
 
 /**
  * An OpenStreetMap tag as English words ('bus_stop' → 'Bus stop'). It goes into the sublabel, which is data (English
- * in every language, kept by the stats and lookups); a Place does not carry the tag, so the word cannot be shown in
+ * in every language, kept by the stats and shares); a Place does not carry the tag, so the word cannot be shown in
  * another language until it does (src/i18n/en/geo.ts says so to translators).
  */
 const humanise = (v: string) => v.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())

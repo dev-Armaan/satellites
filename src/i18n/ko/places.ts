@@ -11,7 +11,7 @@
  * A와 B / A과 B by A's last sound. Three choices are deliberate: the Giza chip is 기자 피라미드 (기자 alone reads
  * "journalist"); Groom Lake is a name, 그룸 레이크, as the press writes it; Chernobyl stays 체르노빌, the plant's
  * established name, as the English keeps it, while Kyiv Oblast takes the 2022 form, 키이우주. Chips exist for the first
- * three only, within six syllables. Only what is shown changes: usage stats, lookups and links keep the English label.
+ * three only, within six syllables. Only what is shown changes: usage stats and links keep the English label.
  */
 import type en from '../en/places'
 

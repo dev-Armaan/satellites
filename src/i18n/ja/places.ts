@@ -8,7 +8,7 @@
  * both prefectures (its summit's boundary is undetermined, so one would read as taking a side), the Garden City circles
  * are 円形農地 (ミステリーサークル would mean a hoax), and Ukrainian names take the forms used since 2022 (チョルノービリ,
  * キーウ州). ザ・ワールド keeps its ザ because it is the established name. Chips exist for the first three only, at
- * about 8 glyphs. Only what is shown changes: usage stats, lookups and links keep the English label.
+ * about 8 glyphs. Only what is shown changes: usage stats and links keep the English label.
  */
 import type en from '../en/places'
 

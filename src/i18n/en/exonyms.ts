@@ -9,7 +9,7 @@
  * generated from GeoNames by scripts/build-exonyms.ts (src/i18n/<locale>/exonyms.gen.ts, never edited): a wrong name
  * is fixed in scripts/exonyms.ts (OVERRIDES), then the tables are generated again.
  *
- * Usage stats, record_lookup, links and shares keep the English name (Place.label, canonicalLabel), so one town is one
+ * Usage stats, links and shares keep the English name (Place.label, canonicalLabel), so one town is one
  * row in every language.
  */
 import { ns } from '../ns'

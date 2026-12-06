@@ -1033,7 +1033,7 @@ Notes:
   means the alien-legend crop circles.
 - Curated labels may be declined inside themselves (*Piramidy w Gizie*, *Szklarnie w Almerii*), because a translator
   writes them. Once picked, the label becomes [PLACE] and obeys §5.1 like any other.
-- Usage stats, `record_lookup` and links keep the English label (`canonicalLabel`), so counts never split by language.
+- Usage stats and links keep the English label (`canonicalLabel`), so counts never split by language.
 
 ---
 

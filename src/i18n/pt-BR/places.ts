@@ -13,7 +13,7 @@
  * are kept out of static copy: Chernobyl's sublabel is *Norte da Ucrânia* (§8), so this list never spells a Ukrainian
  * city otherwise than the gazetteer does. Only the first letter of a label or sublabel is a capital where Portuguese
  * would not capitalise the word (*Bacia sul*); a lake, sea or mountain that is part of a proper name keeps its capital
- * (*Lago Mead*, *Mar Morto*). Chips stay under ~14 characters. Stats, lookups and shares keep the English label
+ * (*Lago Mead*, *Mar Morto*). Chips stay under ~14 characters. Stats and shares keep the English label
  * (Place.canonicalLabel), so nothing here splits a count.
  */
 import type en from '../en/places'

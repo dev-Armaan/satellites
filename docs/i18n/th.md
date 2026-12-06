@@ -491,7 +491,7 @@ that says what the thing is comes first, as Thai builds names (*เขื่อ�
 run from the most specific place outward, separated by a space where every part is Thai and by a comma and a space
 where a part is Latin; the United States is *สหรัฐอเมริกา* (chips and tight lines: *สหรัฐฯ*). Chips stay under about
 12 spacing characters. A region in a sublabel carries its class noun where Thai would say it (*รัฐเนวาดา, แคว้นเวเนโต,
-จังหวัดชิซูโอกะ, เมืองเพจ*). Usage stats, lookups and shares keep the English label.
+จังหวัดชิซูโอกะ, เมืองเพจ*). Usage stats and shares keep the English label.
 
 ---
 

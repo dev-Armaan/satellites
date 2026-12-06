@@ -10,7 +10,7 @@
  * most specific first, joined with «، ». Country names are exactly `Intl.DisplayNames('ar-u-nu-latn')`'s long names
  * (Hong Kong its short one, §6.9.8), and two countries are joined with «و» in Arabic alphabetical order, ignoring
  * «ال» («الأردن وإسرائيل»، «الصين ونيبال»، «باراغواي والبرازيل»). «ولاية واشنطن» keeps Mount St. Helens apart from
- * the capital. Usage stats, lookups and shares keep the English label (Place.canonicalLabel), so nothing here splits a
+ * the capital. Usage stats and shares keep the English label (Place.canonicalLabel), so nothing here splits a
  * count.
  */
 import type en from '../en/places'

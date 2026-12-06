@@ -11,8 +11,8 @@
  * (§5.1). Sublabels run from the most specific place outward, with commas, and write countries in full («Stany
  * Zjednoczone»), lowercase for a common noun before a name («stan Waszyngton», «obwód kijowski», «rzeka Huangpu»,
  * «pustynia Namib»). A label is set in display headlines, so a one-letter word and «Strefa 51»'s number are tied to
- * the next word by a no-break space (§6.3). Chips stay under ~14 characters. Usage stats, record_lookup and shares
- * keep the English label, so nothing here splits a count.
+ * the next word by a no-break space (§6.3). Chips stay under ~14 characters. Usage stats and shares keep
+ * the English label, so nothing here splits a count.
  */
 import type en from '../en/places'
 

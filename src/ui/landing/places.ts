@@ -6,7 +6,7 @@
  *
  * Their names are copy, shown in the visitor's language: CURATED_NAMES (src/i18n/en/plain/placeNames.ts) is the
  * English text of the 'places' namespace (src/i18n/en/places.ts), and ./curated.ts gives a place its translated label.
- * The objects here stay English: they are what usage stats and record_lookup keep (so counts never split by language)
+ * The objects here stay English: they are what usage stats and shares keep (so counts never split by language)
  * and what the offline place list is built with. This module imports no runtime, because scripts/build-places.ts reads
  * it under plain Node (which is also why the names come by a relative path, not '@/').
  */
@@ -121,7 +121,7 @@ export function curatedId(place: Pick<Place, 'label' | 'source' | 'canonicalLabe
 
 /**
  * The English Place for a curated place shown in another language (its English label AND sublabel, the ones usage
- * stats, record_lookup and shares keep); any other place as it is.
+ * stats and shares keep); any other place as it is.
  */
 export function englishPlace<P extends Place>(place: P): P | Place {
   const id = curatedId(place)

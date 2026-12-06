@@ -1049,7 +1049,7 @@ stay spaced as the press writes them. US states and administrative units take �
 - Groom Lake is written as a name (그룸 레이크), as the press does, not translated as 그룸 호수.
 - Chernobyl stays 체르노빌: the English keeps the plant's established name, and so does Korean here; the 2022
   committee form 초르노빌 is not used for this chip (a deliberate choice, §8).
-- Usage stats, record_lookup and shares keep the English label (`canonicalLabel`), so counts never split by language.
+- Usage stats and shares keep the English label (`canonicalLabel`), so counts never split by language.
 
 ---
 
@@ -1651,7 +1651,7 @@ them there, and only after a Korean specimen check.
   network geocoders, asked in English, return `Sea of Japan` and `Liancourt Rocks`, so a headline could read 위성 31기가
   Sea of Japan 일대를 지켜봤다. **Decision:** ship a display-only override for ko, keyed on the English label plus a
   bounding box, under 1 kB in the `ko` chunk, that changes the name and nothing else (the where line stays the data's;
-  stats, record_lookup and shares keep the English label, as `canonicalLabel` already does for curated places):
+  stats and shares keep the English label, as `canonicalLabel` already does for curated places):
 
   | English data label | Shown in ko |
   |---|---|

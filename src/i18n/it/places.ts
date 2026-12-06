@@ -13,7 +13,7 @@
  * go most specific first, with commas, and countries are as `Intl.DisplayNames('it')` writes them (*Stati Uniti*,
  * *Emirati Arabi Uniti*, *Polinesia Francese*, *Sudafrica*, *Turchia*, *RAS di Hong Kong*), taken as they come so a
  * curated sublabel names a country as the search results do (it.md §8); the label itself stays *Hong Kong*. Ukrainian
- * places are spelled as the gazetteer spells them (*Kyiv*, it.md §8). Stats, lookups and shares keep the English label
+ * places are spelled as the gazetteer spells them (*Kyiv*, it.md §8). Stats and shares keep the English label
  * (Place.canonicalLabel), so nothing here splits a count.
  */
 import type en from '../en/places'

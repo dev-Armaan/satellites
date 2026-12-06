@@ -9,7 +9,7 @@
  * by hand (§8). Ukrainian places take the spelling Dutch and Flemish public media use (`Oblast Kyiv`). Dutch closes
  * compounds and hyphenates after a multi-word name (`Glen Canyon-dam`, `The World-eilanden`, §6). "Crop circles" are
  * irrigated round fields, `Ronde akkers`, never `graancirkels` (§4.4). Sublabels go most specific first, with commas
- * and `en`. Stats, lookups and shares keep the English label (Place.canonicalLabel), so nothing here splits a count.
+ * and `en`. Stats and shares keep the English label (Place.canonicalLabel), so nothing here splits a count.
  */
 import type en from '../en/places'
 

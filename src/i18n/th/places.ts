@@ -21,7 +21,7 @@
  * Thai writes them («ตุรกี», the name Thai readers use; «เมียนมา»-style official renamings are followed only where
  * Thai usage has). Labels are
  * written with plain spaces and no no-break space: once picked, a label is a [PLACE] slot like any other. Chips stay
- * under about 12 cells. Usage stats, record_lookup and shares keep the English label, so nothing here splits a count.
+ * under about 12 cells. Usage stats and shares keep the English label, so nothing here splits a count.
  *
  * No Thai speaker has checked these against current usage: docs/i18n/th.md lists them among the first things to
  * confirm.

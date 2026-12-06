@@ -757,7 +757,7 @@ Never Latin `SSW` in a Chinese readout: few readers decode it.
 
 Labels use the established Chinese name; sublabels run from large to small with no commas, the way Chinese writes an
 address (a comma only between two unlike parts). Country names match what Intl prints for zh-Hant-TW (base) and
-zh-Hant-HK (overlay). Chips exist only for the first three. The English labels stay what usage stats, `record_lookup` and
+zh-Hant-HK (overlay). Chips exist only for the first three. The English labels stay what usage stats and
 links keep, so translated labels change only what is shown.
 
 | id | Chip | Label | Sublabel | HK overlay |

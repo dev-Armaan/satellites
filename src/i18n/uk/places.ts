@@ -7,7 +7,7 @@
  * deliberate: «Міст Золоті Ворота», because the bare «Золоті Ворота» is Kyiv's gate to a Ukrainian reader, and
  * «Чорнобильська АЕС», because the pin is the plant, about 15 km from the town (the one stated exception to §8's rule
  * on Ukrainian sites). Sublabels use the short forms Ukrainians write («США», «ОАЕ», «ПАР»), most specific first, and
- * «й / і» by the euphony rule (both sides are fixed text here). Usage stats, record_lookup and shares keep the English
+ * «й / і» by the euphony rule (both sides are fixed text here). Usage stats and shares keep the English
  * label, so nothing here splits a count.
  */
 import type en from '../en/places'

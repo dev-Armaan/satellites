@@ -9,7 +9,7 @@
  * any label starts (§6). "Crop circles" are irrigated round fields, *campos circulares*; *Represa* for Itaipú is the
  * local usage, *Presa* everywhere else. Ukrainian places use the established Spanish forms (*Óblast de Kiev*),
  * *Türkiye* is *Turquía*, *Dubái*, *Hawái* and *Sídney* take their accents. Sublabels go most specific first, with
- * commas and *y*. Stats, lookups and shares keep the English label (Place.canonicalLabel), so nothing here splits a
+ * commas and *y*. Stats and shares keep the English label (Place.canonicalLabel), so nothing here splits a
  * count.
  */
 import type en from '../en/places'

@@ -24,8 +24,8 @@
  *
  * Sublabels run from the most specific place outward, with commas; the United States is «USA» (§8.3), other
  * countries as Hungarian writes them. A label is set in display headlines, so «51-es körzet»'s number is tied to its
- * noun by a no-break space; no label here has a one-letter word. Chips stay under ~14 characters. Usage stats,
- * record_lookup and shares keep the English label, so nothing here splits a count.
+ * noun by a no-break space; no label here has a one-letter word. Chips stay under ~14 characters. Usage stats
+ * and shares keep the English label, so nothing here splits a count.
  */
 import type en from '../en/places'
 

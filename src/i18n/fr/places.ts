@@ -9,7 +9,7 @@
  * (*256 satellites ont observé Pyramides de Gizeh*). Chips stay under 14 characters (*Zone 51*, *Gizeh*). Countries
  * are `Intl.DisplayNames('fr')`'s long names (Hong Kong its short one, §6.8); *Kyiv* and *Tchernobyl* as §8 decides;
  * the salt ponds keep the English source's *Israël et Jordanie*. *Kīlauea* keeps its macron, as in English. Usage
- * stats, lookups and shares keep the English label (Place.canonicalLabel), so nothing here splits a count.
+ * stats and shares keep the English label (Place.canonicalLabel), so nothing here splits a count.
  */
 import type en from '../en/places'
 

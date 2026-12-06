@@ -31,7 +31,7 @@ export interface Place extends LatLon {
   kind?: 'region' | 'feature'
   /**
    * A curated place (an example chip, a Surprise me pick) shows its label in the visitor's language; this is its
-   * English label, the one usage stats and record_lookup keep, so counts never split by language.
+   * English label, the one usage stats and shares keep, so counts never split by language.
    */
   canonicalLabel?: string
 }

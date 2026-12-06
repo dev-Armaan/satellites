@@ -565,7 +565,7 @@ Latin, like the coordinates on the same screens («16.2°S 063.0°E») and the p
 ### 4.3 Ukraine's oblasts and cities (uk display table)
 
 The offline list stores Ukraine's places under their GeoNames English names («Kyiv», «Kharkiv», sublabel «Kyiv City»).
-For a uk reader they are shown in Ukrainian through a display table in the uk chunk; usage stats, `record_lookup` and
+For a uk reader they are shown in Ukrainian through a display table in the uk chunk; usage stats and
 shares keep the English label (`Place.canonicalLabel`), so counts never split by language.
 
 The 27 first-level names, as the Constitution lists them (official names are never "corrected": the city is Дніпро,
@@ -1261,7 +1261,7 @@ new is stored, and an English visitor downloads exactly what they did before.
 2. **Ukrainian names for Ukraine's places** (done 2026-11-22, and it answers Cyrillic searches offline too, so item 1's
    transliteration was not needed: «Київ» finds Kyiv): the §4.3 display table applied to the offline list's labels and
    sublabels for a uk reader; `canonicalLabel` keeps the English for
-   stats, `record_lookup` and shares. The uk card and share page apply the same table to a stored English label (it is
+   stats and shares. The uk card and share page apply the same table to a stored English label (it is
    imported by `api/_lib/i18n/card/uk.ts`; no request).
 3. **Fonts** (§6.10): ≈ 34 kB (sans) + ≤ 25 kB (accent instance) + 17.2 kB (mono, already declared) ≈ 76 kB, once, for
    uk visitors only (unicode-range), preloaded by boot in parallel with the app, cached as immutable. Static files on

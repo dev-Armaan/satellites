@@ -166,7 +166,7 @@ function PinCard({ runtime, pin, onSearch }: { runtime: GlobeRuntime; pin: Dropp
 
   const coords = `${fmtLat(pin.lat, 4)} ${fmtLon(pin.lon, 4)}`
   const name = named?.pinId === pin.id ? named.place : undefined // undefined: still naming; null: no name here
-  // The name and the "where" line in the visitor's language (the Place keeps the English ones for lookups).
+  // The name and the "where" line in the visitor's language (the Place keeps the English ones for the stats).
   const label = name ? displayLabel(name) : undefined
   const sub = name ? displaySublabel(name) : undefined
   const title = name ? (label && sub ? m.placeTitle(label, sub) : label || sub || '') : undefined

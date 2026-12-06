@@ -7,7 +7,7 @@
  * allowed here because the place is known; runtime place slots never get one (vi.md §5.1). Countries are CLDR `vi`'s
  * names (*Hoa Kỳ*, *Úc*, *Italy*, *Ai Cập*), Hong Kong its Vietnamese name, Chinese places their Sino-Vietnamese names
  * where the press uses them, and Ukrainian places in Ukrainian transliteration (*Kyiv*, vi.md §8). Sublabels go most
- * specific first, with commas. Stats, lookups and shares keep the English label (Place.canonicalLabel), so nothing here
+ * specific first, with commas. Stats and shares keep the English label (Place.canonicalLabel), so nothing here
  * splits a count.
  */
 import type en from '../en/places'

@@ -4,7 +4,7 @@
  *
  * In English this returns the very object it was given (or the curated one), so nothing about an English search
  * changes. In another language it returns a copy with the translated chip, label and sublabel, and `canonicalLabel`
- * set to the English label: usage stats and record_lookup keep that (englishPlace in ./places.ts gives the whole
+ * set to the English label: usage stats and shares keep that (englishPlace in ./places.ts gives the whole
  * English place), so counts never split by language. Read at call time: never cache the result across a switch.
  */
 import enPlaces from '@/i18n/en/places'

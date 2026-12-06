@@ -1,23 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Capture, Pass, Place } from '@/types'
-import {
-  _resetBackendCache,
-  backendConfigured,
-  cityLevelLabel,
-  createShare,
-  getShare,
-  getStats,
-  parseShare,
-  parseStats,
-  platformDisplayName,
-  recordLookup,
-  sharePayload,
-} from './backend'
+import type { Capture, Pass } from '@/types'
+import { backendConfigured, cityLevelLabel, createShare, getShare, parseShare, platformDisplayName, sharePayload } from './backend'
 
 // Test fixtures only (real-shaped: Sentinel-2C over Waterloo, 1 Nov 2026).
 const URL_ = 'https://example-ref.supabase.co'
 const KEY = 'sb_publishable_test'
-const PLACE: Place = { label: 'Waterloo', sublabel: 'Ontario, Canada', countryCode: 'CA', lat: 43.4723, lon: -80.5449, source: 'search' }
 const PASS: Pass = {
   id: '60989-29892501',
   norad: 60989,
@@ -64,7 +51,6 @@ const bodyOf = (fn: ReturnType<typeof mockFetch>, i = 0) => JSON.parse(String((f
 beforeEach(() => {
   vi.stubEnv('VITE_SUPABASE_URL', URL_)
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', KEY)
-  _resetBackendCache()
 })
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -78,10 +64,8 @@ describe('configuration', () => {
     vi.spyOn(console, 'info').mockImplementation(() => undefined)
     const fetch = mockFetch(() => json(null))
     expect(backendConfigured()).toBe(false)
-    await expect(recordLookup(PLACE)).resolves.toBeUndefined()
     await expect(createShare({ placeLabel: 'Waterloo', lat: 43.47, lon: -80.54, pass: PASS })).resolves.toBeNull()
     await expect(getShare('ab3d5f7h')).resolves.toBeNull()
-    await expect(getStats()).resolves.toBeNull()
     expect(fetch).not.toHaveBeenCalled()
   })
 
@@ -91,31 +75,24 @@ describe('configuration', () => {
   })
 })
 
-describe('recordLookup', () => {
-  it('posts a coarsened, city-level lookup with the publishable key', async () => {
-    const fetch = mockFetch(() => new Response(null, { status: 204 }))
-    await recordLookup(PLACE)
+describe('transport', () => {
+  it('posts the RPC with the publishable key', async () => {
+    const fetch = mockFetch(() => json(null))
+    await getShare('ab3d5f7h')
     const [url, init] = fetch.mock.calls[0] as FetchArgs
-    expect(url).toBe(`${URL_}/rest/v1/rpc/record_lookup`)
+    expect(url).toBe(`${URL_}/rest/v1/rpc/get_share`)
     expect(init.method).toBe('POST')
     expect((init.headers as Record<string, string>).apikey).toBe(KEY)
     expect((init.headers as Record<string, string>).authorization).toBe(`Bearer ${KEY}`)
     expect(init.keepalive).toBeUndefined()
-    expect(bodyOf(fetch)).toEqual({ p_lat: 43.5, p_lon: -80.5, p_country: 'ca', p_label: 'Waterloo' })
+    expect(bodyOf(fetch)).toEqual({ p_id: 'ab3d5f7h' })
   })
 
   it('never rejects on network failure or server error', async () => {
     mockFetch(() => Promise.reject(new TypeError('Failed to fetch')))
-    await expect(recordLookup(PLACE)).resolves.toBeUndefined()
-    mockFetch(() => json({ message: 'invalid coordinates' }, 400))
-    await expect(recordLookup(PLACE)).resolves.toBeUndefined()
-  })
-
-  it('skips invalid coordinates without a request', async () => {
-    const fetch = mockFetch(() => json(null))
-    await recordLookup({ ...PLACE, lat: Number.NaN })
-    await recordLookup({ ...PLACE, lon: 181 })
-    expect(fetch).not.toHaveBeenCalled()
+    await expect(getShare('ab3d5f7h')).resolves.toBeNull()
+    mockFetch(() => json({ message: 'down' }, 503))
+    await expect(getShare('ab3d5f7h')).resolves.toBeNull()
   })
 })
 
@@ -251,44 +228,6 @@ describe('sharePayload', () => {
     expect(pass({}).weekSatellites).toBeUndefined()
     expect(pass({ satellites: 0 }).weekSatellites).toBeUndefined()
     expect(pass({ satellites: Number.NaN }).weekSatellites).toBeUndefined()
-  })
-})
-
-describe('getStats', () => {
-  const STATS = {
-    total: 65,
-    last24h: 65,
-    places: [{ cell: '-33.9,151.2', lat: -33.9, lon: 151.2, label: 'Sydney', countryCode: 'au', count: 60 }, { bogus: true }],
-    cells: [[-33.9, 151.2, 60], [20, 20, 3], [999, 0, 1], 'x'],
-    computedAt: 1794115851505,
-  }
-
-  it('parses and drops malformed entries', () => {
-    const s = parseStats(STATS)
-    expect(s?.total).toBe(65)
-    expect(s?.places).toHaveLength(1)
-    expect(s?.cells).toEqual([
-      [-33.9, 151.2, 60],
-      [20, 20, 3],
-    ])
-    expect(parseStats({ total: 'many' })).toBeNull()
-  })
-
-  it('shares one request between callers and caches for a minute', async () => {
-    const fetch = mockFetch(() => json(STATS))
-    const [a, b] = await Promise.all([getStats(), getStats()])
-    expect(a).toEqual(b)
-    await getStats()
-    expect(fetch).toHaveBeenCalledTimes(1)
-  })
-
-  it('does not cache a failure', async () => {
-    const fetch = mockFetch(() => json({ message: 'down' }, 503))
-    expect(await getStats()).toBeNull()
-    await Promise.resolve()
-    mockFetch(() => json(STATS))
-    expect((await getStats())?.total).toBe(65)
-    expect(fetch).toHaveBeenCalledTimes(1)
   })
 })
 

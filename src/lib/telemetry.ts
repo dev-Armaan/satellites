@@ -120,7 +120,7 @@ const round1 = (n: number) => {
   return r === 0 ? 0 : r // no -0
 }
 
-/** The 0.1° (~10 km) grid cell id, in record_lookup's format: '43.5,-80.5'. */
+/** The 0.1° (~10 km) grid cell id, in the format the database's clean_cell keeps: '43.5,-80.5'. */
 export function cellOf(lat: number, lon: number): string | undefined {
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return undefined
   let lo = round1(lon)

@@ -30,8 +30,8 @@
  *    up to 1.2 s for its hero to be decoded, so the hero is chosen once and never mounts on an empty frame. The engine finds the clear cover while the passes are
  *    computed and says so (onCover), and its photo starts downloading then. After the first paint the hero is
  *    never swapped without a user action (results pins the first-painted photo).
- *  - The submit and handoff frames carry only what they must (R2K3): the address bar and the lookup count
- *    are written in idle time, and the results model is built in idle time before the report lands.
+ *  - The submit and handoff frames carry only what they must (R2K3): the address bar is written in idle time,
+ *    and the results model is built in idle time before the report lands.
  */
 import { timelapseParam, useTimelapseUi } from '@/state/timelapse'
 import { useApp } from '@/state/store'
@@ -43,7 +43,7 @@ import enPlaces from '@/i18n/en/places'
 import { msgs, waitBeforeSwitch } from '@/i18n/runtime'
 import { ensureTz, needsLinkCountry, prefetchExonyms, resolveLinkCountry, waitForLinkCountry } from '@/imagery'
 import { placeNamesReady } from './namesReady'
-import { getShare, recordLookup, type Share } from '@/lib/backend'
+import { getShare, type Share } from '@/lib/backend'
 import { addressOf, bootPlace, homePath, pagePlace } from '@/lib/placePage'
 import { installHeadSync } from './head'
 import { engineRun, type EngineRun } from './engineRun'
@@ -536,14 +536,13 @@ export async function runReport(place: Place, opts: RunOpts = {}) {
   s.setPhase('computing')
   s.setTimeMode('live')
   s.setCamera({ kind: 'place', lat: place.lat, lon: place.lon })
-  // R2K3: the address bar and the lookup count are not in the submit task (history.replaceState and a fetch
-  // cost the keydown task several ms on a phone): they go out in a task of their own right after it (~1 ms;
-  // queued now, so no frame or panel mount can hold them back). The URL write is skipped if a newer search
-  // started or anything wrote the address bar since (a pass selection writing ?p=).
+  // R2K3: the address bar is not written in the submit task (history.replaceState cost the keydown task several ms
+  // on a phone): it goes out in a task of its own right after it (~1 ms; queued now, so no frame or panel mount can
+  // hold it back). The write is skipped if a newer search started or anything wrote the address bar since (a pass
+  // selection writing ?p=). The search itself is counted by its analytics event; nothing else is sent (0035).
   const urlWritesBefore = urlWrites
   setTimeout(() => {
     if (inflight === ctrl && urlWrites === urlWritesBefore) writeUrl(place)
-    if (place.source !== 'url') void recordLookup(place).catch(() => undefined)
   }, 0)
 
   const started = performance.now()

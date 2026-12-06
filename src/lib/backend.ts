@@ -1,14 +1,16 @@
 /**
  * Browser client for the Overflight backend (Supabase, RPC-only; see supabase/migrations).
  *
- *   recordLookup(place)   fire-and-forget usage telemetry (coarsened to ~10 km server-side)
  *   createShare(input)    store a shared pass → { id, url } | null
  *   getShare(id)          read a shared pass (counts a view) → Share | null
- *   getStats()            { total, last24h, places, cells } | null (cached for a minute)
  *
  * Talks to PostgREST directly with fetch (no supabase-js in the bundle), using the publishable key
  * from VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY. The key is public by design: it can only
- * call the four RPCs granted to `anon`.
+ * call the RPCs granted to `anon`.
+ *
+ * Searches are counted by the analytics events alone (src/lib/telemetry.ts). The separate per-search lookup
+ * (`record_lookup`, read only by `get_stats`) was retired in migration 0035: it duplicated the events' search
+ * counts, never stopped growing, and was a quarter of the database's requests.
  *
  * Contract: nothing here ever throws or rejects. If the env vars are missing, the network fails,
  * the request times out, or the response is malformed, the result is `null` (or a no-op), and the
@@ -69,27 +71,6 @@ export interface CreatedShare {
   url: string
 }
 
-export interface StatsPlace {
-  /** 0.1° grid cell id, "43.5,-80.5" */
-  cell: string
-  lat: number
-  lon: number
-  label?: string
-  countryCode?: string
-  count: number
-}
-
-export interface Stats {
-  /** All-time lookups */
-  total: number
-  last24h: number
-  /** Top cells of the last 7 days (each with ≥ 3 lookups), most looked-up first */
-  places: StatsPlace[]
-  /** Up to 2000 all-time [lat, lon, count] cells for a heatmap */
-  cells: [number, number, number][]
-  computedAt?: number
-}
-
 // ── Config ──────────────────────────────────────────────────────────────────────────────────
 
 interface Config {
@@ -110,7 +91,7 @@ function config(): Config | null {
   const c = readConfig()
   if (!c && !warned && import.meta.env?.DEV) {
     warned = true
-    console.info('[backend] VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY not set: lookups, shares and stats are disabled.')
+    console.info('[backend] VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY not set: shares are disabled.')
   }
   return c
 }
@@ -126,7 +107,7 @@ export function backendConfigured(): boolean {
  * Per-call timeouts. `read` (get_share) outlives boot's share cap on purpose: a share that answers after the
  * landing appeared still opens if the landing is untouched (controller, within 15 s of boot).
  */
-export const TIMEOUTS = { lookup: 5_000, share: 10_000, read: 12_000, stats: 6_000 } as const
+export const TIMEOUTS = { share: 10_000, read: 12_000 } as const
 
 type RpcResult = { ok: true; data: unknown } | { ok: false; status: number }
 
@@ -157,7 +138,7 @@ async function rpc(fn: string, body: unknown, opts: { timeoutMs: number; signal?
       cache: 'no-store',
     })
     if (!res.ok) return { ok: false, status: res.status }
-    // record_lookup returns 204 No Content.
+    // A void RPC answers 204 No Content.
     const text = res.status === 204 ? '' : await res.text()
     return { ok: true, data: text ? (JSON.parse(text) as unknown) : null }
   } catch {
@@ -216,7 +197,7 @@ export function cityLevelLabel(place: Pick<Place, 'label' | 'sublabel'>): string
 type Named = Pick<Place, 'label' | 'sublabel'> & Partial<Pick<Place, 'source' | 'canonicalLabel'>>
 
 /**
- * A place as the usage stats name it (record_lookup, the search event), so one example chip is one row in every
+ * A place as the usage stats name it (the search event), so one example chip is one row in every
  * language. A curated place (an example chip or a Surprise me pick, shown in the visitor's language by
  * ui/landing/curated.ts) takes its English label AND sublabel from the curated table itself (ui/landing/places.ts),
  * not from what is on screen; a deep link's curated place (source 'url', no sublabel: app/links.ts linkPlaceIn) takes
@@ -231,18 +212,6 @@ export function canonicalPlace<P extends Named>(place: P): P {
     return en.label === label && en.sublabel === place.sublabel ? place : { ...place, label: en.label, sublabel: en.sublabel }
   }
   return canonicalLabel === undefined || canonicalLabel === label ? place : { ...place, label: canonicalLabel }
-}
-
-/**
- * The label record_lookup stores ("by town", About page): a street, building or address the geocoder flagged
- * (`Place.streetLevel`, e.g. "Kalverstraat", "Rijksmuseum") is saved as its city, never by its own name. A curated
- * place is named in English (canonicalPlace).
- */
-export function lookupLabel(shown: Named & Pick<Place, 'streetLevel'>): string | undefined {
-  const place = canonicalPlace(shown)
-  if (!place.streetLevel) return cityLevelLabel(place)
-  const city = place.sublabel?.split(',').map((s) => s.trim()).find((s) => s && !/\d/.test(s))
-  return city ? city.slice(0, 80) : undefined
 }
 
 const PLATFORM_NAMES: Record<string, string> = {
@@ -265,29 +234,6 @@ export function platformDisplayName(platform: string | undefined): string | unde
   const ls = /^landsat-(\d+)$/.exec(p)
   if (ls) return `Landsat ${ls[1]}`
   return PLATFORM_NAMES[p] ?? (p ? p[0].toUpperCase() + p.slice(1) : undefined)
-}
-
-// ── recordLookup ────────────────────────────────────────────────────────────────────────────
-
-/**
- * Count one computed report for `place`. Fire-and-forget: resolves when done or given up, never
- * rejects. The server stores only the 0.1° cell, the country and a city-level label.
- */
-export async function recordLookup(place: Place): Promise<void> {
-  if (!finite(place?.lat) || !finite(place?.lon) || Math.abs(place.lat) > 90 || Math.abs(place.lon) > 180) return
-  await rpc(
-    'record_lookup',
-    {
-      // Coarsen before it leaves the browser, too (the server rounds to the same 0.1° cell).
-      p_lat: round(place.lat, 1),
-      p_lon: round(place.lon, 1),
-      p_country: /^[a-z]{2}$/i.test(place.countryCode ?? '') ? place.countryCode!.toLowerCase() : null,
-      p_label: lookupLabel(place) ?? null,
-    },
-    // No `keepalive`: this request needs a CORS preflight, and keepalive + preflight is rejected
-    // outright by some browsers. It is sent while the page is open (a report just finished).
-    { timeoutMs: TIMEOUTS.lookup },
-  )
 }
 
 // ── createShare ─────────────────────────────────────────────────────────────────────────────
@@ -419,45 +365,4 @@ export async function getShare(id: string, opts: { signal?: AbortSignal } = {}):
   if (!isShareId(clean)) return null
   const r = await rpc('get_share', { p_id: clean }, { timeoutMs: TIMEOUTS.read, signal: opts.signal })
   return r.ok ? parseShare(r.data) : null
-}
-
-// ── getStats ────────────────────────────────────────────────────────────────────────────────
-
-/** Parse the get_stats RPC result (exported for tests). */
-export function parseStats(v: unknown): Stats | null {
-  if (!isObj(v) || !finite(v.total) || !finite(v.last24h) || v.total < 0 || v.last24h < 0) return null
-  const places: StatsPlace[] = Array.isArray(v.places)
-    ? v.places.flatMap((p): StatsPlace[] =>
-        isObj(p) && typeof p.cell === 'string' && finite(p.lat) && finite(p.lon) && finite(p.count)
-          ? [{ cell: p.cell, lat: p.lat, lon: p.lon, label: optStr(p.label, 80), countryCode: optStr(p.countryCode, 2), count: p.count }]
-          : [],
-      )
-    : []
-  const cells: [number, number, number][] = Array.isArray(v.cells)
-    ? v.cells.flatMap((c): [number, number, number][] =>
-        Array.isArray(c) && c.length === 3 && c.every(finite) && Math.abs(c[0]) <= 90 && Math.abs(c[1]) <= 180 ? [[c[0], c[1], c[2]]] : [],
-      )
-    : []
-  return { total: v.total, last24h: Math.min(v.last24h, v.total), places, cells, computedAt: optNum(v.computedAt) }
-}
-
-const STATS_TTL_MS = 60_000
-let statsCache: { at: number; value: Promise<Stats | null> } | null = null
-
-/** Usage stats. Shared by every caller on the page and refreshed at most once a minute. */
-export function getStats(opts: { fresh?: boolean } = {}): Promise<Stats | null> {
-  const now = Date.now()
-  if (!opts.fresh && statsCache && now - statsCache.at < STATS_TTL_MS) return statsCache.value
-  const value = rpc('get_stats', {}, { timeoutMs: TIMEOUTS.stats }).then((r) => (r.ok ? parseStats(r.data) : null))
-  statsCache = { at: now, value }
-  // Don't hold on to a failure for a whole minute.
-  void value.then((v) => {
-    if (v === null && statsCache?.value === value) statsCache = null
-  })
-  return value
-}
-
-/** Test hook: forget cached stats. */
-export function _resetBackendCache(): void {
-  statsCache = null
 }

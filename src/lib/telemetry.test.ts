@@ -74,7 +74,7 @@ describe('opt-outs', () => {
 })
 
 describe('coarsening', () => {
-  it('0.1° cells in record_lookup format', () => {
+  it('0.1° cells in the database cell format', () => {
     expect(cellOf(43.4723, -80.5449)).toBe('43.5,-80.5')
     expect(cellOf(-0.04, 0.02)).toBe('0.0,0.0')
     expect(cellOf(10, -179.97)).toBe('10.0,180.0')
@@ -275,29 +275,20 @@ const FRENCH = {
   },
 }
 
-describe('record_lookup labels are city-only too (src/lib/backend.ts lookupLabel)', () => {
+describe('a search names a curated place in English (src/lib/backend.ts canonicalPlace)', () => {
   afterEach(() => setBundleForTests('en', null))
-  it('street-level results are saved as their city', async () => {
-    const { lookupLabel } = await import('./backend')
-    expect(lookupLabel({ label: 'Kalverstraat', sublabel: 'Amsterdam, North Holland, Netherlands', streetLevel: true })).toBe('Amsterdam')
-    expect(lookupLabel({ label: 'Rijksmuseum', sublabel: 'Amsterdam, Netherlands', streetLevel: true })).toBe('Amsterdam')
-    expect(lookupLabel({ label: 'Damrak 12', sublabel: '1012 LG, Netherlands', streetLevel: true })).toBe('Netherlands')
-    expect(lookupLabel({ label: 'Waterloo', sublabel: 'Ontario, Canada' })).toBe('Waterloo')
-  })
   it('a curated place is saved by its English name, whatever language it was shown in', async () => {
-    const { canonicalPlace, lookupLabel } = await import('./backend')
+    const { canonicalPlace } = await import('./backend')
     const english = curated('Pyramids of Giza')
     setBundleForTests('fr', FRENCH)
     const giza = localizedPlace(english)
     expect([giza.label, giza.sublabel, giza.canonicalLabel]).toEqual(['Pyramides de Gizeh', 'Gizeh, Égypte', 'Pyramids of Giza'])
-    // The search event and record_lookup name it exactly as an English visitor's search.
+    // The search event names it exactly as an English visitor's search.
     expect(regionLabel(canonicalPlace(giza), cityLevelLabel)).toBe('Pyramids of Giza, Giza, Egypt')
     expect(regionLabel(canonicalPlace(giza), cityLevelLabel)).toBe(regionLabel(english, cityLevelLabel))
-    expect(lookupLabel(giza)).toBe('Pyramids of Giza')
-    // Area 51 has a digit, so both keep a city of its sublabel: the ENGLISH sublabel's, not the one on screen.
+    // Area 51 has a digit, so it keeps a city of its sublabel: the ENGLISH sublabel's, not the one on screen.
     const area51 = localizedPlace(curated('Area 51'))
     expect(area51.sublabel).toBe('lac Groom, Nevada, États-Unis')
-    expect(lookupLabel(area51)).toBe('Groom Lake')
     expect(regionLabel(canonicalPlace(area51), cityLevelLabel)).toBe(regionLabel(curated('Area 51'), cityLevelLabel))
     // A Surprise me pick too.
     const uluru = localizedPlace(curated('Uluru'))

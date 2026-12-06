@@ -3,7 +3,7 @@
 # publishable key (role `anon`). Reads VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY from
 # .env.local. Never prints the key.
 #
-#   scripts/backend-verify.sh            # read-only + one real lookup + one real share
+#   scripts/backend-verify.sh            # read-only + one real share
 set -uo pipefail
 cd "$(dirname "$0")/.."
 REF="${SUPABASE_PROJECT_REF:-}"
@@ -31,12 +31,9 @@ get() { # path → STATUS, BODY
 }
 
 echo "RPCs (anon, publishable key)"
+# Retired in 0035 and kept as a no-op so a tab on an older app still gets its answer. It stores nothing.
 rpc record_lookup '{"p_lat":43.4723,"p_lon":-80.5449,"p_country":"ca","p_label":"Overflight verify"}'
-check 'record_lookup valid → 204' '204|200' "$STATUS" "$BODY"
-rpc record_lookup '{"p_lat":91,"p_lon":0,"p_country":"ca","p_label":"x"}'
-check 'record_lookup lat 91 → 400' '400' "$STATUS" "$BODY"
-rpc record_lookup '{"p_lat":"NaN","p_lon":0}'
-check 'record_lookup NaN → 400' '400' "$STATUS" "$BODY"
+check 'record_lookup (retired) → 204' '204|200' "$STATUS" "$BODY"
 
 NOW_MS=$(( $(date +%s) * 1000 - 3600 * 1000 ))
 SHARE=$(cat <<EOF
@@ -87,11 +84,10 @@ else check 'implausible numbers + missing cloud dropped' '.*' ok "$(echo "$BODY"
 echo "$BODY" | grep -q '"placeLabel": "Overflight verify"' && check 'bidi / zero-width stripped from label' '.*' ok '' || check 'bidi / zero-width stripped' 'x' bad "$BODY"
 
 rpc get_stats '{}'
-check 'get_stats → json' '200' "$STATUS" "$BODY"
-echo "$BODY" | grep -q '"total"' && echo "$BODY" | grep -q '"cells"' && check 'get_stats has total + cells' '.*' ok '' || check 'get_stats shape' 'x' bad "$BODY"
+check 'get_stats (dropped in 0035) → 404' '404' "$STATUS" "$BODY"
 
 echo "Direct table access (must be denied)"
-for t in shares lookups lookup_cells lookup_days stats_cache; do
+for t in shares events event_sessions; do
   get "/rest/v1/$t?select=*&limit=1"
   check "GET /rest/v1/$t denied" '401|403|404' "$STATUS" "$BODY"
 done
@@ -102,12 +98,7 @@ rpc new_share_id '{}'
 check 'private helper not exposed' '404' "$STATUS" "$BODY"
 
 echo "Cleanup (Management API; removes only the rows tagged 'Overflight verify')"
-CLEAN="delete from public.shares where place_label = 'Overflight verify';
-with d as (delete from public.lookups where place_label = 'Overflight verify' returning cell)
-update public.lookup_cells c set n = c.n - x.k from (select cell, count(*) k from d group by cell) x where c.cell = x.cell;
-delete from public.lookup_cells where n <= 0;
-delete from public.lookup_days where label = 'Overflight verify';
-delete from public.stats_cache;"
+CLEAN="delete from public.shares where place_label = 'Overflight verify';"
 AUTH=()
 if [[ -n "${SUPABASE_ACCESS_TOKEN:-}" ]]; then AUTH=(-H "authorization: Bearer ${SUPABASE_ACCESS_TOKEN}"); fi
 python3 -c 'import json,sys; sys.stdout.write(json.dumps({"query": sys.argv[1]}))' "$CLEAN" |

@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-The app runs fully without a backend: lookups, shares and stats switch off when the Supabase variables are unset.
+The app runs fully without a backend: shares and usage stats switch off when the Supabase variables are unset.
 To work on those, see [`docs/SELF-HOSTING.md`](docs/SELF-HOSTING.md).
 
 ## Before you open a pull request

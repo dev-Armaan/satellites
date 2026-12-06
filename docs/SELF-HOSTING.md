@@ -14,7 +14,7 @@ Everything people come for works with **no Supabase project and no env vars**:
 
 With the Supabase variables unset:
 
-- lookups, shares and stats switch off quietly;
+- shares and usage stats switch off quietly;
 - share links fall back to self-describing URLs, whose cards render from their own parameters;
 - `/s/<id>` short links and the `/admin` page have nothing to read.
 

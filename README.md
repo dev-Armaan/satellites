@@ -135,7 +135,7 @@ More in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and, for the visual syste
 
 ## Privacy
 
-- **Coarse by design.** A lookup is stored as a 10 km cell; a share, as a point rounded to about 1 km. No exact
+- **Coarse by design.** A search is stored as a 10 km cell; a share, as a point rounded to about 1 km. No exact
   coordinates, IP addresses or full referrers, ever.
 - **Short-lived.** Raw events and visits are deleted after 48 hours, leaving only counts. Visits are tied to a random
   ID that lives as long as the tab.
@@ -180,7 +180,7 @@ npm run data:celestrak    # refresh the orbit catalog (CelesTrak asks for 2 h be
 ## Self-hosting
 
 A fork runs as is, with no backend: deploy it to Cloudflare Workers and turn on GitHub Actions so the orbit
-catalog refreshes. Supabase (lookups, shares, stats) is optional. Step by step:
+catalog refreshes. Supabase (shares, usage stats) is optional. Step by step:
 [`docs/SELF-HOSTING.md`](docs/SELF-HOSTING.md).
 
 <details>

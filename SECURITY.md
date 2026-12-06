@@ -7,7 +7,7 @@ open the repository's **Security** tab and choose **Report a vulnerability**
 (or go to `/security/advisories/new` on this repository).
 
 Please don't open a public issue or pull request for a vulnerability, and don't test against other people's data.
-The live site's database holds real visitors' lookups and shares.
+The live site's database holds real visitors' usage events and shares.
 
 Useful details: the affected file or endpoint, steps to reproduce, and the impact you expect. You'll get an
 acknowledgement through the advisory thread, and credit in the fix if you'd like it.

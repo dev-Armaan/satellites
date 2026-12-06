@@ -87,7 +87,7 @@
   (`src/admin/live.ts`). 0026 counts time-lapse opens the same way.
   A `--rollback` run of one of these migrations with its test holds `event_rate` for the whole run, and `log_events`
   calls that wait over 3 s are lost (two runs took 5–7 s on 2026-11-13): run such a test once, at a quiet time.
-- Raw events, tabs and lookups are kept 48 hours (0016). Every admin range reads rollups (0019): hourly ones
+- Raw events and tabs are kept 48 hours (0016). Every admin range reads rollups (0019): hourly ones
   (`roll_event_hour_dims`: `event_hour_dims`, `event_hour_dists`, `event_tab_days` so a tab counts once a day) and daily
   ones (`roll_event_day`: `event_days`, `event_dists`, `event_alltime*`), and raw events only for the hour or so not
   rolled yet. A new number on the admin page must be rolled up there too, never computed over `public.events` (that is
@@ -114,7 +114,7 @@
   owner does those.
 
 **Testing against the live site** (www.watched.earth)
-- Any probe must block writes so it doesn't pollute analytics: requests matching `rpc/(create_share|record_lookup|log_events)`,
+- Any probe must block writes so it doesn't pollute analytics: requests matching `rpc/(create_share|log_events)`,
   `/api/e` and `/cdn-cgi/rum` (Cloudflare Web Analytics), plus any non-GET to watched.earth or Supabase. Also add `?noanalytics=1`.
   Planetary Computer's STAC search must NOT be blocked, or no photos load: it is a GET (no CORS preflight, see
   `src/imagery/stac.ts searchPage`) that falls back to a POST if the archive refuses the GET form.

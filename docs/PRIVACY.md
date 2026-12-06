@@ -7,12 +7,12 @@ The orbit maths runs in your browser. The site counts how it is used; it does no
 
 | Record | What Watched keeps |
 |:--|:--|
-| Lookup | A cell about 10 km across (0.1°), and that place's country and town. |
 | Share | The town-level place name, a point rounded to about 1 km (0.01°), the pass and its photos, and a view count. |
 | Visit | What happened (searches, results, passes and photos opened, shares, errors, page speed), tied to a random ID that lives only as long as the browser tab, with the device class, your country (from the host's edge), the referring site, any UTM tags, the app version, the language the app is shown in, and the first language your browser asks for, without its region ("pt", not "pt-BR"). |
 
-Raw events, visits and single lookups are deleted after 48 hours. What stays is counts: usage per hour and per day,
-and lookups per cell. Shares are kept.
+A search names its place only as a cell about 10 km across (0.1°), with that place's town-level name and country.
+Raw events and visits are deleted after 48 hours. What stays is counts: usage per hour and per day, and searches per
+cell and place. Shares are kept.
 
 Watched's database never stores exact coordinates, IP addresses, cookies or full referrer URLs, and the event relay
 never reads the IP. The app never sends street-level place names. The site's host and Supabase see IP addresses in
@@ -37,6 +37,6 @@ the free plan cannot turn off). It sets one security cookie, `cf_clearance`, on 
 never reads it, and it is not used for analytics. It is the only cookie the site's visitors get.
 
 Usage events are sent only from watched.earth, and never from a development build, an automated browser or a tab
-opened with `?noanalytics=1` (for as long as that tab stays open). The flag doesn't stop lookups and shares being
+opened with `?noanalytics=1` (for as long as that tab stays open). The flag doesn't stop shares being
 counted: any build with Supabase configured counts them, development included. The host's web analytics ignores the
 flag.

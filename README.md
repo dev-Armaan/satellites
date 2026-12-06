@@ -137,7 +137,7 @@ More in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and, for the visual syste
 
 - **Coarse by design.** A search is stored as a 10 km cell; a share, as a point rounded to about 1 km. No exact
   coordinates, IP addresses or full referrers, ever.
-- **Short-lived.** Raw events and visits are deleted after 48 hours, leaving only counts. Visits are tied to a random
+- **Short-lived.** Raw events and visits are deleted after about 48 hours (sooner on busy days), leaving only counts. Visits are tied to a random
   ID that lives as long as the tab.
 - **Mostly offline.** Place names come from a list that ships with the site, so most searches never leave your
   browser.

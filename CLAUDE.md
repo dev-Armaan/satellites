@@ -62,8 +62,8 @@
   `searchLegs` in `src/app/telemetry.ts`, on the admin page beside SPEED; 0034 two more support places, `welcome`, the
   landing's banner for a returning browser, and `bar_early`, the results' bar on a first or second result). A new enum value (a search source, an
   action) is silently stored as null until a migration adds it. So is a tab's language: `log_events` lists the app's
-  locales (latest definition in `supabase/migrations/0033_*`, which put Thai in Persian's place, as 0032 put Hungarian
-  in Hindi's), and
+  locales (latest definition in `supabase/migrations/0036_*`, 0033's list: 0033 put Thai in Persian's place, as 0032 put
+  Hungarian in Hindi's), and
   `api/e.test.ts` fails until that list is `LOCALES` letter for letter, so a locale added or removed needs a migration.
   A language the app no longer speaks keeps its stored tabs: the admin page names it as retired
   (`RETIRED_LANGUAGES` in `src/admin/format.ts`).
@@ -87,7 +87,14 @@
   (`src/admin/live.ts`). 0026 counts time-lapse opens the same way.
   A `--rollback` run of one of these migrations with its test holds `event_rate` for the whole run, and `log_events`
   calls that wait over 3 s are lost (two runs took 5–7 s on 2026-11-13): run such a test once, at a quiet time.
-- Raw events and tabs are kept 48 hours (0016). Every admin range reads rollups (0019): hourly ones
+- Raw events and tabs are kept 48 hours at most, in hourly partitions (0037; tab stages in daily ones), each dropped
+  whole: a delete leaves its space in the table (198 MB for 28 MB of events on 2026-12-06), so never delete raw rows.
+  `event_partitions` (end of `maintain_events` at :17, and alone at :47) makes the next six hours' partitions, drops
+  those past `event_raw_cutoff`, then the oldest hours the rollups already have while the raw tables take more than
+  `event_raw_budget()` (120 MB), and writes their size to `event_maint`. Partitions live in `overflight_private`
+  (public's default grants would give them to anon). Dropping one locks its whole table: lock `event_sessions`, then
+  `events`, as `log_events` does, or the two deadlock. 0037's swap runs once; a re-run of it skips the swap.
+  Every admin range reads rollups (0019): hourly ones
   (`roll_event_hour_dims`: `event_hour_dims`, `event_hour_dists`, `event_tab_days` so a tab counts once a day) and daily
   ones (`roll_event_day`: `event_days`, `event_dists`, `event_alltime*`), and raw events only for the hour or so not
   rolled yet. A new number on the admin page must be rolled up there too, never computed over `public.events` (that is
@@ -95,7 +102,8 @@
 - `log_events` is open to anyone with the public key; its limits (0020) stop a script filling the database: 2000
   events per tab, 120 a minute per tab on average, 6000 events + new tabs a minute overall (counters in
   `overflight_private.event_rate`, constant cost). Over a limit, events are dropped silently. 2026-11-12's viral peak was
-  2,555 a minute. Raising the overall limit raises the worst-case storage (48 hours of it) and the prune's work.
+  2,555 a minute. The raw tables' space budget, not the limit, caps their storage: on a viral day they keep fewer
+  hours.
 - Error events: a fault notice's `msg` is the sentence the visitor read, then the cause in brackets (`errorCause` in
   the store, `phaseErrorMsg`). "Could not load the orbit catalog" is said only for the loader's own failure, after three
   attempts (`CatalogLoadError`). Before blaming the site for a burst of errors, look at who sent them: on 2026-11-18,

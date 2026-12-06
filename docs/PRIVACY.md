@@ -11,7 +11,7 @@ The orbit maths runs in your browser. The site counts how it is used; it does no
 | Visit | What happened (searches, results, passes and photos opened, shares, errors, page speed), tied to a random ID that lives only as long as the browser tab, with the device class, your country (from the host's edge), the referring site, any UTM tags, the app version, the language the app is shown in, and the first language your browser asks for, without its region ("pt", not "pt-BR"). |
 
 A search names its place only as a cell about 10 km across (0.1°), with that place's town-level name and country.
-Raw events and visits are deleted after 48 hours. What stays is counts: usage per hour and per day, and searches per
+Raw events and visits are deleted after about 48 hours, sooner on busy days. What stays is counts: usage per hour and per day, and searches per
 cell and place. Shares are kept.
 
 Watched's database never stores exact coordinates, IP addresses, cookies or full referrer URLs, and the event relay

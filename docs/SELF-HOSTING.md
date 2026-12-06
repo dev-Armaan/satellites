@@ -28,7 +28,8 @@ With the Supabase variables unset:
    ```
 
    (Or paste each `supabase/migrations/*.sql` into the SQL editor, in order.)
-   - The migrations enable `pgcrypto` and `pg_cron`. pg_cron runs the hourly event rollup and the 48-hour prune.
+   - The migrations enable `pgcrypto` and `pg_cron`. pg_cron runs the hourly event rollup and drops raw events after
+     48 hours, or sooner once they pass their space budget (`event_raw_budget()`, 120 MB).
    - They create the `overflight_private` schema.
    - Browsers can only call RPC functions. No table is readable or writable directly.
 3. Make yourself the admin of `/admin`. No admin is seeded by the migrations.

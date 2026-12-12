@@ -286,6 +286,13 @@ a {
   font-size: var(--fs-meta);
   color: var(--warn);
 }
+/* The health line (0038) sits above the footer, which then keeps less space above its rule. */
+.a-health {
+  margin: var(--s-7) 0 0;
+}
+.a-health + .a-foot {
+  margin-top: var(--s-4);
+}
 .a-foot {
   margin: var(--s-7) 0 0;
   padding-top: var(--s-4);

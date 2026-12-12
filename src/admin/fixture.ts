@@ -3,7 +3,7 @@
  * `import.meta.env.DEV`, so production builds never contain it. Numbers are invented but shaped like the
  * real RPC output (see supabase/migrations/0004_events_admin.sql, admin_stats).
  */
-import type { AdminStats, LiveCounts, Range } from './api'
+import type { AdminStats, Health, LiveCounts, Range } from './api'
 
 function rng(seed: number) {
   let s = seed >>> 0
@@ -71,6 +71,22 @@ export function mockLive(stats: AdminStats, now = Date.now()): LiveCounts | null
   const lapses = Math.round(mins * 0.6)
   const hours: LiveCounts['hours'] = [[Math.floor(stats.cachedAt / 3600e3) * 3600e3, search, share, session, Math.round(session * 1.3), lapses]]
   return { range: stats.range, since: stats.cachedAt, at: now, search, session, share_action: share, timelapse_open: lapses, hours }
+}
+
+/** What admin_health would say on a quiet day: the last upkeep 12 minutes ago, 48 hours of raw events kept. */
+export function mockHealth(now = Date.now()): Health {
+  const partsAt = now - 12 * 60e3
+  return {
+    at: now,
+    dbBytes: 142 * 1024 * 1024,
+    rawBytes: 34 * 1024 * 1024,
+    rawBudget: 120 * 1024 * 1024,
+    rawFrom: Math.floor(partsAt / 3600e3) * 3600e3 - 48 * 3600e3,
+    cutAt: null,
+    partsAt,
+    partsError: null,
+    maintAt: now - 42 * 60e3,
+  }
 }
 
 export function mockStats(range: Range, now = Date.now()): AdminStats {

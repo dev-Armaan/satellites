@@ -91,7 +91,8 @@
   whole: a delete leaves its space in the table (198 MB for 28 MB of events on 2026-12-06), so never delete raw rows.
   `event_partitions` (end of `maintain_events` at :17, and alone at :47) makes the next six hours' partitions, drops
   those past `event_raw_cutoff`, then the oldest hours the rollups already have while the raw tables take more than
-  `event_raw_budget()` (120 MB), and writes their size to `event_maint`. Partitions live in `overflight_private`
+  `event_raw_budget()` (120 MB), and writes their size to `event_maint`, which the admin page's health line reads
+  (`admin_health`, 0038, with the database's size against the Free plan's 500 MB). Partitions live in `overflight_private`
   (public's default grants would give them to anon). Dropping one locks its whole table: lock `event_sessions`, then
   `events`, as `log_events` does, or the two deadlock. 0037's swap runs once; a re-run of it skips the swap.
   Every admin range reads rollups (0019): hourly ones

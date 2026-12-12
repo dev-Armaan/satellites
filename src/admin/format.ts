@@ -3,6 +3,7 @@
  * A daily bucket starts at Eastern midnight (from 0016) or UTC midnight (before): Eastern midnight is 04:00 or 05:00 UTC
  * the same date, so either way the bucket's UTC date is the day it counts, and it is labelled by that.
  */
+import type { Health } from './api'
 import { LOCALE_INFO, isLocale, localeForTag } from '../../api/_lib/i18n/locales'
 
 const INT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
@@ -238,4 +239,47 @@ export function fmtUpdated(cachedAt: number, now = Date.now()): string {
 /** The hourly maintenance cron job hasn't run for over 2 hours (or never has). */
 export function maintBehind(s: { maintLastAt: number | null; generatedAt: number }): boolean {
   return s.maintLastAt == null || s.generatedAt - s.maintLastAt > 2 * 3600e3
+}
+
+/** The Free plan's database size (Supabase, from 2026-12-12): the health line's measure. */
+export const DB_PLAN_BYTES = 500 * 1024 * 1024
+/** Past this share of the plan, the health line warns at the top of the page. */
+export const DB_WARN_SHARE = 0.8
+/** The raw tables' upkeep runs at :17 and :47 (0037): an hour and a half without a run means its cron job stopped. */
+export const UPKEEP_LATE_MS = 90 * 60e3
+
+const MIB = 1024 * 1024
+/** "142 MB": sizes as Supabase's usage page gives them, in units of 1024² bytes. */
+export const fmtMB = (bytes: number): string => `${INT.format(Math.round(bytes / MIB))} MB`
+
+/**
+ * The health line (admin_health, 0038): what the page shows at its foot, and the warnings for its top. Each part says
+ * exactly what the database recorded; a part it has not recorded yet is left out. Sizes and the hours kept are as of
+ * the last upkeep run, which measured them; ages are from `now`, so they keep up while the page stays open.
+ */
+export function healthView(h: Health, now = h.at): { items: string[]; warnings: string[] } {
+  const items: string[] = []
+  const warnings: string[] = []
+  if (h.dbBytes != null) {
+    items.push(`DATABASE ${fmtMB(h.dbBytes)} OF ${fmtMB(DB_PLAN_BYTES)}`)
+    if (h.dbBytes >= DB_WARN_SHARE * DB_PLAN_BYTES)
+      warnings.push(
+        `THE DATABASE IS AT ${fmtMB(h.dbBytes)} OF THE FREE PLAN'S ${fmtMB(DB_PLAN_BYTES)}. Past it, Supabase can make the database read-only, and events stop being recorded. Raw events keep to their own ${h.rawBudget != null ? fmtMB(h.rawBudget) : 'budget'}: see what else grew in Supabase (Database, Tables, by size).`,
+      )
+  }
+  if (h.rawBytes != null) {
+    const kept = h.rawFrom != null ? ` · ${Math.max(0, Math.floor(((h.partsAt ?? h.at) - h.rawFrom) / 3600e3))} H KEPT` : ''
+    items.push(`RAW EVENTS ${fmtMB(h.rawBytes)}${h.rawBudget != null ? ` OF ${fmtMB(h.rawBudget)}` : ''}${kept}`)
+    items.push(h.cutAt == null ? 'NONE DROPPED EARLY FOR SPACE' : `HOURS DROPPED EARLY FOR SPACE ${fmtAgo(h.cutAt, now)}`)
+  }
+  if (h.partsAt != null) {
+    items.push(`UPKEEP ${fmtAgo(h.partsAt, now)}`)
+    if (now - h.partsAt > UPKEEP_LATE_MS)
+      warnings.push(
+        `RAW-EVENT UPKEEP LAST RAN ${fmtAgo(h.partsAt, now)}. It runs at :17 and :47 and makes the next hours' tables; without it, old hours are not dropped. Check the watched-events-partitions and watched-events-maintain cron jobs.`,
+      )
+  }
+  if (h.partsError)
+    warnings.push(`RAW-EVENT UPKEEP FAILED: ${h.partsError}. Old hours are not dropped until a run succeeds (:17 and :47).`)
+  return { items, warnings }
 }

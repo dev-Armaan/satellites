@@ -3,16 +3,18 @@
  * the admin_stats RPC, which only answers for the admin's email (checked in the database).
  * The stats are computed hourly. Sessions, searches and shares, and the activity chart's points, also add what was
  * counted since (admin_live), read with every load and Refresh and every 30 s while the page is in view; the rest of
- * the page waits for the hour, and the note under the totals says so.
+ * the page waits for the hour, and the note under the totals says so. The health line at the foot (admin_health, 0038)
+ * is the database's size and its raw tables' state, read with every load and Refresh; what needs the owner's eye is
+ * repeated as a warning at the top.
  * DEV only: /admin?mock=1 renders a fixture without signing in (src/admin/fixture.ts).
  */
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Wordmark } from '@/ui/system/Wordmark'
-import { RANGES, currentSession, fetchLive, fetchStats, liveFor, sendMagicLink, signOut, supabase, takeAuthError, verifyCode, type AdminStats, type LiveCounts, type Range } from './api'
+import { RANGES, currentSession, fetchHealth, fetchLive, fetchStats, liveFor, sendMagicLink, signOut, supabase, takeAuthError, verifyCode, type AdminStats, type Health, type LiveCounts, type Range } from './api'
 import { ActivityChart, Funnel, RankList, ReachList, Split } from './charts'
 import { liveSeries } from './live'
 import { WorldMap } from './WorldMap'
-import { ACTION_NAMES, DEVICE_NAMES, LEG_NAMES, RETIRED_LANGUAGES, SOURCE_NAMES, SUPPORT_FROM_NAMES, TIMELAPSE_ACTION_NAMES, TIMELAPSE_FROM_NAMES, VERDICT_NAMES, browserLangReach, browserLanguageName, countryName, fmtAgo, fmtClock, fmtInt, fmtUpdated, fmtPct, fmtSec, fmtStamp, languageName, maintBehind, type FunnelStage, type Reach } from './format'
+import { ACTION_NAMES, DEVICE_NAMES, LEG_NAMES, RETIRED_LANGUAGES, SOURCE_NAMES, SUPPORT_FROM_NAMES, TIMELAPSE_ACTION_NAMES, TIMELAPSE_FROM_NAMES, VERDICT_NAMES, browserLangReach, browserLanguageName, countryName, fmtAgo, fmtClock, fmtInt, fmtUpdated, fmtPct, fmtSec, fmtStamp, healthView, languageName, maintBehind, type FunnelStage, type Reach } from './format'
 import { LOCALE_INFO, LOCALES, isLocale } from '../../api/_lib/i18n/locales'
 
 type View =
@@ -44,6 +46,7 @@ export function Admin() {
   const [range, setRange] = useState<Range>(initialRange)
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [live, setLive] = useState<LiveCounts | null>(null)
+  const [health, setHealth] = useState<Health | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
@@ -73,18 +76,20 @@ export function Admin() {
       setBusy(true)
       setErr(null)
       if (import.meta.env.DEV && MOCK) {
-        const { mockLive, mockStats } = await import('./fixture')
+        const { mockHealth, mockLive, mockStats } = await import('./fixture')
         if (id !== latest.current) return
         const s = mockStats(r)
         setStats(s)
         setLive(mockLive(s))
+        setHealth(mockHealth())
         setBusy(false)
         return
       }
-      const [res, lv] = await Promise.all([fetchStats(r), fetchLive(r)])
+      const [res, lv, hl] = await Promise.all([fetchStats(r), fetchLive(r), fetchHealth()])
       if (id !== latest.current) return
       setBusy(false)
       if (lv !== undefined) setLive(lv)
+      if (hl !== undefined) setHealth(hl)
       if (res.ok) setStats(res.stats)
       else if (res.denied) setView((v) => ({ kind: 'denied', email: v.kind === 'ready' ? v.email : undefined, message: res.message }))
       else setErr(res.message)
@@ -181,7 +186,7 @@ export function Admin() {
         </p>
       )}
       {stats ? (
-        <Dashboard s={stats} live={liveFor(stats, live)} busy={busy} onRefresh={() => void load(range)} />
+        <Dashboard s={stats} live={liveFor(stats, live)} health={health} busy={busy} onRefresh={() => void load(range)} />
       ) : (
         !err && <p className="a-empty a-pad">Loading…</p>
       )}
@@ -362,7 +367,7 @@ function useNow(ms: number): number {
 const RANGE_WORDS: Record<Range, string> = { '24h': 'last 24 hours', '7d': 'last 7 days', '30d': 'last 30 days', all: 'all time' }
 
 /** `live`: what was counted since `s` was computed (already matched to it, liveFor), added to the three totals. */
-function Dashboard({ s, live, busy, onRefresh }: { s: AdminStats; live: LiveCounts | null; busy: boolean; onRefresh: () => void }) {
+function Dashboard({ s, live, health, busy, onRefresh }: { s: AdminStats; live: LiveCounts | null; health: Health | null; busy: boolean; onRefresh: () => void }) {
   const t = s.totals
   const f = s.funnel
   const sessions = (t.session ?? 0) + (live?.session ?? 0)
@@ -406,6 +411,8 @@ function Dashboard({ s, live, busy, onRefresh }: { s: AdminStats; live: LiveCoun
   const mostAsked = reach.rows.find((r) => r.translation === 'none')
   const unlisted = LOCALES.filter((l) => !LOCALE_INFO[l].listed).map((l) => LOCALE_INFO[l].english)
   const now = useNow(30e3)
+  // The database's state (0038): its line at the foot, its warnings at the top.
+  const hv = health ? healthView(health, now) : null
   // A database from 0016 on says where the range starts, and its days are US Eastern; before, they were UTC.
   const etDays = s.from != null
 
@@ -418,6 +425,11 @@ function Dashboard({ s, live, busy, onRefresh }: { s: AdminStats; live: LiveCoun
           watched-events-maintain cron job.
         </p>
       )}
+      {hv?.warnings.map((w) => (
+        <p key={w} className="a-warn">
+          {w}
+        </p>
+      ))}
       <p className="a-status">
         <span>{RANGE_WORDS[s.range].toUpperCase()}</span>
         {s.from != null && <span className="a-dim">FROM {fmtStamp(s.from)}</span>}
@@ -668,10 +680,20 @@ function Dashboard({ s, live, busy, onRefresh }: { s: AdminStats; live: LiveCoun
         </Section>
       </div>
 
+      {hv && hv.items.length > 0 && (
+        <p className="a-status a-health">
+          <span>HEALTH</span>
+          {hv.items.map((x) => (
+            <span key={x} className="a-dim">
+              {x}
+            </span>
+          ))}
+        </p>
+      )}
       <p className="a-foot">
         Counted per browser tab: no cookies, no IPs, places at city level and 0.1° cells.{' '}
         {etDays
-          ? 'Raw events are kept 48 hours, then hourly and daily totals. Each hour and day keeps its top 3,000 map cells and top 200 of every other list, so the tail of a long list (and the map’s smallest dots) can come up a little short; totals and percentages count everything. A tab counts once a day. Times and days are US Eastern; 24H starts on the hour, 7D and 30D at midnight.'
+          ? 'Raw events are kept up to 48 hours (fewer on a busy day, to stay within their space: the health line says how many), then hourly and daily totals. Each hour and day keeps its top 3,000 map cells and top 200 of every other list, so the tail of a long list (and the map’s smallest dots) can come up a little short; totals and percentages count everything. A tab counts once a day. Times and days are US Eastern; 24H starts on the hour, 7D and 30D at midnight.'
           : 'Raw events are kept 90 days; daily totals after that. Times are US Eastern; daily totals are UTC days.'}
       </p>
     </div>

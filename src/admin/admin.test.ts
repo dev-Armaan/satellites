@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { searchSource } from '@/app/telemetry'
 import type { Place } from '@/types'
-import { isTimeout, liveFor, parseLive, parseStats, RANGES } from './api'
-import { mockLive, mockStats } from './fixture'
-import { browserLangReach, browserLanguageName, fmtBucket, fmtPct, funnelShares, languageName, niceMax, RETIRED_LANGUAGES, SOURCE_NAMES, translationFor, type FunnelStage } from './format'
+import { isTimeout, liveFor, parseHealth, parseLive, parseStats, RANGES } from './api'
+import { mockHealth, mockLive, mockStats } from './fixture'
+import { DB_PLAN_BYTES, browserLangReach, browserLanguageName, fmtBucket, fmtMB, healthView, fmtPct, funnelShares, languageName, niceMax, RETIRED_LANGUAGES, SOURCE_NAMES, translationFor, type FunnelStage } from './format'
 import { LOCALE_INFO, LOCALES } from '../../api/_lib/i18n/locales'
 import { liveSeries } from './live'
 import { BAND, DUST_BELOW, cellKey, dustCount, fmtLatLon, fmtShort, keyCounts, maxCircles, nameSpots, placeMap, placeTags, spotRadius, type Found } from './placeMap'
@@ -25,6 +25,48 @@ describe('admin_stats parsing', () => {
     expect(s.top['a.b']).toEqual([['x', 1]])
     expect(s.results).toEqual({ n: 0, p50Ms: null, p90Ms: null, partial: 0, archiveFailed: 0, legs: {} })
     expect(s.series).toEqual([])
+  })
+})
+
+describe('health line (admin_health, 0038)', () => {
+  const MB = 1024 * 1024
+  const at = Date.UTC(2026, 11, 12, 4, 0)
+  const quiet = { at, dbBytes: 142 * MB, rawBytes: 34 * MB, rawBudget: 120 * MB, rawFrom: Date.UTC(2026, 11, 10, 3), cutAt: null, partsAt: Date.UTC(2026, 11, 12, 3, 47), partsError: null, maintAt: Date.UTC(2026, 11, 12, 3, 17) }
+
+  it('parses what the database answers, and nothing without its clock', () => {
+    expect(parseHealth(JSON.parse(JSON.stringify(quiet)))).toEqual(quiet)
+    expect(parseHealth(JSON.parse(JSON.stringify(mockHealth(at))))?.at).toBe(at)
+    expect(parseHealth(null)).toBeNull()
+    expect(parseHealth({ dbBytes: 5 })).toBeNull()
+    expect(parseHealth({ at, dbBytes: 'x', rawBytes: -1, partsError: '' })).toEqual({ at, dbBytes: null, rawBytes: null, rawBudget: null, rawFrom: null, cutAt: null, partsAt: null, partsError: null, maintAt: null })
+  })
+
+  it('says what was measured, and warns of nothing on a quiet day', () => {
+    expect(healthView(quiet)).toEqual({
+      items: ['DATABASE 142 MB OF 500 MB', 'RAW EVENTS 34 MB OF 120 MB · 48 H KEPT', 'NONE DROPPED EARLY FOR SPACE', 'UPKEEP 13 MIN AGO'],
+      warnings: [],
+    })
+    expect(fmtMB(DB_PLAN_BYTES)).toBe('500 MB')
+  })
+
+  it('counts the hours kept at the upkeep run that measured them, and ages from now', () => {
+    const later = at + 50 * 60e3
+    const v = healthView({ ...quiet, cutAt: Date.UTC(2026, 11, 12, 1, 17) }, later)
+    expect(v.items).toContain('RAW EVENTS 34 MB OF 120 MB · 48 H KEPT')
+    expect(v.items).toContain('HOURS DROPPED EARLY FOR SPACE 4 H AGO')
+    expect(v.warnings).toEqual([])
+  })
+
+  it('warns when the database nears the plan, when upkeep stops, and when it fails', () => {
+    expect(healthView({ ...quiet, dbBytes: 400 * MB }).warnings[0]).toMatch(/^THE DATABASE IS AT 400 MB OF THE FREE PLAN'S 500 MB\./)
+    expect(healthView({ ...quiet, dbBytes: 399 * MB }).warnings).toEqual([])
+    expect(healthView(quiet, quiet.partsAt + 91 * 60e3).warnings[0]).toMatch(/^RAW-EVENT UPKEEP LAST RAN 2 H AGO/)
+    expect(healthView(quiet, quiet.partsAt + 89 * 60e3).warnings).toEqual([])
+    expect(healthView({ ...quiet, partsError: 'lock timeout' }).warnings).toEqual(['RAW-EVENT UPKEEP FAILED: lock timeout. Old hours are not dropped until a run succeeds (:17 and :47).'])
+  })
+
+  it('leaves out what the database has not recorded', () => {
+    expect(healthView({ at, dbBytes: 142 * MB, rawBytes: null, rawBudget: null, rawFrom: null, cutAt: null, partsAt: null, partsError: null, maintAt: null })).toEqual({ items: ['DATABASE 142 MB OF 500 MB'], warnings: [] })
   })
 })
 

@@ -172,6 +172,20 @@ psql "<connection string>" -v ON_ERROR_STOP=1 -f restore.sql
 The SQL upserts every row in one transaction and ends by checking each piece against its recorded MD5, so a restore
 either matches the night exactly or changes nothing.
 
+**Events wait in a Durable Object.** Each batch a tab sends goes to one Durable Object (`EVENTS`, class `EventBuffer`;
+`worker/eventBuffer.ts`), which sends what waits to the database every 10 seconds in one call (`log_events_many`,
+migration 0040): about 9,000 calls a day whatever the traffic, where every batch was a call of its own. While the
+database is down, batches wait an hour at most. On a day busier than the database takes (6,000 events a minute), it
+lets new visits in only while the last minute brought under 4,000 events, so the visits it keeps are whole, and it
+counts the visits and events it turned away for the health line. It uses the same key as the backup: without
+`WORKER_DB_KEY`, each batch goes straight to `log_events`, as it also does when the Durable Object cannot be reached.
+The first deploy creates the class (the `migrations` list in `wrangler.jsonc`); a branch preview that would add it
+fails until then, and a rollback cannot go back past that deploy. To go around the buffer without a deploy, set the
+variable `EVENTS_DIRECT` to `1` in the Worker's settings (Settings, Variables and Secrets). On Workers Paid it costs
+about ten cents a month at the official site's traffic (30,000 to 60,000 batches a day in December 2026): a request
+per batch and per call, $0.15 a million past the million included; its time awake and its storage stay within what is
+included.
+
 Share cards render with satori and resvg (`api/_lib/ogRender.ts`). Workers run only WebAssembly bundled at deploy time,
 so the Worker registers its bundled fonts and WebAssembly (`api/_lib/bundled.ts`), and `worker/harfbuzz.ts` starts
 HarfBuzz without compiling anything at runtime.

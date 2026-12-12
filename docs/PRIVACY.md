@@ -16,7 +16,8 @@ cell and place. Shares are kept. A nightly backup copies the counts and the shar
 private storage on the site's host, where each copy is kept 30 days.
 
 Watched's database never stores exact coordinates, IP addresses, cookies or full referrer URLs, and the event relay
-never reads the IP. The app never sends street-level place names. The site's host and Supabase see IP addresses in
+never reads the IP. On their way to the database, a tab's events wait in the site's host for about 10 seconds (an
+hour at most, while the database is down), in the form the database receives them. The app never sends street-level place names. The site's host and Supabase see IP addresses in
 transit and in their own request logs, like any host. The host is Cloudflare (Vercel until November 2026).
 
 Other services see the place too, but less often than you might think: names come from a list of towns,

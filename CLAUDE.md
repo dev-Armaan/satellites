@@ -105,6 +105,15 @@
   `overflight_private.event_rate`, constant cost). Over a limit, events are dropped silently. 2026-11-12's viral peak was
   2,555 a minute. The raw tables' space budget, not the limit, caps their storage: on a viral day they keep fewer
   hours.
+- Event buffer (0040, `worker/eventBuffer.ts`, `eventQueue.ts`): `/api/e` hands each batch to one Durable Object
+  (`EVENTS`, placed `enam` by the database), which sends what waits every 10 s to `log_events_many` (the Worker's key,
+  up to 250 batches a call, ~9,000 calls a day; each entry numbered, so a repeated call stores nothing twice). The body
+  of `log_events` is `overflight_private.log_batch` since 0040: a change to what a batch may hold (a locale, an event
+  type's props) goes there. Without `WORKER_DB_KEY`, with the dashboard variable `EVENTS_DIRECT=1` (the off switch: a
+  rollback cannot cross the deploy that created the class), or when the object cannot be reached, a batch goes straight
+  to `log_events`. Over 4,000 events a minute the buffer turns NEW tabs away whole; the visits and events it or the
+  database's limit turned away are counted by the hour (`event_missed`) and on the health line. Declared with the
+  legacy `migrations` list, not `exports` (which fails every `wrangler versions upload`).
 - Error events: a fault notice's `msg` is the sentence the visitor read, then the cause in brackets (`errorCause` in
   the store, `phaseErrorMsg`). "Could not load the orbit catalog" is said only for the loader's own failure, after three
   attempts (`CatalogLoadError`). Before blaming the site for a burst of errors, look at who sent them: on 2026-11-18,

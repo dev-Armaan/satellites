@@ -31,19 +31,20 @@ describe('admin_stats parsing', () => {
 describe('health line (admin_health, 0038)', () => {
   const MB = 1024 * 1024
   const at = Date.UTC(2026, 11, 12, 4, 0)
-  const quiet = { at, dbBytes: 142 * MB, rawBytes: 34 * MB, rawBudget: 120 * MB, rawFrom: Date.UTC(2026, 11, 10, 3), cutAt: null, partsAt: Date.UTC(2026, 11, 12, 3, 47), partsError: null, maintAt: Date.UTC(2026, 11, 12, 3, 17) }
+  const before39 = { backupAt: null, backupBytes: null, backupFetched: null, backupError: null, backupKey: false }
+  const quiet = { at, dbBytes: 142 * MB, rawBytes: 34 * MB, rawBudget: 120 * MB, rawFrom: Date.UTC(2026, 11, 10, 3), cutAt: null, partsAt: Date.UTC(2026, 11, 12, 3, 47), partsError: null, maintAt: Date.UTC(2026, 11, 12, 3, 17), ...before39 }
 
   it('parses what the database answers, and nothing without its clock', () => {
     expect(parseHealth(JSON.parse(JSON.stringify(quiet)))).toEqual(quiet)
     expect(parseHealth(JSON.parse(JSON.stringify(mockHealth(at))))?.at).toBe(at)
     expect(parseHealth(null)).toBeNull()
     expect(parseHealth({ dbBytes: 5 })).toBeNull()
-    expect(parseHealth({ at, dbBytes: 'x', rawBytes: -1, partsError: '' })).toEqual({ at, dbBytes: null, rawBytes: null, rawBudget: null, rawFrom: null, cutAt: null, partsAt: null, partsError: null, maintAt: null })
+    expect(parseHealth({ at, dbBytes: 'x', rawBytes: -1, partsError: '' })).toEqual({ at, dbBytes: null, rawBytes: null, rawBudget: null, rawFrom: null, cutAt: null, partsAt: null, partsError: null, maintAt: null, ...before39 })
   })
 
   it('says what was measured, and warns of nothing on a quiet day', () => {
     expect(healthView(quiet)).toEqual({
-      items: ['DATABASE 142 MB OF 500 MB', 'RAW EVENTS 34 MB OF 120 MB · 48 H KEPT', 'NONE DROPPED EARLY FOR SPACE', 'UPKEEP 13 MIN AGO'],
+      items: ['DATABASE 142 MB OF 500 MB', 'RAW EVENTS 34 MB OF 120 MB · 48 H KEPT', 'NONE DROPPED EARLY FOR SPACE', 'UPKEEP 13 MIN AGO', 'NIGHTLY BACKUP NOT SET UP'],
       warnings: [],
     })
     expect(fmtMB(DB_PLAN_BYTES)).toBe('500 MB')
@@ -66,7 +67,15 @@ describe('health line (admin_health, 0038)', () => {
   })
 
   it('leaves out what the database has not recorded', () => {
-    expect(healthView({ at, dbBytes: 142 * MB, rawBytes: null, rawBudget: null, rawFrom: null, cutAt: null, partsAt: null, partsError: null, maintAt: null })).toEqual({ items: ['DATABASE 142 MB OF 500 MB'], warnings: [] })
+    expect(healthView({ at, dbBytes: 142 * MB, rawBytes: null, rawBudget: null, rawFrom: null, cutAt: null, partsAt: null, partsError: null, maintAt: null, ...before39, backupKey: true })).toEqual({ items: ['DATABASE 142 MB OF 500 MB', 'NO BACKUP YET'], warnings: [] })
+  })
+
+  it('says when the last backup ran and how much it read, and warns when a night is missed or fails (0039)', () => {
+    const backedUp = { ...quiet, backupKey: true, backupAt: at - 7 * 3600e3, backupBytes: 34 * MB, backupFetched: 2.4 * MB }
+    expect(healthView(backedUp).items.at(-1)).toBe('BACKUP 7 H AGO · 34 MB (2 MB READ)')
+    expect(healthView(backedUp).warnings).toEqual([])
+    expect(healthView(backedUp, at + 30 * 3600e3).warnings).toContain('NO BACKUP FOR 37 H. It runs nightly at 07:37 UTC from the Worker; check its cron and the BACKUPS bucket.')
+    expect(healthView({ ...backedUp, backupError: 'backup_rows: HTTP 500' }).warnings).toEqual(['THE LAST NIGHTLY BACKUP FAILED: backup_rows: HTTP 500. The nights before it are kept.'])
   })
 })
 

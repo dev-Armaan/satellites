@@ -4,7 +4,7 @@
  * supabase-js lives only in this chunk (the app talks to PostgREST with fetch, src/lib/backend.ts).
  *
  * The health line reads `admin_health` (0038): the database's size and the raw tables' state, as maintenance last left
- * them.
+ * them, and the nightly backup's last result (0039).
  *
  * The page is not the security boundary: admin_stats checks the signed-in email against a private
  * admins table inside the database and refuses everyone else (anon has no grant at all).
@@ -154,6 +154,13 @@ export interface Health {
   partsError: string | null
   /** The last hourly maintenance run (the rollups) */
   maintAt: number | null
+  /** The last nightly backup (0039): when it finished, its data and the part read from the database that night (JSON
+   *  text, bytes), the last night's error (null once a night succeeds), and whether the Worker has a key at all */
+  backupAt: number | null
+  backupBytes: number | null
+  backupFetched: number | null
+  backupError: string | null
+  backupKey: boolean
 }
 
 export type StatsResult = { ok: true; stats: AdminStats } | { ok: false; denied: boolean; message: string }
@@ -289,5 +296,10 @@ export function parseHealth(v: unknown): Health | null {
     partsAt: n('partsAt'),
     partsError: typeof v.partsError === 'string' && v.partsError ? v.partsError : null,
     maintAt: n('maintAt'),
+    backupAt: n('backupAt'),
+    backupBytes: n('backupBytes'),
+    backupFetched: n('backupFetched'),
+    backupError: typeof v.backupError === 'string' && v.backupError ? v.backupError : null,
+    backupKey: v.backupKey === true,
   }
 }

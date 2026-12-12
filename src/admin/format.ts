@@ -247,6 +247,8 @@ export const DB_PLAN_BYTES = 500 * 1024 * 1024
 export const DB_WARN_SHARE = 0.8
 /** The raw tables' upkeep runs at :17 and :47 (0037): an hour and a half without a run means its cron job stopped. */
 export const UPKEEP_LATE_MS = 90 * 60e3
+/** The backup runs nightly at 07:37 UTC (worker/backup.ts): a day and a half without one means a night was missed. */
+export const BACKUP_LATE_MS = 36 * 3600e3
 
 const MIB = 1024 * 1024
 /** "142 MB": sizes as Supabase's usage page gives them, in units of 1024² bytes. */
@@ -281,5 +283,17 @@ export function healthView(h: Health, now = h.at): { items: string[]; warnings: 
   }
   if (h.partsError)
     warnings.push(`RAW-EVENT UPKEEP FAILED: ${h.partsError}. Old hours are not dropped until a run succeeds (:17 and :47).`)
+  // The nightly backup (0039): from the night the Worker has a key.
+  if (!h.backupKey) {
+    if (h.backupAt == null) items.push('NIGHTLY BACKUP NOT SET UP')
+  } else if (h.backupAt == null) {
+    items.push('NO BACKUP YET')
+  } else {
+    const read = h.backupFetched != null ? ` (${fmtMB(h.backupFetched)} READ)` : ''
+    items.push(`BACKUP ${fmtAgo(h.backupAt, now)}${h.backupBytes != null ? ` · ${fmtMB(h.backupBytes)}${read}` : ''}`)
+    if (now - h.backupAt > BACKUP_LATE_MS && !h.backupError)
+      warnings.push(`NO BACKUP FOR ${fmtAgo(h.backupAt, now).replace(' AGO', '')}. It runs nightly at 07:37 UTC from the Worker; check its cron and the BACKUPS bucket.`)
+  }
+  if (h.backupError) warnings.push(`THE LAST NIGHTLY BACKUP FAILED: ${h.backupError}. The nights before it are kept.`)
   return { items, warnings }
 }

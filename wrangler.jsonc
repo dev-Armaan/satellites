@@ -35,9 +35,15 @@
   // the frame, and the bucket's own rule deletes any tile a day old, the net under that. A bucket is named in an
   // account, not across Cloudflare: a fork makes one of this name, with that rule (docs/SELF-HOSTING.md has the two
   // commands), or removes this line and keeps its tiles in the namespace above.
-  "r2_buckets": [{ "binding": "GEO_TILES", "bucket_name": "watched-geo-tiles" }],
-  // Every minute; a run with nothing due reads one key and stops.
-  "triggers": { "crons": ["* * * * *"] },
+  // The nightly backup of the database (worker/backup.ts): private, never served. The Worker keeps its last 30 nights
+  // and removes what they no longer list. A fork makes a bucket of this name, or removes it and has no backup.
+  "r2_buckets": [
+    { "binding": "GEO_TILES", "bucket_name": "watched-geo-tiles" },
+    { "binding": "BACKUPS", "bucket_name": "watched-backups" },
+  ],
+  // Every minute; a run with nothing due reads one key and stops. Once a night at 07:37 UTC, the backup
+  // (worker/index.ts BACKUP_CRON).
+  "triggers": { "crons": ["* * * * *", "37 7 * * *"] },
   // satori imports harfbuzzjs; the package's own loader compiles WebAssembly at runtime, which Workers refuse.
   "alias": { "harfbuzzjs": "./worker/harfbuzz.ts" },
   // Fonts and the default plate arrive as bytes; .wasm files are compiled at deploy time by wrangler's default rule.

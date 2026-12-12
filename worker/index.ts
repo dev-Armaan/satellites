@@ -12,6 +12,9 @@
  * (geoStore.ts says what is kept where), and /api/geo and /api/geo-frames read it. Without the namespace (a fork that
  * has not deployed yet) the two answer 503 and the fill does nothing; without the bucket the tiles are in the
  * namespace too.
+ *
+ * Once a night (the second cron, BACKUP_CRON) it copies the database's kept tables into the BACKUPS bucket
+ * (worker/backup.ts), with its key WORKER_DB_KEY (a secret: scripts/worker-key.sh). Without either, it copies nothing.
  */
 import yoga from '../node_modules/satori/yoga.wasm'
 import resvg from '../node_modules/@resvg/resvg-wasm/index_bg.wasm'
@@ -42,6 +45,7 @@ import mozjpegEncoder from '../node_modules/@jsquash/jpeg/codec/enc/mozjpeg_enc.
 import { registerBundled } from '../api/_lib/bundled.js'
 import { runFill, type GeoStore } from '../api/_lib/geoFill.js'
 import type { GeoServe } from '../api/_lib/geoServe.js'
+import { supabaseConfig } from '../api/_lib/env.js'
 import { handleEvents } from '../api/e.ts'
 import { handleGeoFrames } from '../api/geo-frames.ts'
 import { handleGeo } from '../api/geo.ts'
@@ -50,6 +54,7 @@ import { panCacheQuery } from '../api/_lib/pan.js'
 import { cardCacheQuery } from '../api/_lib/share.js'
 import { handlePan } from '../api/pan.ts'
 import { handleSharePage } from '../api/s.ts'
+import { BACKUP_CRON, backupNight, supabaseDb, type BackupBucket } from './backup.ts'
 import { geoStore, type KvNamespace, type TileBucket } from './geoStore.ts'
 import { jpegCodec } from './jpegCodec.ts'
 import { route, type EdgeCache, type Routes } from './router.ts'
@@ -89,7 +94,11 @@ interface Env {
   GEO_TILES?: TileBucket
   /** Another GeoServer than EUMETView's, for `wrangler dev` only (.dev.vars) */
   GEO_UPSTREAM?: string
+  /** The nightly backup's bucket and the Worker's key to the database (a secret); without both, no backup */
+  BACKUPS?: BackupBucket
+  WORKER_DB_KEY?: string
 }
+
 
 interface Context {
   waitUntil(work: Promise<unknown>): void
@@ -127,8 +136,21 @@ export default {
     })
   },
 
-  /** Once a minute (wrangler.jsonc `triggers`): keep the frame cache full. Most minutes there is nothing to do. */
-  scheduled(_event: unknown, env: Env, ctx: Context): void {
+  /** Once a minute (wrangler.jsonc `triggers`): keep the frame cache full. Most minutes there is nothing to do. Once a
+   *  night: the backup. */
+  scheduled(event: { cron?: string }, env: Env, ctx: Context): void {
+    if (event.cron === BACKUP_CRON) {
+      const cfg = supabaseConfig()
+      if (!env.BACKUPS || !env.WORKER_DB_KEY || !cfg) return
+      const db = supabaseDb(cfg.url, cfg.key, env.WORKER_DB_KEY)
+      ctx.waitUntil(
+        backupNight(db, env.BACKUPS).then(
+          (report) => console.log('[backup]', JSON.stringify(report)),
+          (err: unknown) => console.error('[backup] failed', err),
+        ),
+      )
+      return
+    }
     if (!env.GEO_FRAMES) return
     const run = runFill({ store: store(env.GEO_FRAMES, env.GEO_TILES), fetch: (url, init) => fetch(url, init), decode: codec.decode, geoserver: env.GEO_UPSTREAM || undefined }).then(
       (report) => {

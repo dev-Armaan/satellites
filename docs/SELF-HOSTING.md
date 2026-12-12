@@ -141,6 +141,37 @@ which has no timer and no store, the two endpoints answer 503 and the Meteosat r
 them locally, run `npx wrangler dev --test-scheduled` after a build and start a
 fill by hand: `curl "http://localhost:8787/__scheduled?cron=*+*+*+*+*"`. A frame is listed two minutes after that.
 
+**The nightly backup needs the Worker too.** Supabase's free plan keeps no copy you can download, so once a night
+(07:37 UTC, the second cron in `wrangler.jsonc`) the Worker copies every kept table into a private R2 bucket
+(`BACKUPS`, named `watched-backups`; `worker/backup.ts`). Raw events and tabs are never copied. A table is cut into a
+piece a day, each stored under the MD5 of its rows, and only pieces the bucket lacks are read: the first night reads
+everything (about 34 MB for the official site in December 2026), later nights a few MB, which keeps it far inside
+the free plan's 5 GB of database egress a month. Each night's manifest lists every piece, and the last 30 nights are
+kept. The Worker reads the database through the API with the public key, so the backup's functions (migration 0039)
+answer only to the Worker's own key. To turn it on, after the first deploy:
+
+```bash
+npx wrangler r2 bucket create watched-backups
+scripts/worker-key.sh <project-ref>
+```
+
+The second command makes a random key, sets it as the Worker's secret `WORKER_DB_KEY`, and stores its hash in the
+database; run it again to change the key. Run it right after a deploy: Cloudflare refuses a secret while a newer,
+undeployed version (a branch preview) exists. Without the bucket, remove its `r2_buckets` entry; without the key, the
+Worker copies nothing. The admin page's health line says when the last night ran and what it read.
+
+To restore a night into a project whose migrations are applied (`scripts/backend-migrate.sh`, up to the night's):
+
+```bash
+CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… npx tsx scripts/backup-restore.ts fetch backup-dir
+npx tsx scripts/backup-restore.ts sql backup-dir > restore.sql
+psql "<connection string>" -v ON_ERROR_STOP=1 -f restore.sql
+```
+
+`fetch` takes the latest night unless you name one (`fetch 2026-12-13 backup-dir`); the token needs R2 read access.
+The SQL upserts every row in one transaction and ends by checking each piece against its recorded MD5, so a restore
+either matches the night exactly or changes nothing.
+
 Share cards render with satori and resvg (`api/_lib/ogRender.ts`). Workers run only WebAssembly bundled at deploy time,
 so the Worker registers its bundled fonts and WebAssembly (`api/_lib/bundled.ts`), and `worker/harfbuzz.ts` starts
 HarfBuzz without compiling anything at runtime.

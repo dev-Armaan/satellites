@@ -12,7 +12,8 @@ The orbit maths runs in your browser. The site counts how it is used; it does no
 
 A search names its place only as a cell about 10 km across (0.1°), with that place's town-level name and country.
 Raw events and visits are deleted after about 48 hours, sooner on busy days. What stays is counts: usage per hour and per day, and searches per
-cell and place. Shares are kept.
+cell and place. Shares are kept. A nightly backup copies the counts and the shares, never raw events or visits, to
+private storage on the site's host, where each copy is kept 30 days.
 
 Watched's database never stores exact coordinates, IP addresses, cookies or full referrer URLs, and the event relay
 never reads the IP. The app never sends street-level place names. The site's host and Supabase see IP addresses in

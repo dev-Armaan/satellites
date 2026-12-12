@@ -111,6 +111,13 @@
   1,400 tabs in two minutes (182 with that notice) were an automated link scanner: Windows desktop Chrome, no referrer,
   data-centre countries, no searches, and `Object Not Found Matching Id` errors next to them. Cloudflare had answered
   every one of its catalog requests with a full 200 (zone analytics: GraphQL `httpRequestsAdaptiveGroups`).
+- Nightly backup (0039, `worker/backup.ts`): the Worker's second cron (07:37 UTC) copies every table but the raw ones,
+  the stored admin stats and `worker_key` into the private R2 bucket `watched-backups`, a piece a day named by the MD5
+  of its rows, reading only pieces the bucket lacks (the Free plan's 5 GB egress: a whole copy is ~34 MB, a night's
+  reading a few MB). The functions are anon's but answer only to the Worker's key (secret `WORKER_DB_KEY`, its SHA-256
+  in `overflight_private.worker_key`, set by `scripts/worker-key.sh` right after a deploy of main); never print it. A
+  new table is backed up unless `backup_skip()` lists it: add anything secret or raw there. Restore:
+  `scripts/backup-restore.ts` (docs/SELF-HOSTING.md); its SQL checks every piece's MD5.
 - Ad-hoc queries on production: at most an hour or two of `public.events` at a time. A 12-hour scan on 2026-11-12
   stalled the API on the small machine.
 - The orbit catalog bot (`.github/workflows/catalog.yml`, `scripts/fetch-catalog.ts`) asks CelesTrak through

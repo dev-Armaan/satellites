@@ -17,6 +17,13 @@
 --   maintAt     the last maintain_events run (the rollups)
 -- Not changed: everything else. Idempotent: create or replace.
 
+-- A time as the page reads it, ms; null for none, and for event_maint's '-infinity' (a project never maintained).
+create or replace function overflight_private.epoch_ms(t timestamptz)
+returns bigint
+language sql
+immutable
+as $$ select case when isfinite(t) then (extract(epoch from t) * 1000)::bigint end $$;
+
 create or replace function public.admin_health()
 returns jsonb
 language plpgsql
@@ -39,13 +46,14 @@ begin
     'dbBytes', v_db,
     'rawBytes', v_m.raw_bytes,
     'rawBudget', overflight_private.event_raw_budget(),
-    'rawFrom', (extract(epoch from v_m.raw_from) * 1000)::bigint,
-    'cutAt', (extract(epoch from v_m.cut_at) * 1000)::bigint,
-    'partsAt', (extract(epoch from v_m.parts_at) * 1000)::bigint,
+    'rawFrom', overflight_private.epoch_ms(v_m.raw_from),
+    'cutAt', overflight_private.epoch_ms(v_m.cut_at),
+    'partsAt', overflight_private.epoch_ms(v_m.parts_at),
     'partsError', v_m.parts_error,
-    'maintAt', (extract(epoch from v_m.last_at) * 1000)::bigint);
+    'maintAt', overflight_private.epoch_ms(v_m.last_at));
 end
 $$;
 
+revoke all on function overflight_private.epoch_ms(timestamptz) from public, anon, authenticated;
 revoke all on function public.admin_health() from public, anon;
 grant execute on function public.admin_health() to authenticated;

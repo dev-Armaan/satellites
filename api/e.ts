@@ -10,13 +10,28 @@
  * The body is parsed and re-serialised (sid, ctx, events), never forwarded as raw bytes; the database validates
  * every field again against its allow-list.
  *
+ * Where it goes: to the event buffer when the Worker gives one (worker/eventBuffer.ts: it sends every 10 seconds, in
+ * one call, what the tabs sent meanwhile), else straight to `log_events`, as also when the buffer cannot be reached.
+ *
  * Always answers 204 (fire-and-forget; the browser never retries), except 405 for non-POST and 413 for > 16 KB.
  */
 import { isProductionHost, supabaseConfig } from './_lib/env.js'
 
 const MAX_BYTES = 16_384
 
-export function relayBody(raw: string, country: string | null): string | null {
+/** Where batches wait for the database (worker/eventBuffer.ts). Throws when it cannot be reached. */
+export interface EventSink {
+  add(sid: string, batch: string, events: number, view: boolean): Promise<boolean>
+}
+
+interface Batch {
+  sid: string
+  ctx: Record<string, unknown>
+  events: unknown[]
+}
+
+/** The batch as the database takes it, or null for junk. */
+export function relayBatch(raw: string, country: string | null): Batch | null {
   let v: unknown
   try {
     v = JSON.parse(raw)
@@ -30,10 +45,16 @@ export function relayBody(raw: string, country: string | null): string | null {
   delete c.country // only the edge's word for it
   const cc = country?.trim().toLowerCase()
   if (cc && /^[a-z]{2}$/.test(cc) && cc !== 'xx') c.country = cc
-  return JSON.stringify({ batch: { sid, ctx: c, events } })
+  return { sid, ctx: c, events }
 }
 
-export async function handleEvents(request: Request): Promise<Response> {
+/** The body of a `log_events` call. */
+export function relayBody(raw: string, country: string | null): string | null {
+  const batch = relayBatch(raw, country)
+  return batch && JSON.stringify({ batch })
+}
+
+export async function handleEvents(request: Request, buffer?: EventSink | null): Promise<Response> {
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } })
   const done = (status = 204) => new Response(null, { status, headers: { 'cache-control': 'no-store' } })
   // Preview versions and the staging copy share the production database: only production writes (the client also
@@ -44,14 +65,24 @@ export async function handleEvents(request: Request): Promise<Response> {
   if (len > MAX_BYTES) return done(413)
   const raw = await request.text().catch(() => '')
   if (!raw || raw.length > MAX_BYTES) return done(raw ? 413 : 204)
-  const body = relayBody(raw, request.headers.get('cf-ipcountry'))
+  const batch = relayBatch(raw, request.headers.get('cf-ipcountry'))
+  if (!batch) return done()
+  if (buffer) {
+    try {
+      const view = batch.events.some((e) => (e as { type?: unknown } | null)?.type === 'view')
+      await buffer.add(batch.sid, JSON.stringify(batch), batch.events.length, view)
+      return done()
+    } catch {
+      /* unreachable: straight to the database, as before the buffer */
+    }
+  }
   const cfg = supabaseConfig()
-  if (!body || !cfg) return done()
+  if (!cfg) return done()
   try {
     await fetch(`${cfg.url}/rest/v1/rpc/log_events`, {
       method: 'POST',
       headers: { apikey: cfg.key, authorization: `Bearer ${cfg.key}`, 'content-type': 'application/json' },
-      body,
+      body: JSON.stringify({ batch }),
       signal: AbortSignal.timeout(4000),
     })
   } catch {

@@ -41,6 +41,13 @@
     { "binding": "GEO_TILES", "bucket_name": "watched-geo-tiles" },
     { "binding": "BACKUPS", "bucket_name": "watched-backups" },
   ],
+  // The tabs' events wait here and go to the database every 10 seconds (worker/eventBuffer.ts). Declared with the
+  // older `migrations` list on purpose: the newer `exports` field makes every `wrangler versions upload` fail, which
+  // would end branch previews; with this one, only an upload that adds a class fails, until a deploy of main has
+  // created it. A rollback cannot go back past that deploy: to go around the buffer, set EVENTS_DIRECT to 1 in the
+  // dashboard. A fork's first deploy creates its own.
+  "durable_objects": { "bindings": [{ "name": "EVENTS", "class_name": "EventBuffer" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EventBuffer"] }],
   // Every minute; a run with nothing due reads one key and stops. Once a night at 07:37 UTC, the backup
   // (worker/index.ts BACKUP_CRON).
   "triggers": { "crons": ["* * * * *", "37 7 * * *"] },

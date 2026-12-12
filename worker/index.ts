@@ -15,6 +15,10 @@
  *
  * Once a night (the second cron, BACKUP_CRON) it copies the database's kept tables into the BACKUPS bucket
  * (worker/backup.ts), with its key WORKER_DB_KEY (a secret: scripts/worker-key.sh). Without either, it copies nothing.
+ *
+ * The tabs' events wait in a Durable Object, EventBuffer (worker/eventBuffer.ts, exported here because a Durable
+ * Object's class must be the entry's), which sends them to the database every 10 seconds; with no key, or with
+ * EVENTS_DIRECT set to '1', each batch goes straight to the database as before.
  */
 import yoga from '../node_modules/satori/yoga.wasm'
 import resvg from '../node_modules/@resvg/resvg-wasm/index_bg.wasm'
@@ -55,6 +59,7 @@ import { cardCacheQuery } from '../api/_lib/share.js'
 import { handlePan } from '../api/pan.ts'
 import { handleSharePage } from '../api/s.ts'
 import { BACKUP_CRON, backupNight, supabaseDb, type BackupBucket } from './backup.ts'
+import { eventSink, type EventBufferNamespace } from './eventBuffer.ts'
 import { geoStore, type KvNamespace, type TileBucket } from './geoStore.ts'
 import { jpegCodec } from './jpegCodec.ts'
 import { route, type EdgeCache, type Routes } from './router.ts'
@@ -97,7 +102,12 @@ interface Env {
   /** The nightly backup's bucket and the Worker's key to the database (a secret); without both, no backup */
   BACKUPS?: BackupBucket
   WORKER_DB_KEY?: string
+  /** The event buffer (wrangler.jsonc durable_objects), and the dashboard's switch to go around it ('1') */
+  EVENTS?: EventBufferNamespace
+  EVENTS_DIRECT?: string
 }
+
+export { EventBuffer } from './eventBuffer.ts'
 
 
 interface Context {
@@ -125,7 +135,7 @@ export default {
       assets: env.ASSETS,
       og: handleOg,
       share: handleSharePage,
-      events: handleEvents,
+      events: (r) => handleEvents(r, eventSink(env)),
       pan: (r) => handlePan(r, { cache: edgeCache, waitUntil }),
       geo: (r) => handleGeo(r, geo),
       geoFrames: (r) => handleGeoFrames(r, geo),

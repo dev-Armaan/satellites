@@ -93,6 +93,25 @@ describe('handleEvents', () => {
     const sent = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))
     expect(sent.batch.ctx.country).toBe('ca')
   })
+  it('hands the batch to the buffer when there is one, and sends it straight on when the buffer cannot be reached', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co')
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'k')
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const add = vi.fn(async () => true)
+    expect((await handleEvents(req(batch(), { 'cf-ipcountry': 'CA' }), { add })).status).toBe(204)
+    expect(fetchMock).not.toHaveBeenCalled()
+    const [sid, body, events, view] = add.mock.calls[0] as unknown as [string, string, number, boolean]
+    expect([sid, events, view]).toEqual([SID, 1, true])
+    expect(JSON.parse(body)).toEqual(JSON.parse(relayBody(batch(), 'CA')!).batch)
+    await handleEvents(req(batch({ events: [{ type: 'search', p: {} }, { type: 'search', p: {} }] })), { add })
+    expect((add.mock.calls[1] as unknown as unknown[]).slice(2)).toEqual([2, false])
+    // Unreachable (overloaded, or being replaced): the batch goes to log_events as before the buffer.
+    const down = { add: vi.fn(async () => { throw new Error('Durable Object is overloaded') }) }
+    expect((await handleEvents(req(batch()), down)).status).toBe(204)
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('https://example.supabase.co/rest/v1/rpc/log_events')
+  })
   it('swallows a failing upstream', async () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co')
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'k')

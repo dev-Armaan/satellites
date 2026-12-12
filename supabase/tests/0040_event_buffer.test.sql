@@ -1,8 +1,9 @@
 -- Checks for 0040_event_buffer.sql. Run as begin; <0040>; <this file>; rollback. Nothing survives.
--- Row writes only, all rolled back: a test key in worker_key (in place of any real one), a test buffer's row, two
--- test tabs' events, and event_rate's rows for this minute (the overall limit is reached by adding to the test tabs'
--- own rows). Those rows stay locked until the rollback, well under a second, so the tabs that share them wait that
--- long, as with 0036's checks.
+-- Row writes only, all rolled back: a test key in worker_key (in place of any real one), a test buffer's row, the
+-- test tabs' events, and the test tabs' rows of event_rate for this minute (the overall limit is reached by adding to
+-- one of them). Those rows stay locked until the rollback, about a second, so the tabs that share them wait that long,
+-- as with 0036's checks. Before 0040 is applied, live batches write this minute's rows with no count of batches (null,
+-- which stays null: that minute is not counted in full), so the checks first give the test tabs' rows a count of 0.
 
 insert into overflight_private.worker_key (id, hash) values (1, sha256(convert_to('test40-key-0123456789abcdefghijklmnop', 'UTF8')))
   on conflict (id) do update set hash = excluded.hash;
@@ -31,6 +32,8 @@ declare
   v_n   int;
   v_age numeric;
 begin
+  update overflight_private.event_rate set batches = coalesce(batches, 0), relayed = coalesce(relayed, 0)
+  where minute = date_trunc('minute', now()) and shard = hashtext(s1) & 15;
   set local role anon;
   -- ── The key ───────────────────────────────────────────────────────────────────────────────
   begin perform public.log_events_many('test40-key-0123456789abcdefghijklmnoq', jsonb_build_object('buffer', buf, 'entries', '[]'::jsonb));
@@ -118,6 +121,8 @@ declare
 begin
   begin perform public.log_events('{"sid": "short", "events": []}'); raise exception 'log_events took a bad batch';
   exception when invalid_parameter_value then null; end;
+  update overflight_private.event_rate set batches = coalesce(batches, 0), relayed = coalesce(relayed, 0)
+  where minute = date_trunc('minute', now()) and shard = hashtext(s4) & 15;
   select coalesce(sum(batches), 0) as b, coalesce(sum(relayed), 0) as r into v0
   from overflight_private.event_rate where minute = date_trunc('minute', now()) and shard = hashtext(s4) & 15;
   perform public.log_events(jsonb_build_object('sid', s4, 'events', '[{"type":"view","p":{"entry":"landing"}}]'::jsonb));

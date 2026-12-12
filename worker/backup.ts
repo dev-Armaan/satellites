@@ -110,8 +110,10 @@ export function supabaseDb(url: string, apikey: string, workerKey: string, fetch
       return body ? JSON.parse(body) : null // a function returning void answers 204, empty
     },
     async text(fn, args) {
-      const res = await call(fn, args, 'text/plain')
-      // PostgREST gives a function's text as it is for text/plain; an older one gives it as a JSON string.
+      // Asked as JSON, the text comes back as one JSON string. Production's PostgREST refuses text/plain for a function
+      // that returns plain text (406 PGRST107: it serves that type only for a "text/plain" domain), which is how the
+      // first night, 2026-12-12, failed. A raw answer is still read as it is.
+      const res = await call(fn, args, 'application/json')
       return /json/.test(res.headers.get('content-type') ?? '') ? String(await res.json()) : res.text()
     },
   }

@@ -168,7 +168,8 @@ describe('supabaseDb', () => {
     expect(await db.json('backup_done', { p_report: {} })).toBeNull()
     await expect(db.json('backup_tables', {})).rejects.toThrow('HTTP 401')
     expect(seen[0]).toEqual({ url: 'https://x.supabase.co/rest/v1/rpc/backup_tables', body: { p_key: 'k'.repeat(40) }, accept: 'application/json' })
-    expect(seen[1].accept).toBe('text/plain')
+    // Production refuses text/plain for a text function (406 PGRST107), so the text is asked for as JSON.
+    expect(seen.slice(1, 3).map((c) => c.accept)).toEqual(['application/json', 'application/json'])
   })
 
   it('gzips', async () => {

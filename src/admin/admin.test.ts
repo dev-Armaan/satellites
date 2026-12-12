@@ -31,7 +31,7 @@ describe('admin_stats parsing', () => {
 describe('health line (admin_health, 0038)', () => {
   const MB = 1024 * 1024
   const at = Date.UTC(2026, 11, 12, 4, 0)
-  const before39 = { backupAt: null, backupBytes: null, backupFetched: null, backupError: null, backupKey: false }
+  const before39 = { backupAt: null, backupBytes: null, backupFetched: null, backupError: null, backupKey: false, missedVisits: null, missedEvents: null, batches: null, relayed: null, bufferAt: null }
   const quiet = { at, dbBytes: 142 * MB, rawBytes: 34 * MB, rawBudget: 120 * MB, rawFrom: Date.UTC(2026, 11, 10, 3), cutAt: null, partsAt: Date.UTC(2026, 11, 12, 3, 47), partsError: null, maintAt: Date.UTC(2026, 11, 12, 3, 17), ...before39 }
 
   it('parses what the database answers, and nothing without its clock', () => {
@@ -76,6 +76,17 @@ describe('health line (admin_health, 0038)', () => {
     expect(healthView(backedUp).warnings).toEqual([])
     expect(healthView(backedUp, at + 30 * 3600e3).warnings).toContain('NO BACKUP FOR 37 H. It runs nightly at 07:37 UTC from the Worker; check its cron and the BACKUPS bucket.')
     expect(healthView({ ...backedUp, backupError: 'backup_rows: HTTP 500' }).warnings).toEqual(['THE LAST NIGHTLY BACKUP FAILED: backup_rows: HTTP 500. The nights before it are kept.'])
+  })
+
+  it('says how events reach the database and what was missed, and warns when the buffer stops (0040)', () => {
+    const buffered = { ...quiet, missedVisits: 0, missedEvents: 0, batches: 1840, relayed: 1840, bufferAt: at - 6e3 }
+    expect(healthView(buffered).items.slice(-2)).toEqual(["EVENT BUFFER 6 S AGO · 100% OF THE HOUR'S BATCHES", 'NONE MISSED IN 24 H'])
+    expect(healthView({ ...buffered, relayed: 1839 }).items).toContain("EVENT BUFFER 6 S AGO · 99% OF THE HOUR'S BATCHES")
+    expect(healthView({ ...buffered, missedVisits: 1, missedEvents: 1240 }).items.at(-1)).toBe('MISSED IN 24 H: 1 VISIT, 1,240 EVENTS')
+    expect(healthView({ ...buffered, bufferAt: null, relayed: 0 }).items).toContain('EVENTS SENT STRAIGHT, NO BUFFER')
+    expect(healthView(buffered).warnings).toEqual([])
+    expect(healthView(buffered, at + 20 * 60e3).warnings[0]).toMatch(/^THE EVENT BUFFER LAST REACHED THE DATABASE 20 MIN AGO\./)
+    expect(parseHealth(JSON.parse(JSON.stringify(buffered)))).toEqual(buffered)
   })
 })
 

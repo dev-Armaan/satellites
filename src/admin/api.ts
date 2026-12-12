@@ -4,7 +4,8 @@
  * supabase-js lives only in this chunk (the app talks to PostgREST with fetch, src/lib/backend.ts).
  *
  * The health line reads `admin_health` (0038): the database's size and the raw tables' state, as maintenance last left
- * them, and the nightly backup's last result (0039).
+ * them, the nightly backup's last result (0039), and how events reach the database (0040: through the buffer, and what
+ * was turned away).
  *
  * The page is not the security boundary: admin_stats checks the signed-in email against a private
  * admins table inside the database and refuses everyone else (anon has no grant at all).
@@ -161,6 +162,14 @@ export interface Health {
   backupFetched: number | null
   backupError: string | null
   backupKey: boolean
+  /** Visits and events turned away in the last 24 hours (0040: by the event buffer, or the database's overall limit) */
+  missedVisits: number | null
+  missedEvents: number | null
+  /** The last hour's batches stored, and how many came through the buffer (null before 0040) */
+  batches: number | null
+  relayed: number | null
+  /** The buffer's last call to the database (null: it has never called) */
+  bufferAt: number | null
 }
 
 export type StatsResult = { ok: true; stats: AdminStats } | { ok: false; denied: boolean; message: string }
@@ -301,5 +310,10 @@ export function parseHealth(v: unknown): Health | null {
     backupFetched: n('backupFetched'),
     backupError: typeof v.backupError === 'string' && v.backupError ? v.backupError : null,
     backupKey: v.backupKey === true,
+    missedVisits: n('missedVisits'),
+    missedEvents: n('missedEvents'),
+    batches: n('batches'),
+    relayed: n('relayed'),
+    bufferAt: n('bufferAt'),
   }
 }

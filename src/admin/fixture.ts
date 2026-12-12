@@ -91,6 +91,11 @@ export function mockHealth(now = Date.now()): Health {
     backupFetched: 2.4 * 1024 * 1024,
     backupError: null,
     backupKey: true,
+    missedVisits: 0,
+    missedEvents: 0,
+    batches: 1840,
+    relayed: 1840,
+    bufferAt: now - 6e3,
   }
 }
 

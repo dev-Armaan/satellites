@@ -249,6 +249,9 @@ export const DB_WARN_SHARE = 0.8
 export const UPKEEP_LATE_MS = 90 * 60e3
 /** The backup runs nightly at 07:37 UTC (worker/backup.ts): a day and a half without one means a night was missed. */
 export const BACKUP_LATE_MS = 36 * 3600e3
+/** The event buffer calls the database every 10 s while tabs send events (worker/eventQueue.ts), and keeps a batch an
+ *  hour at most: a quarter of that without a call means it cannot reach the database, or has been switched off. */
+export const BUFFER_LATE_MS = 15 * 60e3
 
 const MIB = 1024 * 1024
 /** "142 MB": sizes as Supabase's usage page gives them, in units of 1024² bytes. */
@@ -295,5 +298,22 @@ export function healthView(h: Health, now = h.at): { items: string[]; warnings: 
       warnings.push(`NO BACKUP FOR ${fmtAgo(h.backupAt, now).replace(' AGO', '')}. It runs nightly at 07:37 UTC from the Worker; check its cron and the BACKUPS bucket.`)
   }
   if (h.backupError) warnings.push(`THE LAST NIGHTLY BACKUP FAILED: ${h.backupError}. The nights before it are kept.`)
+  // How events reach the database (0040): through the buffer once the Worker has its key, else straight, as before.
+  if (h.batches != null) {
+    // Floored, so that 100% means every one.
+    const pct = h.relayed != null && h.batches > 0 ? (h.relayed >= h.batches ? 100 : Math.floor((h.relayed / h.batches) * 100)) : null
+    const share = pct != null ? ` · ${pct}% OF THE HOUR'S BATCHES` : ''
+    items.push(h.bufferAt == null ? 'EVENTS SENT STRAIGHT, NO BUFFER' : `EVENT BUFFER ${fmtAgo(h.bufferAt, now)}${share}`)
+    if (h.bufferAt != null && now - h.bufferAt > BUFFER_LATE_MS)
+      warnings.push(
+        `THE EVENT BUFFER LAST REACHED THE DATABASE ${fmtAgo(h.bufferAt, now)}. Events wait there an hour at most, then are dropped and counted as missed. If EVENTS_DIRECT is 1 in the Worker's settings, that is why; otherwise check the Worker's key (scripts/worker-key.sh).`,
+      )
+  }
+  if (h.missedVisits != null && h.missedEvents != null)
+    items.push(
+      h.missedVisits || h.missedEvents
+        ? `MISSED IN 24 H: ${fmtInt(h.missedVisits)} ${h.missedVisits === 1 ? 'VISIT' : 'VISITS'}, ${fmtInt(h.missedEvents)} ${h.missedEvents === 1 ? 'EVENT' : 'EVENTS'}`
+        : 'NONE MISSED IN 24 H',
+    )
   return { items, warnings }
 }

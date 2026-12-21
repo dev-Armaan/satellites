@@ -12,6 +12,10 @@
   "keep_vars": true,
   // Only these hosts write analytics and get indexed (api/_lib/env.ts isProductionHost).
   "vars": { "PRODUCTION_HOSTS": "www.watched.earth,watched.earth" },
+  // A branch's preview (`wrangler preview`; `versions upload` gives a Worker with a Durable Object no address). It
+  // inherits nothing from production: no frame cache, no bucket, no timer, an event buffer of its own. The hosts are
+  // said again because without them every host counts as the real site, which writes events and is indexed.
+  "previews": { "vars": { "PRODUCTION_HOSTS": "www.watched.earth,watched.earth" } },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

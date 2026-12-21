@@ -201,7 +201,7 @@
   rows of one country that read alike (name and where line) are one row; the < 3 matches rule counts the places before
   they are merged.
 - Time-lapse (`src/imagery/timelapse.ts`, `src/ui/timelapse/`): the place's clear Sentinel-2 looks, one a year, as a
-  loop. Nothing of it loads or is asked until someone opens it (its own chunk; the row under the photos, the viewer's
+  loop. Nothing of it loads or is asked until someone opens it, the pair below aside (its own chunk; the row under the photos, the viewer's
   button, or a `?tl=1` link), and every request goes from the browser to Planetary Computer: keep both true. Frames
   need no alignment because every crop is on the place's grid, and they come from ONE tile and orbit that covers the
   whole square (two light searches: which geometry, then its scenes; all geometries at once overflow the archive's
@@ -216,6 +216,18 @@
   two presses, because a share sheet or a download only opens inside a press. Its events (`timelapse_open`,
   `timelapse_share`) are allow-listed in 0022 and charted on the admin page by 0024 (a fifth number in the series,
   `event_hours.timelapse`, and two breakdowns).
+- The long time-lapse (`src/imagery/longLapse.ts`, `lapseTone.ts`; owner, 2026-12-21): Landsat since the 1980s, a frame
+  about every three years, 22 km (15 where few scenes cover that). It is the player's first version, the Sentinel-2 one
+  the second (`tl=long` / `tl=1`; without a version, a war zone opens on 2015), and the two are never one loop. All from the browser to Planetary
+  Computer; nothing of it touches our Worker, KV, R2 or database, and it adds no analytics value (a new one needs a
+  migration). One exception to "nothing until it is opened": the then-and-now pair on the results' row
+  (`TimelapseEntry.tsx`) asks for its two photos once the row has been in view for 400 ms (3 searches and 4 to 8
+  requests; on a laptop the row is in view from the start, on a phone after a swipe), never under Save-Data. The player
+  reuses them. Keep these true: every frame is one season; frames share ONE tone curve after the cameras are matched,
+  and the matching never moves a value further than cameras part (`reach`: without it the Aral Sea of 1984 read as pink
+  haze); a frame is dropped as cloud only if it differs from the years before AND after it (`oddness`: "unlike its
+  neighbours" had thrown out Gaza's destroyed ground of 2025 as haze), and the newest frame never is. Where the
+  archive's cloud figures leave no chance (Singapore, Honolulu) no picture is asked for and the 2015 version opens.
 - Search engines (`src/seo/`, `scripts/build-seo.ts`, `src/lib/placePage.ts`; docs/ARCHITECTURE.md has the rules):
   the build writes ~2,100 place pages (`/place/<slug>`: the built index.html with that place's title, canonical,
   card and the place in a JSON script), their list (`/place`), `sitemap.xml` and `robots.txt`. Keep these true: the

@@ -36,8 +36,8 @@
   weather imagery, matches each image to the pass that took it, and checks whether your spot was under cloud.
 - **Replays a pass.** The satellite flies its real track while its swath sweeps the place, then the photo develops
   line by line in the direction of flight, the way the camera recorded it.
-- **Plays a time-lapse.** One clear Sentinel-2 look a year since 2015, the same 10 km square every time, as a loop
-  you can save as a video.
+- **Plays a time-lapse.** Landsat since the 1980s, a clear look about every three years, or Sentinel-2 since 2015, a
+  sharper one a year: the same square every time, as a loop you can save as a video.
 - **Shares it.** Every link unfurls into a card made from the real photo.
 
 <p align="center">
@@ -171,7 +171,7 @@ npm run data:celestrak    # refresh the orbit catalog (CelesTrak asks for 2 h be
 
 | URL | |
 |:--|:--|
-| `/?q=lat,lon&n=name` | Open a place. Add `&p=<pass id>` for a pass, or `&tl=1` for its time-lapse. |
+| `/?q=lat,lon&n=name` | Open a place. Add `&p=<pass id>` for a pass, `&tl=long` for its time-lapse since the 1980s, or `&tl=1` for the one since 2015. |
 | `/place/<slug>` | A well-known place's own page (`/place` lists them). Built files: `npm run dev:worker`, not `npm run dev`. |
 | `/?debug=gl` | WebGL diagnostics. |
 | `/?sandbox=<name>` | Development pages: `engine`, `backend`, `globe`, `imagery`, `results`, `shell`. |

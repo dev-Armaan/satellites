@@ -214,7 +214,7 @@ function kmToRing(lon: number, lat: number, r: readonly number[]): number {
 }
 
 /** The war zone a place is in (or within NEAR_KM of), if any. */
-function warZoneAt(place: LatLon): SeasonRegion | undefined {
+export function warZoneAt(place: LatLon): SeasonRegion | undefined {
   const { lon, lat } = place
   return (
     SEASON_REGIONS.find((z) => z.rings.some((r) => inRing(lon, lat, r))) ??

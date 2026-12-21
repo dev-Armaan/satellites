@@ -1,5 +1,7 @@
 /**
- * The time-lapse: the same ten kilometres around the place, one clear Sentinel-2 photo a year, played as a loop. A full-viewport ink layer over the results and the photo viewer,
+ * The time-lapse: the same ground around the place, played as a loop. Two versions (state/timelapse.ts): Landsat since
+ * the 1980s, a photo about every three years over 22 km; and Sentinel-2 since 2015, a photo a year over 10 km, sharper.
+ * They are never one loop: the sharpness and the square would change half-way. A full-viewport ink layer over the results and the photo viewer,
  * a portal on <body> like them.
  *
  * Why it looks the way it does:
@@ -19,27 +21,33 @@
  *  - Drag across the picture to scrub (right is later, as on the time line under it), tap to play or pause; the
  *    keys do the same (Space, ← →, Home, End). Reduced motion: nothing plays by itself and steps are cuts.
  *
+ *  - It opens on the long one, whose change is the greater, but in the war zones on the yearly one, which has a frame
+ *    for every year of the war. Where too few old photos are clear, the yearly one takes over by itself and the switch
+ *    says why.
+ *
  * It owns Esc (capture phase, preventDefault) and a back-stack layer, and follows the overlay contract
  * (<html data-overlay="timelapse">) so the globe rests under it.
  *
  * Its words are the `timelapse` namespace (src/i18n/en/timelapse.ts), dates passed to it as numbers so each language
- * writes its own; only the Copernicus licence credit stays English here, as the data policy words it.
+ * writes its own; only the archives' credits stay English (./credit.ts).
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import enTimelapse from '@/i18n/en/timelapse'
 import enSystem from '@/i18n/en/system'
 import { msgs, useMsgs } from '@/i18n/runtime'
-import { ARCHIVE_START, FRAME_HALF_KM, MIN_FRAMES, type Frame, type Timelapse as TimelapseData } from '@/imagery/timelapse'
+import { warZoneAt } from '@/imagery/seasonRegions'
+import { ARCHIVE_START, MIN_FRAMES, type Frame } from '@/imagery/timelapse'
 import { useBackLayer } from '@/lib/backStack'
 import { track } from '@/lib/telemetry'
-import type { TimelapseFrom } from '@/state/timelapse'
+import type { TimelapseFrom, TimelapseVersion } from '@/state/timelapse'
 import { ColophonText } from '@/ui/results/Colophon'
 import { Reticle } from '@/ui/results/Reticle'
 import { Button, Glyph, Kbd, cx, useReducedMotion } from '@/ui/system'
 import { WORDMARK_BOX, WORDMARK_DOT, WORDMARK_PATH } from '../../../api/_lib/wordmark'
+import { creditOf } from './credit'
 import { timelapseLink } from './link'
-import { useTimelapseRun, type RunState } from './run'
+import { useTimelapseRun, type Loop, type RunState } from './run'
 import s from './Timelapse.module.css'
 
 /** How long a frame is held before the next one starts to dissolve in, ms; the last frame of a loop rests longer. */
@@ -49,8 +57,10 @@ const LAST_HOLD_MS = 2800
 const TAP_SLOP_PX = 8
 /** Two year labels on the time line closer than this share of its width would run into each other. */
 const MIN_LABEL_GAP = 0.1
-/** The archive's first year, which the copy names ("since 2015"). */
+/** Sentinel-2's first year, which the copy names ("since 2015"). */
 const SINCE = new Date(ARCHIVE_START).getUTCFullYear()
+/** The year the long version is said to begin until its own first frame is known: Landsat 5's first. */
+const LONG_SINCE = 1984
 
 type Msgs = typeof enTimelapse
 
@@ -58,17 +68,15 @@ const yearOf = (date: string) => date.slice(0, 4)
 /** A frame's local calendar day ("YYYY-MM-DD") as the catalog takes dates: its UTC midnight, ms (a date-only ISO
  * string parses as UTC). */
 const dayMs = (date: string) => Date.parse(date)
-/** "2015–2026", or the one year when every frame is from it (the licence credit's years, which stays English). */
-const yearSpan = (frames: readonly Frame[]) => {
-  const a = yearOf(frames[0].date)
-  const b = yearOf(frames[frames.length - 1].date)
-  return a === b ? a : `${a}–${b}`
-}
+/** "S2A", "L8": a satellite in the frame list's narrow column. */
+const shortSat = (platform: string) => platform.replace('Sentinel-', 'S').replace('Landsat ', 'L')
 
 export interface TimelapseProps {
   /** `label` as shown; `canonicalLabel`: a curated place's English name, which the share link carries */
   place: { label: string; canonicalLabel?: string; lat: number; lon: number }
   from: TimelapseFrom
+  /** The version to open on (a link's, the then-and-now pair's); without it, the place's own */
+  version?: TimelapseVersion
   mobile: boolean
   onClose: () => void
 }
@@ -77,7 +85,7 @@ export function Timelapse(props: TimelapseProps) {
   return createPortal(<Player {...props} />, document.body)
 }
 
-function Player({ place, from, mobile, onClose }: TimelapseProps) {
+function Player({ place, from, version: wanted, mobile, onClose }: TimelapseProps) {
   const m = useMsgs(enTimelapse)
   const rootRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
@@ -85,7 +93,21 @@ function Player({ place, from, mobile, onClose }: TimelapseProps) {
   const reduced = useReducedMotion()
   const [attempt, setAttempt] = useState(0)
   // Phones play 640 px frames (1.3 MB a loop); a laptop's larger picture takes the scene's own 10 m pixels.
-  const run = useTimelapseRun(place, mobile ? 640 : 1000, attempt)
+  const [version, setVersion] = useState<TimelapseVersion>(() => wanted ?? (warZoneAt(place) ? 'yearly' : 'long'))
+  // Too few clear old photos here: the yearly version takes over, and the switch keeps the long one shut.
+  const [noLong, setNoLong] = useState(false)
+  const run = useTimelapseRun(place, version, mobile ? 640 : 1000, attempt)
+  useEffect(() => {
+    if (version !== 'long' || run.phase !== 'short') return
+    setNoLong(true)
+    setVersion('yearly')
+  }, [version, run.phase])
+  // The switch names the long version by its first year: the frames', once they are known.
+  const [longSince, setLongSince] = useState(LONG_SINCE)
+  const first = version !== 'long' ? undefined : run.phase === 'ready' ? run.timelapse.frames[0].date : run.phase === 'loading' ? run.dates[0]?.date : undefined
+  useEffect(() => {
+    if (first) setLongSince(Number(yearOf(first)))
+  }, [first])
   const data = run.phase === 'ready' ? run.timelapse : undefined
   const frames = data?.frames
   const n = frames?.length ?? 0
@@ -210,7 +232,7 @@ function Player({ place, from, mobile, onClose }: TimelapseProps) {
 
   const tools = (
     <div className={s.tools}>
-      <CopyLink place={place} ready={!!data} />
+      <CopyLink place={place} version={version} ready={!!data} />
       {frames && canEncodeVideo() ? (
         <VideoButton key={frames[0].src} frames={frames} place={place} mobile={mobile} onStart={() => setPlaying(false)} onExporting={setExporting} />
       ) : null}
@@ -226,13 +248,21 @@ function Player({ place, from, mobile, onClose }: TimelapseProps) {
           <ColophonText from="timelapse" />
         </span>
       ) : frame ? (
-        <span className={s.noteText}>{data?.season ? m.noteOneSeason(FRAME_HALF_KM * 2) : m.note(FRAME_HALF_KM * 2)}</span>
+        <span className={s.noteText}>{version === 'long' ? m.noteLong(data!.halfKm * 2) : data?.season ? m.noteOneSeason(data.halfKm * 2) : m.note(data!.halfKm * 2)}</span>
       ) : null}
-      {/* The licence credit stays as the Copernicus data policy words it, in English, in every language. */}
       <span className={s.credit} lang={frames?.length ? 'en' : undefined}>
-        {frames?.length ? `Contains modified Copernicus Sentinel data ${yearSpan(frames)}` : m.source}
+        {frames?.length ? creditOf(frames) : version === 'long' ? m.sourceLong : m.source}
       </span>
     </p>
+  )
+  const switcher = (
+    <div className={s.versions} role="group" aria-label={m.versions}>
+      {(['long', 'yearly'] as const).map((v) => (
+        <button key={v} type="button" className={s.version} aria-pressed={v === version} disabled={v === 'long' && noLong} title={v === 'long' && noLong ? m.noLong : undefined} onClick={() => setVersion(v)}>
+          {m.since(v === 'long' ? longSince : SINCE)}
+        </button>
+      ))}
+    </div>
   )
   return (
     <div ref={rootRef} className={cx(s.overlay, mobile && s.mobile, reduced && s.reduced)} role="dialog" aria-modal="true" aria-label={m.dialog(place.label)} tabIndex={-1}>
@@ -264,14 +294,16 @@ function Player({ place, from, mobile, onClose }: TimelapseProps) {
           </div>
 
           <p className={s.caption} aria-live="polite">
-            {caption(run, data, m)}
+            {caption(run, data, version, m)}
           </p>
+          {mobile ? switcher : null}
           {mobile ? tools : null}
           {mobile ? note : null}
         </div>
 
         {!mobile ? (
           <aside className={s.side}>
+            {switcher}
             {tools}
             {frames ? (
               <ol className={s.log} aria-label={m.frameList}>
@@ -280,7 +312,7 @@ function Player({ place, from, mobile, onClose }: TimelapseProps) {
                     <button type="button" className={s.logRow} aria-current={k === i || undefined} onClick={() => jump(k)}>
                       <span className={s.logYear}>{yearOf(f.date)}</span>
                       <span className={s.logDate}>{m.dayMonth(dayMs(f.date))}</span>
-                      <span className={s.logSat}>{f.scene.platform.replace('Sentinel-', 'S')}</span>
+                      <span className={s.logSat}>{shortSat(f.scene.platform)}</span>
                     </button>
                   </li>
                 ))}
@@ -297,7 +329,10 @@ function Player({ place, from, mobile, onClose }: TimelapseProps) {
 }
 
 /** One line under the time line: what is on screen, or what the instrument is doing. */
-function caption(run: RunState, data: TimelapseData | undefined, m: Msgs): string {
+function caption(run: RunState, data: Loop | undefined, version: TimelapseVersion, m: Msgs): string {
+  if (version === 'long' && run.phase !== 'error') {
+    return data ? m.captionLong(data.frames.length, Number(yearOf(data.frames[0].date)), Number(yearOf(data.frames[data.frames.length - 1].date))) : m.captionGatheringLong
+  }
   // A war zone's frames are all of one season (seasonRegions.ts): say which, so the change reads as the war's.
   if (data) return data.season ? m.captionSeason(data.frames.length, data.season) : m.captionYearly(data.frames.length)
   if (run.phase === 'short') return m.captionShort
@@ -425,7 +460,7 @@ function Waiting({ run, onRetry }: { run: RunState; onRetry: () => void }) {
   const name = !progress ? status : run.phase === 'choosing' ? m.choosingProgress(progress.done, progress.total) : m.developingProgress(progress.done, progress.total)
   // The strip: a cell for every year asked about, then for every frame chosen, each taking its picture as it lands.
   const cells: { key: string; year?: string; src?: string }[] =
-    run.phase === 'loading' ? run.dates.map((d) => ({ key: `f${d.t}`, year: d.date.slice(2, 4), src: d.src })) : run.phase === 'choosing' ? Array.from({ length: run.total }, (_, k) => ({ key: `s${k}` })) : []
+    run.phase === 'loading' ? run.dates.map((d, k) => ({ key: `f${k}`, year: d.date.slice(2, 4), src: d.src })) : run.phase === 'choosing' ? Array.from({ length: run.total }, (_, k) => ({ key: `s${k}` })) : []
   return (
     <div className={s.wait} role="status" aria-label={name}>
       <span className={s.scan} aria-hidden />
@@ -469,7 +504,7 @@ function Scrubber({ run, i, onJump, onScrub }: { run: RunState; i: number; onJum
   const dragging = useRef(false)
   const ticks = useMemo<Tick[]>(() => {
     if (run.phase === 'ready') return run.timelapse.frames.map((f) => ({ key: f.scene.id, date: f.date, t: f.scene.t, lit: true }))
-    if (run.phase === 'loading') return run.dates.map((d, k) => ({ key: `${d.t}`, date: d.date, t: d.t, lit: k < run.loaded }))
+    if (run.phase === 'loading') return run.dates.map((d, k) => ({ key: `${k}`, date: d.date, t: d.t, lit: !!d.src }))
     return []
   }, [run])
   const live = run.phase === 'ready'
@@ -492,7 +527,7 @@ function Scrubber({ run, i, onJump, onScrub }: { run: RunState; i: number; onJum
   // Years get their two digits under each tick. The frames turn through the seasons, so two can sit a few weeks
   // apart across New Year: a year that would run into the one before it goes above the line instead (owner,
   // 2026-11-13: never left out), and only one that fits on neither side is dropped.
-  const labelled = ticks.length <= 14
+  const labelled = ticks.length <= 16
   const side = new Map<number, 'below' | 'above'>()
   let below = -1
   let above = -1
@@ -555,7 +590,7 @@ function Scrubber({ run, i, onJump, onScrub }: { run: RunState; i: number; onJum
 
 // ── The link ───────────────────────────────────────────────────────────────────────────────
 
-function CopyLink({ place, ready }: { place: TimelapseProps['place']; ready: boolean }) {
+function CopyLink({ place, version, ready }: { place: TimelapseProps['place']; version: TimelapseVersion; ready: boolean }) {
   const m = useMsgs(enTimelapse)
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -564,7 +599,7 @@ function CopyLink({ place, ready }: { place: TimelapseProps['place']; ready: boo
     return () => clearTimeout(timer)
   }, [copied])
   const press = () => {
-    const url = timelapseLink(location.origin, place)
+    const url = timelapseLink(location.origin, place, version)
     track('timelapse_share', { action: 'link' })
     // A phone's own share sheet when it has one (called inside the press, as Safari requires); else the clipboard.
     const coarse = window.matchMedia?.('(pointer: coarse)').matches

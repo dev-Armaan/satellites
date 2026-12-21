@@ -31,6 +31,7 @@
  *    (as dir="auto" would), and neither is tracked when it is in a joining script such as Arabic (tracking pulls the
  *    joined letters apart: docs/I18N.md). Latin, Cyrillic and CJK keep the mono's tracking; English is as it was.
  */
+import { creditOf } from './credit'
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer'
 // The words come from the caller, the time-lapse, which already holds its catalog: a type here, so the catalog stays in
 // the time-lapse's chunk instead of a chunk of its own that both would load.
@@ -436,10 +437,7 @@ export async function renderVideo(frames: readonly Frame[], opts: VideoOptions):
   const upper = (s: string) => s.toLocaleUpperCase(info.intl)
   const place = upper(opts.place)
   const subs = frames.map((f) => upper(m.readout(Date.parse(f.date), f.scene.platform)))
-  const a = frames[0].date.slice(0, 4)
-  const b = frames[frames.length - 1].date.slice(0, 4)
-  // The licence credit, as the data policy words it: English in every language.
-  const credit = `CONTAINS MODIFIED COPERNICUS SENTINEL DATA ${a === b ? a : `${a}–${b}`}`
+  const credit = creditOf(frames).toUpperCase()
 
   const images = await Promise.all(frames.map((f) => loadImage(f.src)))
   // The chips' font must be in before the first frame is drawn, or the first second is in a fallback face; given the

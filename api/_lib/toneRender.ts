@@ -279,11 +279,13 @@ export function maskUrl(collection: ToneCollection, itemId: string, lat: number,
 }
 
 /**
- * A Landsat scene's cloud classes over any square around a place, and beside them which bands were blinded by bright
- * ground (`qa_radsat`), in one request: the long time-lapse's frames are wider than the photos' own mask.
+ * A scene's cloud classes over any square around a place, and beside them which bands were blinded by bright
+ * ground (`qa_radsat`), in one request: the long time-lapse's frames are wider than the photos' own mask. A Sentinel-2
+ * scene's classes alone: its bands have room to spare over bright ground.
  */
-export function landsatSquareMaskUrl(itemId: string, lat: number, lon: number, halfKm: number): string {
-  return `${PC_DATA}/item/bbox/${bboxPath(boxAround(lat, lon, halfKm))}/${MASK_PX}x${MASK_PX}.npy?collection=landsat-c2-l2&item=${encodeURIComponent(itemId)}&assets=qa_pixel&assets=qa_radsat`
+export function squareMaskUrl(collection: ToneCollection, itemId: string, lat: number, lon: number, halfKm: number): string {
+  const assets = collection === 'sentinel-2-l2a' ? 'assets=SCL' : 'assets=qa_pixel&assets=qa_radsat'
+  return `${PC_DATA}/item/bbox/${bboxPath(boxAround(lat, lon, halfKm))}/${MASK_PX}x${MASK_PX}.npy?collection=${collection}&item=${encodeURIComponent(itemId)}&${assets}`
 }
 
 // ── Which region a crop is toned from ───────────────────────────────────────────────────────

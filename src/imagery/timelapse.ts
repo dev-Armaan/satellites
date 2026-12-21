@@ -82,6 +82,8 @@ export interface Scene {
   orbit: number
   /** "Sentinel-2B" */
   platform: string
+  /** The ids of the neighbouring tiles of one pass that make this picture together (sharpPasses.ts) */
+  parts?: readonly string[]
 }
 
 export interface Slot {

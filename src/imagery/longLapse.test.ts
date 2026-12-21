@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FrameLook } from './lapseTone'
 import type { SquareMask } from './lapseWork'
 import { readMask } from './lapseWork'
-import { buildLong, longEnough, longPx, longSceneOf, longSearchUrls, planLong, thenAndNow, withoutOddOnes, type LongDeps } from './longLapse'
+import { buildLong, longEnough, longPx, longSceneOf, longSearchUrls, planLong, sharpSearchUrl, thenAndNow, withoutOddOnes, withSharp, type LongDeps } from './longLapse'
 import type { Scene } from './timelapse'
 
 const NOW = Date.UTC(2026, 11, 21)
@@ -14,6 +14,8 @@ const scene = (date: string, cloud = 0, path = 160): Scene => {
   const sat = y < 2013 ? 5 : 8
   return { id: `L${sat}_${path}_${date}`, t: Date.parse(`${date}T07:00:00Z`), cloud, tile: `${path}/43`, orbit: path, platform: `Landsat ${sat}` }
 }
+const s2 = (date: string, cloud = 0, tile = '40RCN'): Scene => ({ id: `S2_${tile}_${date}`, t: Date.parse(`${date}T07:00:00Z`), cloud, tile, orbit: 20, platform: 'Sentinel-2B' })
+const S2_YEARS = [2017, 2020, 2023, 2026]
 /** A clear scene on this day of every year from 1984. */
 const everyYear = (md: string, cloud = 0) => Array.from({ length: 43 }, (_, i) => scene(`${1984 + i}-${md}`, cloud))
 
@@ -34,6 +36,7 @@ function deps(scenes: Scene[], over: Partial<LongDeps> = {}): LongDeps & { asked
   return {
     asked,
     list: async () => scenes,
+    sharp: async () => [],
     mask: async (s) => (asked.push(`mask ${s.id}`), CLEAR),
     look: async (s) => (asked.push(`look ${s.id}`), { look: LOOK, raw: new Blob(), preview: new Blob() }),
     develop: async () => new Blob(),
@@ -170,6 +173,61 @@ describe('building', () => {
   })
 })
 
+describe('the sharper years', () => {
+  const sharp = async () => S2_YEARS.map((y) => s2(`${y}-07-10`))
+  const satellites = (t: { frames: { scene: Scene }[] }) => t.frames.map((f) => f.scene.platform)
+
+  it('asks for the season of every year from 2016 on in one search, and for nothing yet to come', () => {
+    const plan = planLong(everyYear('07-15'), DUBAI, NOW)
+    const f = JSON.parse(new URL(sharpSearchUrl(DUBAI, 320, S2_YEARS, NOW)).searchParams.get('filter')!) as { args: { op: string; args: { args: { args: [unknown, string] }[] }[] }[] }
+    expect(f.args[0].op).toBe('s_intersects')
+    expect(f.args[2].args).toHaveLength(4)
+    expect(f.args[2].args[3].args[1].args[1]).toBe('2026-12-21T00:00:00Z')
+    expect(withSharp(plan, [s2('2014-07-10'), s2('2017-01-10')])).toEqual(plan)
+  })
+
+  it('plays Sentinel-2 from 2017 and Landsat before, still two things a frame', async () => {
+    const d = deps(everyYear('07-15'), { sharp })
+    const t = await buildLong(DUBAI, { now: NOW, deps: d })
+    expect(t.frames).toHaveLength(15)
+    expect(satellites(t).slice(-5)).toEqual(['Landsat 8', ...S2_YEARS.map(() => 'Sentinel-2B')])
+    expect(d.asked).toHaveLength(30)
+  })
+
+  it('takes a clearer day over one with a small cloud, and asks about two more days before the rest', async () => {
+    const days = async () => ['07-10', '07-15', '07-20', '07-25', '07-30'].map((d, i) => s2(`2026-${d}`, i + 2))
+    const asked: string[] = []
+    const mask = async (s: Scene) => (asked.push(s.id), { ...CLEAR, clear: s.id.endsWith('2026-07-10') ? 0.96 : 1 })
+    const t = await buildLong(DUBAI, { now: NOW, deps: deps(everyYear('07-15'), { sharp: days, mask }) })
+    expect(t.frames[14].date).toBe('2026-07-15')
+    expect(asked.filter((id) => id.startsWith('S2'))).toHaveLength(3)
+  })
+
+  it('falls back to Landsat where no Sentinel-2 photo is clear, or their search fails', async () => {
+    const mask = async (s: Scene) => (s.id === 'S2_40RCN_2020-07-10' ? { ...CLEAR, clear: 0.3 } : CLEAR)
+    const cloudy = await buildLong(DUBAI, { now: NOW, deps: deps(everyYear('07-15'), { sharp, mask }) })
+    expect(satellites(cloudy).slice(-4)).toEqual(['Sentinel-2B', 'Landsat 8', 'Sentinel-2B', 'Sentinel-2B'])
+    const down = await buildLong(DUBAI, { now: NOW, deps: deps(everyYear('07-15'), { sharp: () => Promise.reject(new Error('down')) }) })
+    expect(down.frames).toHaveLength(15)
+  })
+
+  it('takes a cloudless day at once where bright roofs read as cloud, and never asks for one picture twice', async () => {
+    const mask = async (s: Scene) => (s.id.startsWith('S2') ? { ...CLEAR, clear: 0.92 } : CLEAR)
+    const asked: string[] = []
+    const look: LongDeps['look'] = async (s) => (asked.push(s.id), { look: LOOK, raw: new Blob(), preview: new Blob() })
+    await buildLong(DUBAI, { now: NOW, deps: deps(everyYear('07-15'), { sharp, mask, look }) })
+    const hazy = async () => S2_YEARS.map((y) => s2(`${y}-07-10`, 5))
+    await buildLong(DUBAI, { now: NOW, deps: deps(everyYear('07-15'), { sharp: hazy, mask, look }) })
+    expect(asked).toHaveLength(30)
+  })
+
+  it('takes a Sentinel-2 photo that will do before a clearer Landsat one', async () => {
+    const mask = async (s: Scene) => (s.id.startsWith('S2') ? { ...CLEAR, clear: 0.92 } : CLEAR)
+    const t = await buildLong(DUBAI, { now: NOW, deps: deps(everyYear('07-15'), { sharp, mask }) })
+    expect(satellites(t).slice(-4)).toEqual(S2_YEARS.map(() => 'Sentinel-2B'))
+  })
+})
+
 describe('then and now', () => {
   it('is the oldest and the newest clear frame, and asks for nothing between', async () => {
     const d = deps(everyYear('07-15'))
@@ -198,12 +256,18 @@ describe('then and now', () => {
 })
 
 describe('the mask', () => {
-  const npy = (qa: number, sat: number, valid: number) => ({ shape: [3, 2, 2], data: Uint16Array.from([qa, 64, 64, 64, sat, 0, 0, 0, valid, 255, 255, 255]) }) as unknown as Parameters<typeof readMask>[0]
+  const npy = (qa: number, sat: number, valid: number) => ({ shape: [3, 2, 2], data: Uint16Array.from([qa, 64, 64, 64, sat, 0, 0, 0, valid, 255, 255, 255]) }) as unknown as Parameters<typeof readMask>[0][number]
   it('reads cloud, footprint, and the visible bands’ saturation by the satellite’s own band numbers', () => {
-    expect(readMask(npy(8, 0, 255), 'LT05_x')).toEqual({ clear: 0.75, outside: 0, blinded: 0 })
-    expect(readMask(npy(64, 0, 0), 'LT05_x')).toEqual({ clear: 0.75, outside: 0.25, blinded: 0 })
-    expect(readMask(npy(64, 0b0001, 255), 'LT05_x').blinded).toBe(0.25)
-    expect(readMask(npy(64, 0b0001, 255), 'LC08_x').blinded).toBe(0) // the coastal band, which no picture uses
+    expect(readMask([npy(8, 0, 255)], 'LT05_x')).toEqual({ clear: 0.75, outside: 0, blinded: 0 })
+    expect(readMask([npy(64, 0, 0)], 'LT05_x')).toEqual({ clear: 0.75, outside: 0.25, blinded: 0 })
+    expect(readMask([npy(64, 0b0001, 255)], 'LT05_x').blinded).toBe(0.25)
+    expect(readMask([npy(64, 0b0001, 255)], 'LC08_x').blinded).toBe(0) // the coastal band, which no picture uses
+    // Sentinel-2: one class band, then the footprint.
+    const scl = { shape: [2, 2, 2], data: Uint16Array.from([9, 4, 5, 4, 255, 255, 255, 0]) } as unknown as Parameters<typeof readMask>[0][number]
+    expect(readMask([scl], 'S2B_x')).toEqual({ clear: 0.5, outside: 0.25, blinded: 0 })
+    // The tile next to it holds what it does not.
+    const next = { shape: [2, 2, 2], data: Uint16Array.from([4, 4, 4, 4, 0, 0, 0, 255]) } as unknown as Parameters<typeof readMask>[0][number]
+    expect(readMask([scl, next], 'S2B_x')).toEqual({ clear: 0.75, outside: 0, blinded: 0 })
   })
 })
 

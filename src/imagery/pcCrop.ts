@@ -6,7 +6,7 @@
  * Synchronous and side-effect free, like endpoints.
  */
 import type { LatLon } from '@/types'
-import { landsatSquareMaskUrl, maskUrl, pcCropUrlAt, tonePlanForUrl } from '../../api/_lib/toneRender'
+import { maskUrl, pcCropUrlAt, squareMaskUrl, tonePlanForUrl } from '../../api/_lib/toneRender'
 import { sanitizeCrop, type CropOpts, type StacCollection } from './endpoints'
 
 /** Which way true north points in a crop built here (degrees clockwise from its up): the globe's panel square turns by it. */
@@ -37,5 +37,6 @@ export function pcMaskUrl(collection: StacCollection, itemId: string, place: Lat
   return maskUrl(collection, itemId, place.lat, place.lon)
 }
 
-/** The long time-lapse's mask: a Landsat scene's cloud and saturation classes over its frame's square. */
-export const pcSquareMaskUrl = (itemId: string, place: LatLon, halfSizeKm: number): string => landsatSquareMaskUrl(itemId, place.lat, place.lon, halfSizeKm)
+/** The long time-lapse's mask: a scene's cloud (and Landsat's saturation) classes over its frame's square. */
+export const pcSquareMaskUrl = (collection: 'sentinel-2-l2a' | 'landsat-c2-l2', itemId: string, place: LatLon, halfSizeKm: number): string =>
+  squareMaskUrl(collection, itemId, place.lat, place.lon, halfSizeKm)

@@ -1,6 +1,6 @@
 /**
- * The long time-lapse's frames: fifteen kilometres around a place, one Landsat photo about every three years since
- * the 1980s, all from the same season. (The yearly one, sharper and since 2015, is timelapse.ts.)
+ * The long time-lapse's frames: fifteen kilometres around a place, one photo about every three years since the 1980s,
+ * all from the same season: Landsat, and from SHARP_FROM on Sentinel-2. (The yearly one, since 2015, is timelapse.ts.)
  *
  * Why it works the way it does (measured on forty places, 2026-12-21):
  *
@@ -24,7 +24,16 @@
  *  - The square is 15 km (owner, 2026-12-21; it was 22): a visitor looks for one place, and in 22 km it was hard to
  *    find. Tighter than this, 30 m pixels show as a blur: the yearly loop's 10 km would be 333 of them. It also lies
  *    inside more scenes (Leeds, at a corner of four, had 6 frames to choose from at 22 km and 14 at 15).
- *  - Every picture is asked for at the archive's own pixels (500 of 30 m): the archive copies them with no resampling,
+ *  - Landsat has seen 30 m in every one of its years, so its 2026 is as soft as its 1984, which read as a fault of ours
+ *    (owner, 2026-12-21). From SHARP_FROM a frame is a Sentinel-2 photo, 10 m a pixel, where a clear one of the season
+ *    covers the square, joined from neighbouring tiles where it must be (sharpPasses.ts); the Landsat scenes are still
+ *    behind it. Both archives are surface reflectance, so the frames match with the tones the Landsats match
+ *    with. They are found by one more search, once the season is known; a slow answer is not waited for (SHARP_MS).
+ *  - A Sentinel-2 picture is 1000 px, 15 m each: about what a laptop's square shows, half the bytes of its own 1500,
+ *    and the archive answers a dozen of them sooner. The results' pair uses the same one, so the player has it already.
+ *  - The archive answers a page's requests a few at a time: asked for every other candidate at once, four slots queued
+ *    everything behind forty masks (Houston took 22 s). So a slot asks about two more days, then the rest.
+ *  - Every Landsat picture is asked for at the archive's own pixels (500 of 30 m): the archive copies them with no resampling,
  *    and a larger picture would hold nothing more.
  *
  * Requests go from the browser to Planetary Computer and nowhere else. A request that times out is not asked again.
@@ -35,18 +44,30 @@ import { PC_STAC_SEARCH } from './endpoints'
 import { lapseJob } from './lapseClient'
 import { matchLut, oddness, sharedTone, spread, usualLook, veiled, type FrameLook } from './lapseTone'
 import type { Look, SquareMask } from './lapseWork'
+import { sharpenSigma } from '../../api/_lib/tone'
 import { fetchJson, throwIfAborted } from './net'
 import { pcCropUrl, pcSquareMaskUrl } from './pcCrop'
 import { GLACIER_SEASONS, seasonRegionAt, type SeasonName } from './seasonRegions'
+import { sharpPasses, type TileItem } from './sharpPasses'
 import { SEASON_HALF_DAYS, type Frame, type Scene, type Slot, type Timelapse, type TimelapseProgress } from './timelapse'
 
 const COLLECTION = 'landsat-c2-l2'
+const SHARP = 'sentinel-2-l2a'
 const DAY = 86_400_000
 const YEAR = 365.25 * DAY
 /** Half the side of every frame, km. */
 export const LONG_HALF_KM = 7.5
 /** The frames' side: a square in Landsat's own 30 m pixels. */
 export const longPx = (halfKm: number) => Math.round((halfKm * 2000) / 30)
+/** The first year whose frame may be a Sentinel-2 photo: its first year of steady coverage. */
+export const SHARP_FROM = 2016
+/** A Sentinel-2 frame's side, px. */
+export const SHARP_PX = 1000
+/** How long the search for Sentinel-2 scenes is waited for, ms. */
+const SHARP_MS = 4_000
+/** Sentinel-2 scenes asked about for one frame, and Landsat ones kept behind them. */
+const SHARP_CANDIDATES = 5
+const BEHIND = 3
 /** Years between frames. */
 export const STEP_YEARS = 3
 /** Fewer frames than this, or a shorter span, and the place has no long time-lapse: the yearly one plays. */
@@ -68,9 +89,8 @@ const ERAS: readonly { from: string; to?: string; seven: boolean }[] = [
 ]
 const round4 = (n: number) => Math.round(n * 1e4) / 1e4
 
-/** The searches that list a place's scenes. */
-export function longSearchUrls(place: LatLon, now: number, halfKm = LONG_HALF_KM): string[] {
-  const { lat, lon } = place
+/** "The scene's footprint contains the square", for a search's filter. */
+function covering({ lat, lon }: LatLon, halfKm: number) {
   const a = (halfKm + 0.3) / 110.57
   const o = a / Math.max(0.05, Math.cos((lat * Math.PI) / 180))
   // A square across the antimeridian is no polygon the archive takes: the point, and the mask finds what is missing.
@@ -82,10 +102,17 @@ export function longSearchUrls(place: LatLon, now: number, halfKm = LONG_HALF_KM
     [lon - o, lat + a],
     [lon - o, lat - a],
   ].map((p) => p.map(round4))
-  const covers = {
+  return {
+    ring,
     op: inside ? 's_contains' : 's_intersects',
     args: [{ property: 'geometry' }, inside ? { type: 'Polygon', coordinates: [ring] } : { type: 'Point', coordinates: [round4(lon), round4(lat)] }],
   }
+}
+
+/** The searches that list a place's scenes. */
+export function longSearchUrls(place: LatLon, now: number, halfKm = LONG_HALF_KM): string[] {
+  const { op, args } = covering(place, halfKm)
+  const covers = { op, args }
   return ERAS.map((era) => {
     const args: unknown[] = [
       covers,
@@ -120,6 +147,31 @@ export function longSceneOf(item: LightItem): Scene | null {
   return { id: item.id, t, cloud, tile: `${path}/${String(p['landsat:wrs_row'] ?? '')}`, orbit: path, platform: `Landsat ${sat}` }
 }
 
+/** The search for the Sentinel-2 scenes of some years' season: every year in one request. */
+export function sharpSearchUrl(place: LatLon, day: number, years: readonly number[], now: number, halfKm = LONG_HALF_KM): string {
+  const at = (t: number) => new Date(Math.min(t, now)).toISOString().slice(0, 19) + 'Z'
+  const seasons = years.map((y) => {
+    const mid = midSeason(y, day)
+    const edge = (op: string, t: number) => ({ op, args: [{ property: 'datetime' }, at(t)] })
+    return { op: 'and', args: [edge('>=', mid - SEASON_HALF_DAYS * DAY), edge('<=', mid + SEASON_HALF_DAYS * DAY)] }
+  })
+  // Every tile that touches the square: a pass may need several to cover it (sharpPasses.ts).
+  const args = [{ op: 's_intersects', args: covering(place, halfKm).args }, { op: '<', args: [{ property: 'eo:cloud_cover' }, MAX_SCENE_CLOUD] }, seasons.length > 1 ? { op: 'or', args: seasons } : seasons[0]]
+  const q = new URLSearchParams({
+    collections: SHARP,
+    limit: '1000',
+    fields: FIELDS.replace(',-geometry', ',geometry').replace('landsat:wrs_path', 's2:mgrs_tile').replace('landsat:wrs_row', 'sat:relative_orbit'),
+    'filter-lang': 'cql2-json',
+    filter: JSON.stringify({ op: 'and', args }),
+  })
+  return `${PC_STAC_SEARCH}?${q}`
+}
+
+async function listSharp(place: LatLon, day: number, years: readonly number[], now: number, halfKm: number, signal?: AbortSignal): Promise<Scene[]> {
+  const page = await fetchJson<{ features?: TileItem[] }>(sharpSearchUrl(place, day, years, now, halfKm), { signal, timeoutMs: SHARP_MS, retries: 0, retryTimeouts: false })
+  return sharpPasses(page.features ?? [], place, covering(place, halfKm).ring)
+}
+
 async function listLong(place: LatLon, now: number, halfKm: number, signal?: AbortSignal): Promise<Scene[]> {
   const pages = await Promise.all(
     longSearchUrls(place, now, halfKm).map((url) => fetchJson<{ features?: LightItem[] }>(url, { signal, timeoutMs: 12_000, retries: 1, retryTimeouts: false })),
@@ -134,6 +186,9 @@ const dayOf = (t: number) => {
   return (t - Date.UTC(d.getUTCFullYear(), 0, 1)) / DAY
 }
 const dayGap = (a: number, b: number) => Math.min(Math.abs(a - b), 365 - Math.abs(a - b))
+/** The middle of a year's season, ms. */
+const midSeason = (year: number, day: number) => Date.UTC(year, 0, 1) + day * DAY
+export const isSharp = (s: Scene) => s.platform.startsWith('Sentinel')
 /** The sun's height at noon a month before a day of the year, degrees: how warm and snowless the ground is by then. */
 const summer = (lat: number, day: number) => 90 - Math.abs(lat - 23.44 * Math.sin((2 * Math.PI * (day - 30 - 80)) / 365))
 /** A candidate this cheap (cloud %, plus what slotsFor adds) is likely clear, this cheap possibly. */
@@ -166,7 +221,7 @@ export interface LongPlan {
 /** The frames a season would give: every third year back from its latest one, each scene at its cost (lower is better). */
 function slotsFor(scenes: readonly Scene[], day: number, now: number, mainPath: number | undefined): { year: number; list: { s: Scene; cost: number }[] }[] {
   const y = new Date(now).getUTCFullYear()
-  const mid = (year: number) => Date.UTC(year, 0, 1) + day * DAY
+  const mid = (year: number) => midSeason(year, day)
   const last = mid(y) <= now ? y : y - 1
   const slots = new Map<number, { s: Scene; cost: number }[]>()
   for (const s of scenes) {
@@ -214,6 +269,26 @@ export function planLong(scenes: readonly Scene[], place: LatLon, now: number, h
   return { slots, day, halfKm, likely, worth, ice, ...(region && { season: region.season }) }
 }
 
+/**
+ * The plan with Sentinel-2 scenes in front, in the years that have them: the least cloudy of that year's season, from
+ * the commonest tile and orbit when it can be, so the satellite looks from the same side.
+ */
+export function withSharp(plan: LongPlan, scenes: readonly Scene[]): LongPlan {
+  const side = (s: Scene) => `${s.tile}/${s.orbit}`
+  const count = new Map<string, number>()
+  for (const s of scenes) count.set(side(s), (count.get(side(s)) ?? 0) + 1)
+  const usual = [...count].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0]
+  const cost = (s: Scene) => s.cloud + (side(s) === usual ? 0 : 2)
+  const slots = plan.slots.map((slot) => {
+    const mid = midSeason(Number(slot.key), plan.day)
+    const own = scenes.filter((s) => Math.abs(s.t - mid) <= SEASON_HALF_DAYS * DAY).sort((a, b) => cost(a) - cost(b) || a.t - b.t)
+    if (Number(slot.key) < SHARP_FROM || !own.length) return slot
+    const candidates = [...own.slice(0, SHARP_CANDIDATES), ...slot.candidates.slice(0, BEHIND)]
+    return { ...slot, candidates, inSeason: candidates.length }
+  })
+  return { ...plan, slots }
+}
+
 /** Can frames of these times be a long time-lapse? */
 export function longEnough(times: readonly number[]): boolean {
   return times.length >= MIN_LONG_FRAMES && (Math.max(...times) - Math.min(...times)) / YEAR >= MIN_LONG_YEARS
@@ -225,10 +300,19 @@ export function longEnough(times: readonly number[]): boolean {
 const MIN_CLEAR = 0.9
 const GOOD_CLEAR = 0.95
 const PAIR_CLEAR = 0.97
+/**
+ * Sentinel-2 comes by every few days, so there is usually a day without a cloud: a nearly clear one is not enough,
+ * unless the whole 110 km tile has next to no cloud (%): then what the mask calls cloud is a city's bright roofs
+ * (8 % of Houston on every clear day).
+ */
+const SHARP_CLEAR = 0.985
+const CLOUDLESS = 1
 const PAIR_BLINDED = 0.05
 /** The old picture's spread of tones (of 255) under which it may be haze: clear land in the archive spreads 45 to 85 */
 const PAIR_SPREAD = 40
 const MAX_OUTSIDE = 0.02
+/** …and of a Sentinel-2 picture that may be black: its darkest sea is (its mask alone says what lies outside). */
+const MAX_BLACK = 0.6
 /** Masks this close, three of them, are bright ground read as cloud (timelapse.ts firstClear), if they show this much. */
 const SAME_GROUND = 0.03
 const MIN_GROUND = 0.6
@@ -252,9 +336,11 @@ export interface Shot extends Look, SquareMask {
 /** What the engine asks the archive, replaceable in tests. */
 export interface LongDeps {
   list: (place: LatLon, now: number, halfKm: number, signal?: AbortSignal) => Promise<Scene[]>
+  /** The Sentinel-2 scenes of these years' season (its middle day) */
+  sharp: (place: LatLon, day: number, years: readonly number[], now: number, halfKm: number, signal?: AbortSignal) => Promise<Scene[]>
   mask: (scene: Scene, place: LatLon, halfKm: number, signal?: AbortSignal) => Promise<SquareMask>
   look: (scene: Scene, place: LatLon, halfKm: number, signal?: AbortSignal) => Promise<Look>
-  develop: (shot: Shot, lut: Uint8ClampedArray[], tone: ReturnType<typeof sharedTone>, signal?: AbortSignal) => Promise<Blob>
+  develop: (shot: Shot, lut: Uint8ClampedArray[], tone: ReturnType<typeof sharedTone>, sigma: number, signal?: AbortSignal) => Promise<Blob>
 }
 
 const deadline = (signal?: AbortSignal) => {
@@ -279,44 +365,61 @@ async function ask<T>(fn: (signal: AbortSignal) => Promise<T>, signal?: AbortSig
   }
 }
 
+const idsOf = (s: Scene) => s.parts ?? [s.id]
+const collectionOf = (s: Scene) => (isSharp(s) ? SHARP : COLLECTION)
+
 const realDeps: LongDeps = {
   list: listLong,
-  mask: (scene, place, halfKm, signal) => lapseJob({ kind: 'mask', url: pcSquareMaskUrl(scene.id, place, halfKm) }, signal),
+  sharp: listSharp,
+  mask: (scene, place, halfKm, signal) => lapseJob({ kind: 'mask', urls: idsOf(scene).map((id) => pcSquareMaskUrl(collectionOf(scene), id, place, halfKm)) }, signal),
   look: (scene, place, halfKm, signal) =>
-    lapseJob({ kind: 'look', url: pcCropUrl(COLLECTION, scene.id, place, { halfSizeKm: halfKm, px: longPx(halfKm) }).replace(/\.png\?/, '.jpg?') }, signal),
-  develop: (shot, lut, tone, signal) => lapseJob({ kind: 'develop', raw: shot.raw, lut, tone }, signal),
+    lapseJob({ kind: 'look', urls: idsOf(scene).map((id) => pcCropUrl(collectionOf(scene), id, place, { halfSizeKm: halfKm, px: isSharp(scene) ? SHARP_PX : longPx(halfKm) }).replace(/\.png\?/, '.jpg?')) }, signal),
+  develop: (shot, lut, tone, sigma, signal) => lapseJob({ kind: 'develop', raw: shot.raw, lut, tone, sigma }, signal),
 }
 
 /**
  * The frame of one slot: the first candidate clear at the place, with its picture; undefined when none is.
  */
 async function choose(slot: Slot, place: LatLon, halfKm: number, ice: boolean, deps: LongDeps, signal?: AbortSignal): Promise<Shot | undefined> {
+  const had = new Map<Scene, Look>()
+  const whole = (scene: Scene, got: Look) => got.look.empty <= (isSharp(scene) ? MAX_BLACK : MAX_OUTSIDE)
   const picture = async (scene: Scene, mask: SquareMask): Promise<Shot | undefined> => {
-    const got = await ask((s) => deps.look(scene, place, halfKm, s), signal)
-    return got && got.look.empty <= MAX_OUTSIDE ? { scene, ...mask, ...got } : undefined
+    const got = had.get(scene) ?? (await ask((s) => deps.look(scene, place, halfKm, s), signal))
+    return got && whole(scene, got) ? { scene, ...mask, ...got } : undefined
   }
   const usable = (m: SquareMask | undefined): m is SquareMask => !!m && m.outside <= MAX_OUTSIDE
-  const good = ice ? ICE_CLEAR : GOOD_CLEAR
+  // Sentinel-2's classes know ice from cloud; Landsat's do not (ICE_CLEAR).
+  const goodFor = (s: Scene) => (isSharp(s) ? (s.cloud <= CLOUDLESS ? MIN_CLEAR : SHARP_CLEAR) : ice ? ICE_CLEAR : GOOD_CLEAR)
   const least = ice ? ICE_CLEAR : MIN_CLEAR
   const seen: { scene: Scene; mask: SquareMask }[] = []
   let rest = slot.candidates
   if (rest[0]?.cloud <= TRUSTED_CLOUD) {
     const [scene] = rest
     const [mask, got] = await Promise.all([ask((s) => deps.mask(scene, place, halfKm, s), signal), ask((s) => deps.look(scene, place, halfKm, s), signal)])
+    if (got) had.set(scene, got)
     if (usable(mask)) {
-      if (mask.clear >= good && got && got.look.empty <= MAX_OUTSIDE) return { scene, ...mask, ...got }
+      if (mask.clear >= goodFor(scene) && got && whole(scene, got)) return { scene, ...mask, ...got }
       seen.push({ scene, mask })
     }
     rest = rest.slice(1)
   }
-  const masks = await Promise.all(rest.map((scene) => ask((s) => deps.mask(scene, place, halfKm, s), signal)))
-  masks.forEach((mask, i) => usable(mask) && seen.push({ scene: rest[i], mask }))
+  // Two more days first, where there are many to ask about (withSharp); elsewhere the few there are, at once.
+  const batches = isSharp(slot.candidates[0]) ? [rest.slice(0, 2), rest.slice(2)] : [rest]
+  for (const batch of batches) {
+    const masks = await Promise.all(batch.map((scene) => ask((s) => deps.mask(scene, place, halfKm, s), signal)))
+    masks.forEach((mask, i) => usable(mask) && seen.push({ scene: batch[i], mask }))
+    if (seen.some((c) => c.mask.clear >= goodFor(c.scene))) break
+  }
   const ground = (m: SquareMask) => m.clear >= MIN_GROUND && seen.filter((o) => Math.abs(o.mask.clear - m.clear) <= SAME_GROUND).length >= 3
-  const order = [
-    ...seen.filter((c) => c.mask.clear >= good),
-    ...seen.filter((c) => c.mask.clear < good && (c.mask.clear >= least || ground(c.mask))).sort((a, b) => b.mask.clear - a.mask.clear),
+  const ranked = [
+    ...seen.filter((c) => c.mask.clear >= goodFor(c.scene)),
+    ...seen.filter((c) => c.mask.clear < goodFor(c.scene) && (c.mask.clear >= least || ground(c.mask))).sort((a, b) => b.mask.clear - a.mask.clear),
   ]
-  for (const c of order.slice(0, 2)) {
+  // A Sentinel-2 photo that will do goes before a Landsat one a little clearer: sharp years with a soft one among them
+  // look like a fault. Cloud does too, so "will do" is no less than it is for any frame.
+  const will = (c: (typeof seen)[number]) => isSharp(c.scene) && c.mask.clear >= MIN_CLEAR
+  const order = [...ranked.filter(will), ...ranked.filter((c) => !will(c))]
+  for (const c of order.slice(0, 3)) {
     const shot = await picture(c.scene, c.mask)
     if (shot) return shot
   }
@@ -341,7 +444,11 @@ class LongRun {
   }
 
   private async makePlan(): Promise<LongPlan> {
-    return planLong(await this.deps.list(this.place, this.now, LONG_HALF_KM, this.ctl.signal), this.place, this.now)
+    const plan = planLong(await this.deps.list(this.place, this.now, LONG_HALF_KM, this.ctl.signal), this.place, this.now)
+    const years = plan.slots.map((s) => Number(s.key)).filter((y) => y >= SHARP_FROM)
+    if (!plan.worth || !years.length) return plan
+    const sharp = await this.deps.sharp(this.place, plan.day, years, this.now, plan.halfKm, this.ctl.signal).catch(() => [])
+    return withSharp(plan, sharp)
   }
 
   shot(slot: Slot, { halfKm, ice }: LongPlan): Promise<Shot | undefined> {
@@ -380,7 +487,8 @@ async function develop(shots: readonly Shot[], place: LatLon, deps: LongDeps, si
   const looks = shots.map((s) => s.look)
   const usual = usualLook(looks)
   const tone = sharedTone(looks)
-  const blobs = await Promise.all(shots.map((s) => deps.develop(s, matchLut(s.look, usual), tone, signal)))
+  const sigma = (s: Scene) => (isSharp(s) ? sharpenSigma(SHARP, (LONG_HALF_KM * 2000) / SHARP_PX) : sharpenSigma(COLLECTION, 30))
+  const blobs = await Promise.all(shots.map((s) => deps.develop(s, matchLut(s.look, usual), tone, sigma(s.scene), signal)))
   throwIfAborted(signal)
   return shots.map((s, i) => ({ scene: s.scene, date: mosaicDate(s.scene.t, place.lon), clear: s.clear, src: URL.createObjectURL(blobs[i]) }))
 }

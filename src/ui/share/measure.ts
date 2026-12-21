@@ -22,6 +22,7 @@
  * prefetch runs, for one that names this chunk (or names no module, as Safari's does). A press never
  * rides on a failed prefetch: its own load asks again, loudly, so a new build reloads the tab as for any other chunk.
  */
+import { frugal } from '@/lib/frugal'
 import { useEffect } from 'react'
 import { hasCardMeasure, provideCardMeasure } from '../../../api/_lib/cardSpec'
 
@@ -108,12 +109,6 @@ const PREFETCH_DELAY_MS = 4000
 /** How long after that the prefetch may wait for an idle main thread. */
 const IDLE_TIMEOUT_MS = 3000
 const INTENT = ['pointerdown', 'keydown', 'focusin'] as const
-
-/** A connection where nothing is fetched ahead (Save-Data, 2G): only intent fetches the measure. */
-function frugal(): boolean {
-  const c = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-  return !!c && (!!c.saveData || /2g/.test(c.effectiveType ?? ''))
-}
 
 /** Fetch the measure once a share is possible (`active`: the final report is on screen): soon at idle, or at intent. */
 export function usePrefetchCardMeasure(active: boolean): void {

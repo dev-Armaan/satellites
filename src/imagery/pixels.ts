@@ -270,9 +270,9 @@ const JPEG_QUALITY = 0.92
 /** The curve a capture's photos share at a place, once one has been measured (tests, diagnostics). */
 export const sharedCurve = (key: string): ToneParams | undefined => curves.get(key)
 
-type Canvas2D = { canvas: OffscreenCanvas | HTMLCanvasElement; ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D }
+export type Canvas2D = { canvas: OffscreenCanvas | HTMLCanvasElement; ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D }
 
-function canvas2d(w: number, h: number): Canvas2D | null {
+export function canvas2d(w: number, h: number): Canvas2D | null {
   if (typeof OffscreenCanvas !== 'undefined') {
     const canvas = new OffscreenCanvas(w, h)
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
@@ -286,7 +286,7 @@ function canvas2d(w: number, h: number): Canvas2D | null {
   return ctx ? { canvas, ctx } : null
 }
 
-function encode(c: Canvas2D, type: string): Promise<Blob> {
+export function encode(c: Canvas2D, type: string): Promise<Blob> {
   if ('convertToBlob' in c.canvas) return c.canvas.convertToBlob({ type, quality: JPEG_QUALITY })
   const el = c.canvas as HTMLCanvasElement
   return new Promise((resolve, reject) => el.toBlob((b) => (b ? resolve(b) : reject(new Error('encode failed'))), type, JPEG_QUALITY))

@@ -278,6 +278,14 @@ export function maskUrl(collection: ToneCollection, itemId: string, lat: number,
   return `${PC_DATA}/item/bbox/${bboxPath(maskBox(collection, lat, lon))}/${MASK_PX}x${MASK_PX}.npy?collection=${collection}&item=${encodeURIComponent(itemId)}&assets=${maskAsset(collection)}`
 }
 
+/**
+ * A Landsat scene's cloud classes over any square around a place, and beside them which bands were blinded by bright
+ * ground (`qa_radsat`), in one request: the long time-lapse's frames are wider than the photos' own mask.
+ */
+export function landsatSquareMaskUrl(itemId: string, lat: number, lon: number, halfKm: number): string {
+  return `${PC_DATA}/item/bbox/${bboxPath(boxAround(lat, lon, halfKm))}/${MASK_PX}x${MASK_PX}.npy?collection=landsat-c2-l2&item=${encodeURIComponent(itemId)}&assets=qa_pixel&assets=qa_radsat`
+}
+
 // ── Which region a crop is toned from ───────────────────────────────────────────────────────
 
 export interface TonePlan {

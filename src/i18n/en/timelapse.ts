@@ -118,7 +118,7 @@ export default ns('timelapse', {
   /** Every year is the same season (war zones, glaciers: the caption names it). `km` is the square's side (10) */
   noteOneSeason: (km: number) =>
     `Each frame is the same ${en.int(km)} km square, taken by Sentinel-2 and toned like every photo here. Every year is from the same season; a year with no clear look in that season is left out.`,
-  /** The long version. `km` is the square's side (22; 15 at some places) */
+  /** The long version. `km` is the square's side (15) */
   noteLong: (km: number) =>
     `Each frame is the same ${en.int(km)} km square, taken by Landsat in the same season, about three years apart. Colours are matched between frames, because the cameras changed; a period with no clear look is left out.`,
   /** The credit line before there are frames (mono micro caps by CSS): where the pictures come from. The names stay;

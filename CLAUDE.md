@@ -217,7 +217,7 @@
   `timelapse_share`) are allow-listed in 0022 and charted on the admin page by 0024 (a fifth number in the series,
   `event_hours.timelapse`, and two breakdowns).
 - The long time-lapse (`src/imagery/longLapse.ts`, `lapseTone.ts`; owner, 2026-12-21): Landsat since the 1980s, a frame
-  about every three years, 22 km (15 where few scenes cover that). It is the player's first version, the Sentinel-2 one
+  about every three years, 15 km (22 was too wide to find the place in; owner). It is the player's first version, the Sentinel-2 one
   the second (`tl=long` / `tl=1`; without a version, a war zone opens on 2015), and the two are never one loop. All from the browser to Planetary
   Computer; nothing of it touches our Worker, KV, R2 or database, and it adds no analytics value (a new one needs a
   migration). One exception to "nothing until it is opened": the then-and-now pair on the results' row

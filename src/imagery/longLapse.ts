@@ -1,12 +1,11 @@
 /**
- * The long time-lapse's frames: twenty-two kilometres around a place, one Landsat photo about every three years since
+ * The long time-lapse's frames: fifteen kilometres around a place, one Landsat photo about every three years since
  * the 1980s, all from the same season. (The yearly one, sharper and since 2015, is timelapse.ts.)
  *
  * Why it works the way it does (measured on forty places, 2026-12-21):
  *
  *  - Three light searches at once list the place's scenes, and they ask only for scenes whose footprint CONTAINS the
- *    square: a scene that ends inside it leaves a black corner. Where few do (Leeds lies on a corner of four scenes),
- *    the place is asked about again with a 15 km square. The years are split so that no search overflows the
+ *    square: a scene that ends inside it leaves a black corner. The years are split so that no search overflows the
  *    archive's 1000 a page, as one did over deserts, which then seemed to begin in 1995.
  *  - Landsat 7 after 30 May 2003 is left out: its scan-line corrector failed and every picture since is striped.
  *  - One frame every three years, not one a year: before 2013 a place was photographed every 16 days at best, and
@@ -22,7 +21,10 @@
  *  - A few pictures can be slow. Once WAIT_MS have passed and nearly all are in, the loop plays without the rest.
  *  - A place's work is kept as it goes (LongRun): the results' pair of pictures and the player share the scene list
  *    and every picture already judged.
- *  - Every picture is asked for at the archive's own pixels (733 of 30 m): the archive copies them with no resampling,
+ *  - The square is 15 km (owner, 2026-12-21; it was 22): a visitor looks for one place, and in 22 km it was hard to
+ *    find. Tighter than this, 30 m pixels show as a blur: the yearly loop's 10 km would be 333 of them. It also lies
+ *    inside more scenes (Leeds, at a corner of four, had 6 frames to choose from at 22 km and 14 at 15).
+ *  - Every picture is asked for at the archive's own pixels (500 of 30 m): the archive copies them with no resampling,
  *    and a larger picture would hold nothing more.
  *
  * Requests go from the browser to Planetary Computer and nowhere else. A request that times out is not asked again.
@@ -41,9 +43,8 @@ import { SEASON_HALF_DAYS, type Frame, type Scene, type Slot, type Timelapse, ty
 const COLLECTION = 'landsat-c2-l2'
 const DAY = 86_400_000
 const YEAR = 365.25 * DAY
-/** Half the side of every frame, km; and of a place's where too few scenes cover that. */
-export const LONG_HALF_KM = 11
-export const SMALLER_HALF_KM = 7.5
+/** Half the side of every frame, km. */
+export const LONG_HALF_KM = 7.5
 /** The frames' side: a square in Landsat's own 30 m pixels. */
 export const longPx = (halfKm: number) => Math.round((halfKm * 2000) / 30)
 /** Years between frames. */
@@ -242,8 +243,6 @@ const AT_ONCE = 8
 /** After this long, with this share of the slots answered, the rest are not waited for. */
 const WAIT_MS = 9_000
 const ENOUGH = 0.8
-/** A likely-frame count under which the smaller square is tried. */
-const FEW = 9
 
 /** A frame judged good: its measurements, its bytes and its small picture. */
 export interface Shot extends Look, SquareMask {
@@ -342,11 +341,7 @@ class LongRun {
   }
 
   private async makePlan(): Promise<LongPlan> {
-    const at = async (halfKm: number) => planLong(await this.deps.list(this.place, this.now, halfKm, this.ctl.signal), this.place, this.now, halfKm)
-    const wide = await at(LONG_HALF_KM)
-    if (wide.likely.length >= FEW) return wide
-    const near = await at(SMALLER_HALF_KM).catch(() => wide)
-    return near.likely.length >= wide.likely.length + 2 ? near : wide
+    return planLong(await this.deps.list(this.place, this.now, LONG_HALF_KM, this.ctl.signal), this.place, this.now)
   }
 
   shot(slot: Slot, { halfKm, ice }: LongPlan): Promise<Shot | undefined> {

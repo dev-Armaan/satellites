@@ -7,7 +7,6 @@ import type { Scene } from './timelapse'
 
 const NOW = Date.UTC(2026, 11, 21)
 const DUBAI = { lat: 25.1, lon: 55.165 }
-const LEEDS = { lat: 53.8, lon: -1.55 }
 const GAZA = { lat: 31.42, lon: 34.36 }
 
 const scene = (date: string, cloud = 0, path = 160): Scene => {
@@ -98,7 +97,6 @@ describe('the plan', () => {
   })
 
   it('cuts the square at whole Landsat pixels', () => {
-    expect(longPx(11)).toBe(733)
     expect(longPx(7.5)).toBe(500)
   })
 })
@@ -109,7 +107,7 @@ describe('building', () => {
     const t = await buildLong(DUBAI, { now: NOW, deps: d })
     expect(t.frames).toHaveLength(15)
     expect(t.frames[0].date).toBe('1984-07-15')
-    expect(t.halfKm).toBe(11)
+    expect(t.halfKm).toBe(7.5)
     expect(d.asked).toHaveLength(30)
     expect(given).toHaveLength(0)
     t.release()
@@ -161,14 +159,6 @@ describe('building', () => {
     const d = deps(everyYear('07-15', 9))
     expect((await buildLong({ lat: 1.35, lon: 103.82 }, { now: NOW, deps: d })).frames).toEqual([])
     expect(d.asked).toEqual([])
-  })
-
-  it('tries the smaller square where few scenes cover the wide one', async () => {
-    const asked: number[] = []
-    const t = await buildLong(LEEDS, { now: NOW, deps: deps([], { list: async (_p, _n, halfKm) => (asked.push(halfKm), halfKm === 11 ? everyYear('07-15').slice(-8) : everyYear('07-15')) }) })
-    expect(asked).toEqual([11, 7.5])
-    expect(t.halfKm).toBe(7.5)
-    expect(t.frames).toHaveLength(15)
   })
 
   it('rejects when the archive cannot be listed, and stops on abort', async () => {

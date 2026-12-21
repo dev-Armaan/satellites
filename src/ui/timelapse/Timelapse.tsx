@@ -1,6 +1,6 @@
 /**
  * The time-lapse: the same ground around the place, played as a loop. Two versions (state/timelapse.ts): Landsat since
- * the 1980s, a photo about every three years over 22 km; and Sentinel-2 since 2015, a photo a year over 10 km, sharper.
+ * the 1980s, a photo about every three years over 15 km; and Sentinel-2 since 2015, a photo a year over 10 km, sharper.
  * They are never one loop: the sharpness and the square would change half-way. A full-viewport ink layer over the results and the photo viewer,
  * a portal on <body> like them.
  *

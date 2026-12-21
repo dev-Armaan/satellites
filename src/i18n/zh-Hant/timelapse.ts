@@ -45,6 +45,11 @@ const timelapse: typeof en = {
   close: '關閉',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: '時間範圍',
+  since: (year: number) => `${year} 年起`,
+  noLong: '2015 年以前的無雲影像太少',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: '播放',
   pause: '暫停',
@@ -60,6 +65,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · 每年一張`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: '大約每三年一張無雲影像',
   captionGathering: (year: number) => `每年一張無雲影像 · ${since(year)}`,
   captionShort: '這個地點無法製作縮時影像',
   captionError: '影像庫沒有回應',
@@ -69,6 +76,9 @@ const timelapse: typeof en = {
   note: (km: number) => `${SQUARE(km)}每年盡量選取不同的季節；沒有無雲影像的年份會略過。`,
   noteOneSeason: (km: number) => `${SQUARE(km)}每年都取自同一個季節；那個季節沒有無雲影像的年份會略過。`,
   source: 'Copernicus Sentinel-2，經由 Planetary Computer',
+  noteLong: (km: number) =>
+    `每一張都是同一個 ${f.int(km)} km 見方的範圍，由 Landsat 在同一個季節拍攝，間隔約三年。因為相機換過幾代，各張的顏色已互相調整一致；沒有無雲影像的時期會略過。`,
+  sourceLong: 'Landsat（USGS 與 NASA），經由 Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: '正在列出影像庫',

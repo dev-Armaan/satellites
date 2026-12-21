@@ -63,6 +63,11 @@ const timelapse: typeof en = {
   close: 'Sluiten',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'Periode',
+  since: (year: number) => `Sinds ${year}`,
+  noLong: 'Te weinig heldere opnamen van vóór 2015',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'Afspelen',
   pause: 'Pauzeren',
@@ -78,6 +83,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · één per jaar`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'Ongeveer elke drie jaar één heldere opname',
   captionGathering: (since: number) => `Elk jaar één heldere opname · sinds ${since}`,
   captionShort: 'Geen timelapse voor deze plek',
   captionError: 'Het archief gaf geen antwoord',
@@ -88,6 +95,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) =>
     `${square(km)} Elk jaar komt uit hetzelfde seizoen; een jaar zonder heldere opname in dat seizoen valt weg.`,
   source: 'Copernicus Sentinel-2, via Planetary Computer',
+  noteLong: (km: number) =>
+    `Elk frame is hetzelfde vierkant van ${f.int(km)} km, gemaakt door Landsat in hetzelfde seizoen, met ongeveer drie jaar ertussen. De kleuren zijn op elkaar afgestemd, omdat de camera’s zijn veranderd; een periode zonder heldere opname valt weg.`,
+  sourceLong: 'Landsat (USGS en NASA), via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Archief doorzoeken',

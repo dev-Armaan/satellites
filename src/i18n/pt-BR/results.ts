@@ -341,6 +341,7 @@ const results: typeof en = {
   timelapse: {
     title: 'Time-lapse',
     sub: 'Este lugar, ano a ano',
+    noEarly: 'Nenhuma foto antiga limpa daqui',
   },
   colophon: {
     ask: 'Ajude o Watched a continuar grátis :)',

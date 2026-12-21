@@ -63,6 +63,11 @@ const timelapse: typeof en = {
   close: 'Закрити',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'Період',
+  since: (year: number) => `З ${year} року`,
+  noLong: 'Замало ясних кадрів до 2015 року',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'Відтворити',
   pause: 'Пауза',
@@ -78,6 +83,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (n: number) => `${looks(n)} · по одному на рік`,
   captionSeason: (n: number, season: SeasonName) => `${looks(n)} · ${EACH[season]}`,
+  captionLong: (n: number, first: number, last: number) => `${looks(n)} · ${first}–${last}`,
+  captionGatheringLong: 'Один ясний кадр приблизно раз на три роки',
   captionGathering: (since: number) => `Один ясний кадр на рік · з ${since} року`,
   captionShort: 'Для цього місця таймлапсу немає',
   captionError: 'Архів не відповів',
@@ -88,6 +95,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) =>
     `${square(km)} Кожен рік\u00a0— з того самого сезону. Рік без ясного кадру в цьому сезоні пропущено.`,
   source: 'Copernicus Sentinel-2, через Planetary Computer',
+  noteLong: (km: number) =>
+    `Кожен кадр\u00a0— той самий квадрат ${f.int(km)}\u00a0×\u00a0${f.int(km)}\u00a0км, знятий супутником Landsat у той самий сезон, приблизно раз на три роки. Кольори кадрів узгоджено між собою, бо камери змінювалися. Період без ясного кадру пропущено.`,
+  sourceLong: 'Landsat (USGS і NASA), через Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Перегляд архіву',

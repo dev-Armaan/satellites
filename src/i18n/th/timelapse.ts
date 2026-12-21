@@ -56,6 +56,11 @@ const timelapse: typeof en = {
   close: 'ปิด',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'ช่วงปี',
+  since: (year: number) => `ตั้งแต่ปี\u00a0${year}`,
+  noLong: 'ภาพไร้เมฆก่อนปี\u00a02015 มีน้อยเกินไป',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'เล่น',
   pause: 'หยุดชั่วคราว',
@@ -73,6 +78,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · ปีละ 1\u00a0ภาพ`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'ภาพไร้เมฆราวสามปีต่อ 1\u00a0ภาพ',
   captionGathering: (since: number) => `ภาพไร้เมฆปีละ 1\u00a0ภาพ · ตั้งแต่ปี\u00a0${since}`,
   captionShort: 'ไม่มีไทม์แลปส์สำหรับสถานที่นี้',
   captionError: 'คลังภาพไม่ตอบกลับ',
@@ -82,6 +89,9 @@ const timelapse: typeof en = {
   note: (km: number) => `${square(km)} แต่ละปีพยายามใช้ฤดูที่ต่างกัน ปีใดไม่มีภาพไร้เมฆ ปีนั้นจะไม่แสดง`,
   noteOneSeason: (km: number) => `${square(km)} ทุกปีอยู่ในฤดูเดียวกัน ปีใดไม่มีภาพไร้เมฆในฤดูนั้น ปีนั้นจะไม่แสดง`,
   source: 'Copernicus Sentinel-2 ผ่านทาง Planetary Computer',
+  noteLong: (km: number) =>
+    `ทุกเฟรมคือพื้นที่สี่เหลี่ยมเดียวกัน กว้างด้านละ ${f.int(km)}\u00a0km ถ่ายโดย Landsat ในฤดูเดียวกัน ห่างกันราวสามปี ปรับสีให้เข้ากันทุกเฟรมเพราะกล้องเปลี่ยนไปตามยุค ช่วงใดไม่มีภาพไร้เมฆ ช่วงนั้นจะไม่แสดง`,
+  sourceLong: 'Landsat (USGS และ NASA) ผ่านทาง Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'กำลังค้นคลังภาพ',

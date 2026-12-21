@@ -57,6 +57,11 @@ const timelapse: typeof en = {
   close: '閉じる',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: '期間',
+  since: (year: number) => `${year}年から`,
+  noLong: '2015年より前の晴天画像が少なすぎる',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: '再生',
   pause: '一時停止',
@@ -72,6 +77,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · 毎年1枚`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: '晴天画像を約3年ごとに1枚',
   captionGathering: (since: number) => `晴天画像を毎年1枚 · ${since}年から`,
   captionShort: 'タイムラプスなし',
   /** A label: past tense, no full stop */
@@ -83,6 +90,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) => `${SQUARE(km)}毎年同じ季節から選び、その季節に晴天画像のない年は省く。`,
   /** The names stay; only 経由 ("via") is Japanese */
   source: 'Copernicus Sentinel-2、Planetary Computer経由',
+  noteLong: (km: number) =>
+    `どのフレームもLandsatが同じ季節に撮った同じ${f.int(km)} km四方で、間隔は約3年。カメラが代わってきたため、フレームどうしの色をそろえてある。晴天画像のない時期は省く。`,
+  sourceLong: 'Landsat（USGS・NASA）、Planetary Computer経由',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'アーカイブを検索中',

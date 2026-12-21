@@ -60,6 +60,11 @@ const timelapse: typeof en = {
   close: 'Fechar',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'Período',
+  since: (year: number) => `Desde ${year}`,
+  noLong: 'Poucas vistas limpas de antes de 2015',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'Reproduzir',
   pause: 'Pausar',
@@ -76,6 +81,8 @@ const timelapse: typeof en = {
   captionYearly: (count: number) => `${looks(count)} · uma por ano`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
   // A year: never grouped ("desde 2015").
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'Uma vista limpa a cada três anos, mais ou menos',
   captionGathering: (since: number) => `Uma vista limpa por ano · desde ${since}`,
   captionShort: 'Sem time-lapse para este lugar',
   captionError: 'O arquivo não respondeu',
@@ -86,6 +93,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) =>
     `Cada quadro é o mesmo quadrado de ${f.int(km)} km, captado pelo Sentinel-2 e tratado como todas as fotos daqui. Todos os anos são da mesma estação; um ano sem vista limpa nessa estação fica de fora.`,
   source: 'Copernicus Sentinel-2, via Planetary Computer',
+  noteLong: (km: number) =>
+    `Cada quadro é o mesmo quadrado de ${f.int(km)} km, captado pelo Landsat na mesma estação, com cerca de três anos entre um e outro. As cores são igualadas entre os quadros, porque as câmeras mudaram; um período sem vista limpa fica de fora.`,
+  sourceLong: 'Landsat (USGS e NASA), via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Consultando o arquivo',

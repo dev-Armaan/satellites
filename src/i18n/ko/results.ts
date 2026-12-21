@@ -329,6 +329,7 @@ const results: typeof en = {
   timelapse: {
     title: '타임랩스',
     sub: '해마다 본 이곳',
+    noEarly: '이곳의 맑은 옛 사진 없음',
   },
   colophon: {
     ask: 'Watched가 계속 무료일 수 있게 도와주세요 :)',

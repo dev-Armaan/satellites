@@ -54,6 +54,11 @@ const timelapse: typeof en = {
   close: 'Fermer',
   escKey: 'Échap',
 
+  // ── The two versions ──
+  versions: 'Période',
+  since: (year: number) => `Depuis ${year}`,
+  noLong: 'Trop peu de vues dégagées avant 2015',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'Lecture',
   pause: 'Pause',
@@ -69,6 +74,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · une par an`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'Une vue dégagée tous les trois ans environ',
   captionGathering: (since: number) => `Une vue dégagée par an · depuis ${String(since)}`,
   captionShort: 'Pas assez de vues dégagées pour ce lieu',
   captionError: 'Les archives n’ont pas répondu',
@@ -78,6 +85,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) =>
     `${square(km)} Chaque année vient de la même saison\u202f; une année sans vue dégagée à cette saison est omise.`,
   source: 'Copernicus Sentinel-2, via Planetary Computer',
+  noteLong: (km: number) =>
+    `Chaque vue est le même carré de ${f.int(km)}\u00a0km de côté, prise par Landsat à la même saison, à trois ans d’écart environ. Les couleurs sont accordées d’une vue à l’autre, car les caméras ont changé\u202f; une période sans vue dégagée est omise.`,
+  sourceLong: 'Landsat (USGS et NASA), via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Inventaire des archives',

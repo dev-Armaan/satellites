@@ -314,6 +314,7 @@ const results: typeof en = {
   timelapse: {
     title: 'Time-lapse',
     sub: 'Tempat ini, dari tahun ke tahun',
+    noEarly: 'Tidak ada foto lama yang cerah di sini',
   },
   colophon: {
     ask: 'Bantu Watched tetap gratis :)',

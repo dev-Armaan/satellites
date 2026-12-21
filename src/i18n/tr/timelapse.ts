@@ -64,6 +64,11 @@ const timelapse: typeof en = {
   close: 'Kapat',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'Dönem',
+  since: (year: number) => `${year} yılından beri`,
+  noLong: '2015 öncesinden çok az bulutsuz görüntü var',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'Oynat',
   pause: 'Duraklat',
@@ -79,6 +84,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · yılda bir`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'Yaklaşık üç yılda bir bulutsuz görüntü',
   captionGathering: (since: number) => `Yılda bir bulutsuz görüntü · ${since} yılından beri`,
   captionShort: 'Bu yer için zaman atlamalı görüntü yok',
   captionError: 'Arşiv yanıt vermedi',
@@ -89,6 +96,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) =>
     `${square(km)} Her yıl aynı mevsimden; o mevsimde bulutsuz görüntüsü olmayan yıl atlanır.`,
   source: 'Copernicus Sentinel-2, Planetary Computer üzerinden',
+  noteLong: (km: number) =>
+    `Her kare, Landsat’ın aynı ${f.int(km)} × ${f.int(km)} km’lik alandan aynı mevsimde, yaklaşık üç yıl arayla çektiği bir görüntü. Kameralar değiştiği için karelerin renkleri birbirine uyduruldu; bulutsuz görüntüsü olmayan dönem atlanır.`,
+  sourceLong: 'Landsat (USGS ve NASA), Planetary Computer üzerinden',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Arşiv listeleniyor',

@@ -45,6 +45,11 @@ const timelapse: typeof en = {
   close: '关闭',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: '时间范围',
+  since: (year: number) => `自${year}年起`,
+  noLong: '2015年之前的无云画面太少',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: '播放',
   pause: '暂停',
@@ -60,6 +65,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · 一年一帧`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: '大约每三年一帧无云画面',
   captionGathering: (year: number) => `一年一帧无云画面 · ${since(year)}`,
   captionShort: '这个地方没有延时摄影',
   captionError: '图像库没有响应',
@@ -68,6 +75,9 @@ const timelapse: typeof en = {
   note: (km: number) => `${SQUARE(km)}每年尽量取一个不同的季节；某一年如果没有无云画面，就略过这一年。`,
   noteOneSeason: (km: number) => `${SQUARE(km)}每一年都取同一个季节；某一年的这个季节如果没有无云画面，就略过这一年。`,
   source: 'Copernicus Sentinel-2，由 Planetary Computer 提供',
+  noteLong: (km: number) =>
+    `每一帧都是同一块 ${f.int(km)}${NB}km 见方的区域，由 Landsat 在同一个季节拍摄，间隔约三年。因为相机换过几代，各帧的颜色已相互匹配；某个时期如果没有无云画面，就略过。`,
+  sourceLong: 'Landsat（USGS 与 NASA），由 Planetary Computer 提供',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: '正在检索图像库',

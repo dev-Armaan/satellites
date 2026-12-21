@@ -325,6 +325,7 @@ const results: typeof en = {
   timelapse: {
     title: 'タイムラプス',
     sub: 'この場所の年ごとの変化',
+    noEarly: 'ここの古い晴天画像はない',
   },
   colophon: {
     ask: 'Watchedの無料運営を応援する :)',

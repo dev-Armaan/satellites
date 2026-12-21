@@ -53,6 +53,11 @@ const timelapse: typeof en = {
   close: 'Zamknij',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'Okres',
+  since: (year: number) => `Od\u00a0${year}`,
+  noLong: 'Za mało bezchmurnych ujęć sprzed 2015\u00a0roku',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'Odtwórz',
   pause: 'Wstrzymaj',
@@ -68,6 +73,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (n: number) => `${looks(n)} · jedno na rok`,
   captionSeason: (n: number, season: SeasonName) => `${looks(n)} · ${EACH[season]}`,
+  captionLong: (n: number, first: number, last: number) => `${looks(n)} · ${first}–${last}`,
+  captionGatheringLong: 'Jedno bezchmurne ujęcie mniej więcej co trzy lata',
   captionGathering: (since: number) => `Jedno bezchmurne ujęcie na rok · od\u00a0${since}`,
   captionShort: 'Za mało bezchmurnych ujęć',
   captionError: 'Archiwum nie odpowiedziało',
@@ -78,6 +85,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) =>
     `${square(km)} Każdy rok pokazuje tę samą porę roku; rok bez bezchmurnego ujęcia w\u00a0tej porze pomijamy.`,
   source: 'Copernicus Sentinel-2, via Planetary Computer',
+  noteLong: (km: number) =>
+    `Każda klatka to ten sam kwadrat o\u00a0boku ${f.int(km)}\u00a0km z\u00a0satelity Landsat, z\u00a0tej samej pory roku, mniej więcej co trzy lata. Barwy klatek są do siebie dopasowane, bo kamery się zmieniały; okres bez bezchmurnego ujęcia pomijamy.`,
+  sourceLong: 'Landsat (USGS i\u00a0NASA), via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Przeglądanie archiwum',

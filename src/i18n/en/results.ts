@@ -518,6 +518,8 @@ export default ns('results', {
     title: 'Time-lapse',
     /** Under it: what it shows (the row's accessible name is the two lines together) */
     sub: 'This place, year by year',
+    /** In the frame for its two pictures, then and now, where the archive has no clear old one (13 px, may wrap) */
+    noEarly: 'No clear early picture of this place',
   },
 
   /**

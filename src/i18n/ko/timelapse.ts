@@ -50,6 +50,11 @@ const timelapse: typeof en = {
   close: '닫기',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: '기간',
+  since: (year: number) => `${year}년부터`,
+  noLong: '2015년 이전의 맑은 모습이 너무 적음',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: '재생',
   pause: '일시정지',
@@ -65,6 +70,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · 해마다 1장`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: '약 3년마다 맑은 모습 1장',
   captionGathering: (since: number) => `해마다 맑은 모습 1장 · ${since}년부터`,
   captionShort: '이곳의 타임랩스 없음',
   /** A label: a noun ending, no full stop */
@@ -77,6 +84,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) => `${SQUARE(km)} 해마다 같은 계절을 고르고, 그 계절에 맑은 모습이 없는 해는 뺀다.`,
   /** The names stay; only 경유 ("via") is Korean */
   source: 'Copernicus Sentinel-2, Planetary Computer 경유',
+  noteLong: (km: number) =>
+    `모든 프레임은 Landsat이 같은 계절에 찍은 가로세로 ${f.int(km)} km의 같은 땅으로, 간격은 약 3년이다. 카메라가 바뀌어 왔기 때문에 프레임끼리 색을 맞췄다. 맑은 모습이 없는 시기는 뺀다.`,
+  sourceLong: 'Landsat(USGS·NASA), Planetary Computer 경유',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: '아카이브 목록 확인 중',

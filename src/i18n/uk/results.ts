@@ -340,6 +340,7 @@ const results: typeof en = {
   timelapse: {
     title: 'Таймлапс',
     sub: 'Це місце рік за роком',
+    noEarly: 'Ясного давнього знімка цього місця немає',
   },
   colophon: {
     ask: 'Допоможіть Watched лишатися безплатним :)',

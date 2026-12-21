@@ -60,6 +60,11 @@ const timelapse: typeof en = {
   close: 'Bezárás',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'Időszak',
+  since: (year: number) => `${year}\u00a0óta`,
+  noLong: 'Túl kevés felhőtlen felvétel 2015 előttről',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'Lejátszás',
   pause: 'Szünet',
@@ -75,6 +80,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · évente egy`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'Nagyjából háromévente egy felhőtlen felvétel',
   captionGathering: (since: number) => `Évente egy felhőtlen felvétel · ${since}\u00a0óta`,
   // Why there is no loop, in the caption's own terms: too few clear looks (the head and `tooFew` say the rest).
   captionShort: 'Itt nincs elég felhőtlen felvétel',
@@ -87,6 +94,9 @@ const timelapse: typeof en = {
     `${square(km)} Minden évben ugyanaz az évszak látható. Amelyik évben abból az évszakból nincs felhőtlen felvétel, az kimarad.`,
   // "via" as the share post's credit keeps it (§3.5): the two names stay, and a Hungarian noun would need a case on one.
   source: 'Copernicus Sentinel-2, via Planetary Computer',
+  noteLong: (km: number) =>
+    `Minden képkocka a Landsat felvétele ugyanarról a ${f.int(km)}\u00a0km oldalú négyzetről, ugyanabból az évszakból, nagyjából háromévente. A színeket egymáshoz igazítottuk, mert a kamerák változtak. Amelyik időszakból nincs felhőtlen felvétel, az kimarad.`,
+  sourceLong: 'Landsat (USGS és NASA), via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Archívum átnézése',

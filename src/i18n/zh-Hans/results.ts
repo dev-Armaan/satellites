@@ -322,6 +322,7 @@ const results: typeof en = {
   timelapse: {
     title: '延时摄影',
     sub: '这个地方，一年一帧',
+    noEarly: '这里没有无云的早期画面',
   },
   colophon: {
     ask: '帮 Watched 保持免费 :)',

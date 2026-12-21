@@ -37,6 +37,11 @@ const timelapse: typeof en = {
   close: 'Tutup',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'Periode',
+  since: (year: number) => `Sejak ${year}`,
+  noLong: 'Terlalu sedikit citra cerah dari sebelum 2015',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'Putar',
   pause: 'Jeda',
@@ -52,6 +57,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · satu per tahun`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'Satu citra cerah sekitar tiap tiga tahun',
   captionGathering: (since: number) => `Satu citra cerah per tahun · sejak ${since}`,
   captionShort: 'Tidak ada time-lapse untuk tempat ini',
   captionError: 'Arsip tidak merespons',
@@ -62,6 +69,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) =>
     `Setiap bingkai menampilkan persegi ${f.int(km)} km yang sama, diambil Sentinel-2 dan diolah warnanya seperti setiap foto di sini. Setiap tahun berasal dari musim yang sama; tahun tanpa citra cerah pada musim itu dilewati.`,
   source: 'Copernicus Sentinel-2, melalui Planetary Computer',
+  noteLong: (km: number) =>
+    `Setiap bingkai menampilkan persegi ${f.int(km)} km yang sama, diambil Landsat pada musim yang sama, berjarak sekitar tiga tahun. Warnanya disamakan antarbingkai karena kameranya berganti; periode tanpa citra cerah dilewati.`,
+  sourceLong: 'Landsat (USGS dan NASA), melalui Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Membaca arsip',

@@ -47,6 +47,11 @@ const timelapse: typeof en = {
   close: 'Đóng',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'Khoảng thời gian',
+  since: (year: number) => `Từ ${year}`,
+  noLong: 'Quá ít ảnh không mây trước năm 2015',
+
   // ── Controls ──
   play: 'Phát',
   pause: 'Tạm dừng',
@@ -62,6 +67,8 @@ const timelapse: typeof en = {
   // ── The caption ──
   captionYearly: (count: number) => `${looks(count)} · mỗi năm một ảnh`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'Khoảng ba năm một ảnh không mây',
   captionGathering: (since: number) => `Mỗi năm một ảnh không mây · từ năm ${since}`,
   captionShort: 'Không có time-lapse cho nơi này',
   captionError: 'Kho lưu trữ không phản hồi',
@@ -72,6 +79,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) =>
     `Mỗi khung hình là cùng một ô vuông ${f.int(km)}\u00a0km, do Sentinel-2 chụp và được chỉnh màu như mọi ảnh ở đây. Ảnh mọi năm đều được chọn vào cùng một mùa; năm nào không có ảnh không mây vào mùa đó thì được bỏ qua.`,
   source: 'Copernicus Sentinel-2, qua Planetary Computer',
+  noteLong: (km: number) =>
+    `Mỗi khung hình là cùng một ô vuông ${f.int(km)}\u00a0km, do Landsat chụp vào cùng một mùa, cách nhau khoảng ba năm. Màu sắc giữa các khung hình được chỉnh cho khớp nhau vì máy ảnh đã thay đổi; giai đoạn nào không có ảnh không mây thì được bỏ qua.`,
+  sourceLong: 'Landsat (USGS và NASA), qua Planetary Computer',
 
   // ── The waiting screen ──
   listing: 'Đang đọc kho lưu trữ',

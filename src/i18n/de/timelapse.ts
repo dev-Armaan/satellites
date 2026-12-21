@@ -51,6 +51,11 @@ const timelapse: typeof en = {
   close: 'Schließen',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'Zeitraum',
+  since: (year: number) => `Seit ${year}`,
+  noLong: 'Zu wenige klare Blicke aus der Zeit vor 2015',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'Abspielen',
   pause: 'Anhalten',
@@ -67,6 +72,8 @@ const timelapse: typeof en = {
   // *einer* is *ein klarer Blick* (masculine).
   captionYearly: (count: number) => `${looks(count)} · einer pro Jahr`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'Etwa alle drei Jahre ein klarer Blick',
   captionGathering: (since: number) => `Ein klarer Blick pro Jahr · seit ${String(since)}`,
   captionShort: 'Kein Zeitraffer für diesen Ort',
   captionError: 'Das Archiv hat nicht geantwortet',
@@ -77,6 +84,9 @@ const timelapse: typeof en = {
     `${square(km)} Alle Bilder stammen aus derselben Jahreszeit; ein Jahr ohne klaren Blick in dieser Jahreszeit fällt weg.`,
   // The names stay; only *über* is ours.
   source: 'Copernicus Sentinel-2, über Planetary Computer',
+  noteLong: (km: number) =>
+    `Jedes Bild zeigt dasselbe Quadrat von ${f.int(km)}\u00a0km Seitenlänge, aufgenommen von Landsat in derselben Jahreszeit, im Abstand von etwa drei Jahren. Die Farben sind aneinander angeglichen, weil die Kameras gewechselt haben; ein Zeitraum ohne klaren Blick fällt weg.`,
+  sourceLong: 'Landsat (USGS und NASA), über Planetary Computer',
 
   // ── The waiting screen (log style, de.md §2.5) ────────────────────────────────────────────
   listing: 'Archivsuche',

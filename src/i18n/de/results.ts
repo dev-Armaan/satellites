@@ -388,6 +388,7 @@ const results: typeof en = {
   timelapse: {
     title: 'Zeitraffer',
     sub: 'Dieser Ort, Jahr für Jahr',
+    noEarly: 'Kein klares frühes Bild von hier',
   },
   colophon: {
     ask: 'Hilf mit, dass Watched kostenlos bleibt :)',

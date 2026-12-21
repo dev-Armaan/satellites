@@ -334,6 +334,7 @@ const results: typeof en = {
   timelapse: {
     title: 'Time-lapse',
     sub: 'Nơi này, qua từng năm',
+    noEarly: 'Không có ảnh cũ không mây của nơi này',
   },
   colophon: {
     ask: 'Hãy giúp Watched luôn miễn phí :)',

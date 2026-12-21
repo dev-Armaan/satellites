@@ -375,6 +375,7 @@ const results: typeof en = {
   timelapse: {
     title: '縮時影像',
     sub: '這個地點，逐年變化',
+    noEarly: '這裡沒有無雲的早期影像',
   },
   colophon: {
     ask: '幫 Watched 保持免費 :)',

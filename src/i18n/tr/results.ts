@@ -328,6 +328,7 @@ const results: typeof en = {
   timelapse: {
     title: 'Zaman atlamalı',
     sub: 'Bu yer, yıl yıl',
+    noEarly: 'Buranın bulutsuz eski görüntüsü yok',
   },
   colophon: {
     ask: 'Watched’ın ücretsiz kalmasına destek ol :)',

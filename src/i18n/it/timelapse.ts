@@ -65,6 +65,11 @@ const timelapse: typeof en = {
   close: 'Chiudi',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'Periodo',
+  since: (year: number) => `Dal ${year}`,
+  noLong: 'Troppo poche riprese limpide prima del 2015',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'Riproduci',
   pause: 'Pausa',
@@ -80,6 +85,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · una all’anno`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'Una ripresa limpida ogni tre anni circa',
   captionGathering: (since: number) => `Una ripresa limpida all’anno · dal ${since}`,
   captionShort: 'Nessun time-lapse per questo luogo',
   captionError: 'L’archivio non ha risposto',
@@ -90,6 +97,9 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) =>
     `${square(km)} Per ogni anno scegliamo la stessa stagione; un anno senza riprese limpide in quella stagione resta fuori.`,
   source: 'Copernicus Sentinel-2, via Planetary Computer',
+  noteLong: (km: number) =>
+    `Ogni fotogramma è lo stesso quadrato di ${f.int(km)} km di lato, ripreso da Landsat nella stessa stagione, a circa tre anni di distanza. I colori sono uniformati tra un fotogramma e l’altro, perché le fotocamere sono cambiate; un periodo senza riprese limpide resta fuori.`,
+  sourceLong: 'Landsat (USGS e NASA), via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Lettura dell’archivio',

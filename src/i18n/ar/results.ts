@@ -445,6 +445,7 @@ const results: typeof en = {
   timelapse: {
     title: 'عبر السنين',
     sub: 'هذا المكان، عامًا بعد عام',
+    noEarly: 'لا صورة قديمة صافية لهذا المكان',
   },
   colophon: {
     ask: 'ساعد في إبقاء Watched مجانيًا :)',

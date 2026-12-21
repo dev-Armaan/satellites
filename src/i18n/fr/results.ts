@@ -394,6 +394,7 @@ const results: typeof en = {
   timelapse: {
     title: 'Au fil des ans',
     sub: 'Ce lieu, année après année',
+    noEarly: 'Pas de vue ancienne dégagée ici',
   },
   colophon: {
     ask: 'Aidez Watched à rester gratuit :)',

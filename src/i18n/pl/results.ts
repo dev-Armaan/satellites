@@ -379,6 +379,7 @@ const results: typeof en = {
   timelapse: {
     title: 'Rok po roku',
     sub: 'To miejsce w\u00a0kolejnych latach',
+    noEarly: 'Brak bezchmurnego dawnego zdjęcia',
   },
   colophon: {
     ask: 'Pomóż utrzymać Watched za darmo :)',

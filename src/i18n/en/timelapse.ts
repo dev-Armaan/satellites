@@ -1,6 +1,7 @@
 /**
  * English copy for the time-lapse (src/ui/timelapse/: the player, its waiting screen, its share and video buttons, and
- * the words drawn into the MP4 by video.ts): one clear Sentinel-2 photo of the same place a year, played as a loop.
+ * the words drawn into the MP4 by video.ts): photos of the same ground played as a loop, in two versions: Landsat, one
+ * about every three years since the 1980s, and Sentinel-2, one a year since 2015.
  *
  * Why it is shaped this way:
  *  - Dates are passed as numbers (ms at UTC midnight of the frame's local calendar day: format them at time zone
@@ -52,6 +53,15 @@ export default ns('timelapse', {
   /** The key cap beside it: the Escape key's name as keyboards print it (most languages keep "Esc") */
   escKey: 'Esc',
 
+  // ── The two versions (two equal buttons, mono caps by CSS: half of a 248 px column each, so keep `since` short) ──────
+
+  /** The pair of buttons' accessible name (aria only) */
+  versions: 'Years to play',
+  /** Each button: the year its loop begins ("Since 1984", "Since 2015"; a year: never group its digits) */
+  since: (year: number) => `Since ${year}`,
+  /** The long version's tooltip where it cannot be made */
+  noLong: 'Too few clear looks from before 2015',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
 
   /** The play button's accessible name while the loop is paused (aria only, an icon button) */
@@ -88,6 +98,10 @@ export default ns('timelapse', {
    * that each is from that season ("one each autumn"). `season` is an id: winter, spring, summer or autumn (a southern
    * glacier's summer is February). Say it as a whole phrase in your language */
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  /** The long version is ready: how many frames (at least 5), and its first and last years (never group their digits) */
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  /** …and while its frames are gathered */
+  captionGatheringLong: 'One clear look every three years or so',
   /** While the frames are gathered: what the loop will be, and the year the archive starts (a year: never group its
    * digits) */
   captionGathering: (since: number) => `One clear look a year · since ${since}`,
@@ -104,9 +118,14 @@ export default ns('timelapse', {
   /** Every year is the same season (war zones, glaciers: the caption names it). `km` is the square's side (10) */
   noteOneSeason: (km: number) =>
     `Each frame is the same ${en.int(km)} km square, taken by Sentinel-2 and toned like every photo here. Every year is from the same season; a year with no clear look in that season is left out.`,
+  /** The long version. `km` is the square's side (22; 15 at some places) */
+  noteLong: (km: number) =>
+    `Each frame is the same ${en.int(km)} km square, taken by Landsat in the same season, about three years apart. Colours are matched between frames, because the cameras changed; a period with no clear look is left out.`,
   /** The credit line before there are frames (mono micro caps by CSS): where the pictures come from. The names stay;
    * only "via" is yours. Once there are frames the licence credit replaces it, in English */
   source: 'Copernicus Sentinel-2, via Planetary Computer',
+  /** …and the long version's (USGS: the U.S. Geological Survey) */
+  sourceLong: 'Landsat (USGS and NASA), via Planetary Computer',
 
   // ── The waiting screen (on the picture, under the breathing wordmark) ──────────────────────────────
 

@@ -53,6 +53,11 @@ const timelapse: typeof en = {
   close: 'إغلاق',
   escKey: 'Esc',
 
+  // ── The two versions ──
+  versions: 'الفترة',
+  since: (year: number) => `منذ ${year}`,
+  noLong: 'النظرات الصافية قبل 2015 قليلة جدًا',
+
   // ── Controls ──────────────────────────────────────────────────────────────────────────────
   play: 'تشغيل',
   pause: 'إيقاف مؤقت',
@@ -68,6 +73,8 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · واحدة كل عام`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
+  captionLong: (count: number, first: number, last: number) => `${looks(count)} · ${first}–${last}`,
+  captionGatheringLong: 'نظرة صافية كل ثلاثة أعوام تقريبًا',
   captionGathering: (since: number) => `نظرة صافية كل عام · منذ ${since}`,
   captionShort: 'لا عرض عبر السنين لهذا المكان',
   captionError: 'لم يستجب الأرشيف',
@@ -78,6 +85,9 @@ const timelapse: typeof en = {
     `${square(km)} كل الأعوام من الموسم نفسه؛ ويُستبعد العام الذي لا نظرة صافية فيه في ذلك الموسم.`,
   // The service's name never breaks (it wrapped inside the 248 px side column)
   source: 'Copernicus Sentinel-2، عبر Planetary\u00a0Computer',
+  noteLong: (km: number) =>
+    `كل إطار هو المربع نفسه بضلع ${f.int(km)}${nb}كم، التقطته أقمار Landsat في الموسم نفسه، بفاصل ثلاثة أعوام تقريبًا. وُحّدت الألوان بين الإطارات لأن الكاميرات تغيّرت؛ وتُستبعد الفترة التي لا نظرة صافية فيها.`,
+  sourceLong: 'Landsat ‏(USGS وNASA)، عبر Planetary\u00a0Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'جارٍ البحث في الأرشيف',

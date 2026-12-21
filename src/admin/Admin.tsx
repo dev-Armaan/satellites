@@ -107,14 +107,17 @@ export function Admin() {
     }
   }, [view.kind, range, load])
 
-  // The live counts alone, every 30 s while the page is in view and when it comes back into view.
+  // The live counts and the health line, every 30 s while the page is in view and when it comes back into view: the
+  // health line's warnings are only as current as its numbers.
   useEffect(() => {
     if (view.kind !== 'ready' || (import.meta.env.DEV && MOCK)) return
     const poll = async () => {
       if (document.visibilityState !== 'visible') return
       const id = latest.current
-      const lv = await fetchLive(range)
-      if (id === latest.current && lv !== undefined) setLive(lv) // a load that started meanwhile brings newer counts
+      const [lv, hl] = await Promise.all([fetchLive(range), fetchHealth()])
+      if (id !== latest.current) return // a load that started meanwhile brings newer numbers
+      if (lv !== undefined) setLive(lv)
+      if (hl !== undefined) setHealth(hl)
     }
     const timer = setInterval(() => void poll(), LIVE_EVERY_MS)
     document.addEventListener('visibilitychange', poll)

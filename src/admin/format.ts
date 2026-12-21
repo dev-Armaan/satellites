@@ -260,10 +260,14 @@ export const fmtMB = (bytes: number): string => `${INT.format(Math.round(bytes /
 /**
  * The health line (admin_health, 0038): what the page shows at its foot, and the warnings for its top. Each part says
  * exactly what the database recorded; a part it has not recorded yet is left out. Sizes and the hours kept are as of
- * the last upkeep run, which measured them; ages are from `now`, so they keep up while the page stays open.
+ * the last upkeep run, which measured them; ages are from `now`, so they keep up while the page stays open. Whether
+ * something is late is judged at `h.at`, when the database was asked: numbers read 20 minutes ago say nothing about
+ * the last 20 minutes, and judged against the page's clock they warned of a stopped buffer on any tab left open
+ * (2026-12-20). The page asks again every 30 s, so a warning comes within one poll of the real thing.
  */
 export function healthView(h: Health, now = h.at): { items: string[]; warnings: string[] } {
   const items: string[] = []
+  const late = (t: number, ms: number) => h.at - t > ms
   const warnings: string[] = []
   if (h.dbBytes != null) {
     items.push(`DATABASE ${fmtMB(h.dbBytes)} OF ${fmtMB(DB_PLAN_BYTES)}`)
@@ -279,7 +283,7 @@ export function healthView(h: Health, now = h.at): { items: string[]; warnings: 
   }
   if (h.partsAt != null) {
     items.push(`UPKEEP ${fmtAgo(h.partsAt, now)}`)
-    if (now - h.partsAt > UPKEEP_LATE_MS)
+    if (late(h.partsAt, UPKEEP_LATE_MS))
       warnings.push(
         `RAW-EVENT UPKEEP LAST RAN ${fmtAgo(h.partsAt, now)}. It runs at :17 and :47 and makes the next hours' tables; without it, old hours are not dropped. Check the watched-events-partitions and watched-events-maintain cron jobs.`,
       )
@@ -294,7 +298,7 @@ export function healthView(h: Health, now = h.at): { items: string[]; warnings: 
   } else {
     const read = h.backupFetched != null ? ` (${fmtMB(h.backupFetched)} READ)` : ''
     items.push(`BACKUP ${fmtAgo(h.backupAt, now)}${h.backupBytes != null ? ` · ${fmtMB(h.backupBytes)}${read}` : ''}`)
-    if (now - h.backupAt > BACKUP_LATE_MS && !h.backupError)
+    if (late(h.backupAt, BACKUP_LATE_MS) && !h.backupError)
       warnings.push(`NO BACKUP FOR ${fmtAgo(h.backupAt, now).replace(' AGO', '')}. It runs nightly at 07:37 UTC from the Worker; check its cron and the BACKUPS bucket.`)
   }
   if (h.backupError) warnings.push(`THE LAST NIGHTLY BACKUP FAILED: ${h.backupError}. The nights before it are kept.`)
@@ -304,7 +308,7 @@ export function healthView(h: Health, now = h.at): { items: string[]; warnings: 
     const pct = h.relayed != null && h.batches > 0 ? (h.relayed >= h.batches ? 100 : Math.floor((h.relayed / h.batches) * 100)) : null
     const share = pct != null ? ` · ${pct}% OF THE HOUR'S BATCHES` : ''
     items.push(h.bufferAt == null ? 'EVENTS SENT STRAIGHT, NO BUFFER' : `EVENT BUFFER ${fmtAgo(h.bufferAt, now)}${share}`)
-    if (h.bufferAt != null && now - h.bufferAt > BUFFER_LATE_MS)
+    if (h.bufferAt != null && late(h.bufferAt, BUFFER_LATE_MS))
       warnings.push(
         `THE EVENT BUFFER LAST REACHED THE DATABASE ${fmtAgo(h.bufferAt, now)}. Events wait there an hour at most, then are dropped and counted as missed. If EVENTS_DIRECT is 1 in the Worker's settings, that is why; otherwise check the Worker's key (scripts/worker-key.sh).`,
       )

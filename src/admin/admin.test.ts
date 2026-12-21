@@ -61,7 +61,7 @@ describe('health line (admin_health, 0038)', () => {
   it('warns when the database nears the plan, when upkeep stops, and when it fails', () => {
     expect(healthView({ ...quiet, dbBytes: 400 * MB }).warnings[0]).toMatch(/^THE DATABASE IS AT 400 MB OF THE FREE PLAN'S 500 MB\./)
     expect(healthView({ ...quiet, dbBytes: 399 * MB }).warnings).toEqual([])
-    expect(healthView(quiet, quiet.partsAt + 91 * 60e3).warnings[0]).toMatch(/^RAW-EVENT UPKEEP LAST RAN 2 H AGO/)
+    expect(healthView({ ...quiet, at: quiet.partsAt + 91 * 60e3 }).warnings[0]).toMatch(/^RAW-EVENT UPKEEP LAST RAN 2 H AGO/)
     expect(healthView(quiet, quiet.partsAt + 89 * 60e3).warnings).toEqual([])
     expect(healthView({ ...quiet, partsError: 'lock timeout' }).warnings).toEqual(['RAW-EVENT UPKEEP FAILED: lock timeout. Old hours are not dropped until a run succeeds (:17 and :47).'])
   })
@@ -74,7 +74,7 @@ describe('health line (admin_health, 0038)', () => {
     const backedUp = { ...quiet, backupKey: true, backupAt: at - 7 * 3600e3, backupBytes: 34 * MB, backupFetched: 2.4 * MB }
     expect(healthView(backedUp).items.at(-1)).toBe('BACKUP 7 H AGO · 34 MB (2 MB READ)')
     expect(healthView(backedUp).warnings).toEqual([])
-    expect(healthView(backedUp, at + 30 * 3600e3).warnings).toContain('NO BACKUP FOR 37 H. It runs nightly at 07:37 UTC from the Worker; check its cron and the BACKUPS bucket.')
+    expect(healthView({ ...backedUp, backupAt: at - 37 * 3600e3 }).warnings).toContain('NO BACKUP FOR 37 H. It runs nightly at 07:37 UTC from the Worker; check its cron and the BACKUPS bucket.')
     expect(healthView({ ...backedUp, backupError: 'backup_rows: HTTP 500' }).warnings).toEqual(['THE LAST NIGHTLY BACKUP FAILED: backup_rows: HTTP 500. The nights before it are kept.'])
   })
 
@@ -85,7 +85,11 @@ describe('health line (admin_health, 0038)', () => {
     expect(healthView({ ...buffered, missedVisits: 1, missedEvents: 1240 }).items.at(-1)).toBe('MISSED IN 24 H: 1 VISIT, 1,240 EVENTS')
     expect(healthView({ ...buffered, bufferAt: null, relayed: 0 }).items).toContain('EVENTS SENT STRAIGHT, NO BUFFER')
     expect(healthView(buffered).warnings).toEqual([])
-    expect(healthView(buffered, at + 20 * 60e3).warnings[0]).toMatch(/^THE EVENT BUFFER LAST REACHED THE DATABASE 20 MIN AGO\./)
+    expect(healthView({ ...buffered, bufferAt: at - 20 * 60e3 }).warnings[0]).toMatch(/^THE EVENT BUFFER LAST REACHED THE DATABASE 20 MIN AGO\./)
+    // Numbers read 20 minutes ago, on a page left open: their ages grow, but they are no sign the buffer stopped.
+    const stale = healthView(buffered, at + 20 * 60e3)
+    expect(stale.items).toContain("EVENT BUFFER 20 MIN AGO · 100% OF THE HOUR'S BATCHES")
+    expect(stale.warnings).toEqual([])
     expect(parseHealth(JSON.parse(JSON.stringify(buffered)))).toEqual(buffered)
   })
 })

@@ -36,8 +36,8 @@
   weather imagery, matches each image to the pass that took it, and checks whether your spot was under cloud.
 - **Replays a pass.** The satellite flies its real track while its swath sweeps the place, then the photo develops
   line by line in the direction of flight, the way the camera recorded it.
-- **Plays a time-lapse.** Landsat since the 1980s, a clear look about every three years, or Sentinel-2 since 2015, a
-  sharper one a year: the same square every time, as a loop you can save as a video.
+- **Plays a time-lapse.** A clear look about every three years since the 1980s (Landsat, then the sharper Sentinel-2), or one a
+  year since 2015: the same square every time, as a loop you can save as a video.
 - **Shares it.** Every link unfurls into a card made from the real photo.
 
 <p align="center">

@@ -192,7 +192,7 @@ export function homeFallback(featured: readonly SeoPlace[]): string {
 <li>Finds the passes. Your browser replays the week’s orbits for about 400 imaging, weather, radar and crewed satellites and notes every time one could see your spot.</li>
 <li>Finds the images. It searches the Sentinel-2, Landsat and Sentinel-1 radar archives and NASA’s and EUMETSAT’s weather imagery, matches each image to the pass that took it, and checks whether your spot was under cloud.</li>
 <li>Replays a pass. The satellite flies its real track while its swath sweeps the place, then the photo develops line by line in the direction of flight.</li>
-<li>Plays a time-lapse. Landsat photos of the same ground since the 1980s, about three years apart, where enough of them are clear; or one clear Sentinel-2 look a year since 2015.</li>
+<li>Plays a time-lapse. Photos of the same ground since the 1980s, about three years apart, from Landsat and lately Sentinel-2, where enough of them are clear; or one clear Sentinel-2 look a year since 2015.</li>
 </ul>
 <h2>What “watched” means</h2>
 ${labelsHtml}
@@ -217,7 +217,7 @@ ${labelsHtml}
 <h2>Also here</h2>
 <ul>
 <li>A replay of any pass: the satellite on its real track, its swath crossing ${esc(place.label)}, then the image it took.</li>
-<li>A time-lapse of ${esc(place.label)}: Landsat photos of the same ground since the 1980s, about three years apart, where enough of them are clear; or one clear Sentinel-2 look a year since 2015.</li>
+<li>A time-lapse of ${esc(place.label)}: Photos of the same ground since the 1980s, about three years apart, from Landsat and lately Sentinel-2, where enough of them are clear; or one clear Sentinel-2 look a year since 2015.</li>
 </ul>
 <h2>What it cannot see</h2>
 <p>${esc(LIMITS)}</p>

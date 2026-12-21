@@ -216,12 +216,14 @@
   two presses, because a share sheet or a download only opens inside a press. Its events (`timelapse_open`,
   `timelapse_share`) are allow-listed in 0022 and charted on the admin page by 0024 (a fifth number in the series,
   `event_hours.timelapse`, and two breakdowns).
-- The long time-lapse (`src/imagery/longLapse.ts`, `lapseTone.ts`; owner, 2026-12-21): Landsat since the 1980s, a frame
-  about every three years, 15 km (22 was too wide to find the place in; owner). It is the player's first version, the Sentinel-2 one
+- The long time-lapse (`src/imagery/longLapse.ts`, `lapseTone.ts`; owner, 2026-12-21): a frame
+  about every three years since the 1980s, Landsat and from 2016 on Sentinel-2 (Landsat's 30 m made the newest years as
+  soft as 1984; owner; a square across tiles is joined from one pass, `sharpPasses.ts`; no line on screen explains the
+  switch, owner: each frame's label names its satellite), 15 km (22 was too wide to find the place in; owner). It is the player's first version, the Sentinel-2 one
   the second (`tl=long` / `tl=1`; without a version, a war zone opens on 2015), and the two are never one loop. All from the browser to Planetary
   Computer; nothing of it touches our Worker, KV, R2 or database, and it adds no analytics value (a new one needs a
   migration). One exception to "nothing until it is opened": the then-and-now pair on the results' row
-  (`TimelapseEntry.tsx`) asks for its two photos once the row has been in view for 400 ms (3 searches and 4 to 8
+  (`TimelapseEntry.tsx`) asks for its two photos once the row has been in view for 400 ms (4 searches and 4 to 8
   requests; on a laptop the row is in view from the start, on a phone after a swipe), never under Save-Data. The player
   reuses them. Keep these true: every frame is one season; frames share ONE tone curve after the cameras are matched,
   and the matching never moves a value further than cameras part (`reach`: without it the Aral Sea of 1984 read as pink

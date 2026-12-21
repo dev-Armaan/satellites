@@ -1,0 +1,532 @@
+/**
+ * The long time-lapse's frames: twenty-two kilometres around a place, one Landsat photo about every three years since
+ * the 1980s, all from the same season. (The yearly one, sharper and since 2015, is timelapse.ts.)
+ *
+ * Why it works the way it does (measured on forty places, 2026-12-21):
+ *
+ *  - Three light searches at once list the place's scenes, and they ask only for scenes whose footprint CONTAINS the
+ *    square: a scene that ends inside it leaves a black corner. Where few do (Leeds lies on a corner of four scenes),
+ *    the place is asked about again with a 15 km square. The years are split so that no search overflows the
+ *    archive's 1000 a page, as one did over deserts, which then seemed to begin in 1995.
+ *  - Landsat 7 after 30 May 2003 is left out: its scan-line corrector failed and every picture since is striped.
+ *  - One frame every three years, not one a year: before 2013 a place was photographed every 16 days at best, and
+ *    over cloudy places a clear look a year is not there. Each frame may come from the year either side.
+ *  - One season for the whole loop, whatever the place (planLong): over forty years the change is on the ground, and
+ *    a winter among summers hides it. It is the 90 days in which the most frames can be clear; between seasons as good,
+ *    the one a month after the highest sun, so shadows are short and the last snow is gone (centred on midsummer
+ *    itself, Tromsø's frames went in and out of snow). War zones and glaciers keep the season they
+ *    have in the yearly loop (seasonRegions.ts).
+ *  - The first candidate of a frame is nearly always the one kept, so its picture is fetched WITH its cloud mask
+ *    rather than after it: a loop waits for one round of requests, not three. Over cloudy places, where the first
+ *    is often not, the masks of all the candidates are asked for at once and then one picture.
+ *  - A few pictures can be slow. Once WAIT_MS have passed and nearly all are in, the loop plays without the rest.
+ *  - A place's work is kept as it goes (LongRun): the results' pair of pictures and the player share the scene list
+ *    and every picture already judged.
+ *  - Every picture is asked for at the archive's own pixels (733 of 30 m): the archive copies them with no resampling,
+ *    and a larger picture would hold nothing more.
+ *
+ * Requests go from the browser to Planetary Computer and nowhere else. A request that times out is not asked again.
+ */
+import { mosaicDate } from '@/lib/geoCore'
+import type { LatLon } from '@/types'
+import { PC_STAC_SEARCH } from './endpoints'
+import { lapseJob } from './lapseClient'
+import { matchLut, oddness, sharedTone, spread, usualLook, veiled, type FrameLook } from './lapseTone'
+import type { Look, SquareMask } from './lapseWork'
+import { fetchJson, throwIfAborted } from './net'
+import { pcCropUrl, pcSquareMaskUrl } from './pcCrop'
+import { GLACIER_SEASONS, seasonRegionAt, type SeasonName } from './seasonRegions'
+import { SEASON_HALF_DAYS, type Frame, type Scene, type Slot, type Timelapse, type TimelapseProgress } from './timelapse'
+
+const COLLECTION = 'landsat-c2-l2'
+const DAY = 86_400_000
+const YEAR = 365.25 * DAY
+/** Half the side of every frame, km; and of a place's where too few scenes cover that. */
+export const LONG_HALF_KM = 11
+export const SMALLER_HALF_KM = 7.5
+/** The frames' side: a square in Landsat's own 30 m pixels. */
+export const longPx = (halfKm: number) => Math.round((halfKm * 2000) / 30)
+/** Years between frames. */
+export const STEP_YEARS = 3
+/** Fewer frames than this, or a shorter span, and the place has no long time-lapse: the yearly one plays. */
+export const MIN_LONG_FRAMES = 5
+export const MIN_LONG_YEARS = 18
+/** Scene cloud above which a scene is not listed, %. */
+const MAX_SCENE_CLOUD = 40
+/** Candidates kept for one frame. */
+const CANDIDATES = 5
+
+// ── Listing ────────────────────────────────────────────────────────────────────────────────
+
+const FIELDS = ['id', 'properties.datetime', 'properties.eo:cloud_cover', 'properties.platform', 'properties.landsat:wrs_path', 'properties.landsat:wrs_row', '-links', '-assets', '-geometry', '-bbox', '-stac_extensions', '-stac_version', '-collection', '-type'].join(',')
+/** The searches' years; no Landsat 7 in the later two. */
+const ERAS: readonly { from: string; to?: string; seven: boolean }[] = [
+  { from: '1982-08-01T00:00:00Z', to: '2003-05-30T23:59:59Z', seven: true },
+  { from: '2003-05-31T00:00:00Z', to: '2018-12-31T23:59:59Z', seven: false },
+  { from: '2019-01-01T00:00:00Z', seven: false },
+]
+const round4 = (n: number) => Math.round(n * 1e4) / 1e4
+
+/** The searches that list a place's scenes. */
+export function longSearchUrls(place: LatLon, now: number, halfKm = LONG_HALF_KM): string[] {
+  const { lat, lon } = place
+  const a = (halfKm + 0.3) / 110.57
+  const o = a / Math.max(0.05, Math.cos((lat * Math.PI) / 180))
+  // A square across the antimeridian is no polygon the archive takes: the point, and the mask finds what is missing.
+  const inside = Math.abs(lon) + o < 180
+  const ring = [
+    [lon - o, lat - a],
+    [lon + o, lat - a],
+    [lon + o, lat + a],
+    [lon - o, lat + a],
+    [lon - o, lat - a],
+  ].map((p) => p.map(round4))
+  const covers = {
+    op: inside ? 's_contains' : 's_intersects',
+    args: [{ property: 'geometry' }, inside ? { type: 'Polygon', coordinates: [ring] } : { type: 'Point', coordinates: [round4(lon), round4(lat)] }],
+  }
+  return ERAS.map((era) => {
+    const args: unknown[] = [
+      covers,
+      { op: '<', args: [{ property: 'eo:cloud_cover' }, MAX_SCENE_CLOUD] },
+      { op: '=', args: [{ property: 'landsat:collection_category' }, 'T1'] },
+    ]
+    if (!era.seven) args.push({ op: '<>', args: [{ property: 'platform' }, 'landsat-7'] })
+    const q = new URLSearchParams({
+      collections: COLLECTION,
+      datetime: `${era.from}/${era.to ?? new Date(now).toISOString().slice(0, 19) + 'Z'}`,
+      limit: '1000',
+      fields: FIELDS,
+      'filter-lang': 'cql2-json',
+      filter: JSON.stringify({ op: 'and', args }),
+    })
+    return `${PC_STAC_SEARCH}?${q}`
+  })
+}
+
+interface LightItem {
+  id: string
+  properties?: Record<string, unknown>
+}
+
+export function longSceneOf(item: LightItem): Scene | null {
+  const p = item.properties ?? {}
+  const t = Date.parse(String(p.datetime ?? ''))
+  const cloud = Number(p['eo:cloud_cover'])
+  const path = Number(p['landsat:wrs_path'])
+  const sat = /^landsat-(\d)$/.exec(String(p.platform ?? ''))?.[1]
+  if (!item.id || !sat || !Number.isFinite(t) || !Number.isFinite(cloud) || cloud < 0 || !Number.isFinite(path)) return null
+  return { id: item.id, t, cloud, tile: `${path}/${String(p['landsat:wrs_row'] ?? '')}`, orbit: path, platform: `Landsat ${sat}` }
+}
+
+async function listLong(place: LatLon, now: number, halfKm: number, signal?: AbortSignal): Promise<Scene[]> {
+  const pages = await Promise.all(
+    longSearchUrls(place, now, halfKm).map((url) => fetchJson<{ features?: LightItem[] }>(url, { signal, timeoutMs: 12_000, retries: 1, retryTimeouts: false })),
+  )
+  return pages.flatMap((p) => (p.features ?? []).flatMap((f) => longSceneOf(f) ?? []))
+}
+
+// ── Planning (pure) ────────────────────────────────────────────────────────────────────────
+
+const dayOf = (t: number) => {
+  const d = new Date(t)
+  return (t - Date.UTC(d.getUTCFullYear(), 0, 1)) / DAY
+}
+const dayGap = (a: number, b: number) => Math.min(Math.abs(a - b), 365 - Math.abs(a - b))
+/** The sun's height at noon a month before a day of the year, degrees: how warm and snowless the ground is by then. */
+const summer = (lat: number, day: number) => 90 - Math.abs(lat - 23.44 * Math.sin((2 * Math.PI * (day - 30 - 80)) / 365))
+/** A candidate this cheap (cloud %, plus what slotsFor adds) is likely clear, this cheap possibly. */
+const LIKELY = 14
+const POSSIBLE = 30
+/**
+ * A place with fewer than CLEAN_FEW periods whose best scene is this free of cloud (%) is under cloud in all of them:
+ * Singapore and Honolulu have none, and 60 masks later no loop. The yearly version starts at once there instead.
+ */
+const CLEAN = 5
+const CLEAN_FEW = 3
+
+export interface LongPlan {
+  /** Oldest first; `key` is the year the frame stands for */
+  slots: Slot[]
+  /** War zones and glaciers: the season, which the caption names */
+  season?: SeasonName
+  /** The middle day of the loop's season */
+  day: number
+  /** Half the side of the square, km */
+  halfKm: number
+  /** When the likely clear frames were taken (their first candidates), ms */
+  likely: number[]
+  /** Whether the archive's cloud figures leave it a chance at all (hopeful) */
+  worth: boolean
+  /** A glacier's loop: the archive's mask reads much of the ice as cloud, whatever the weather */
+  ice: boolean
+}
+
+/** The frames a season would give: every third year back from its latest one, each scene at its cost (lower is better). */
+function slotsFor(scenes: readonly Scene[], day: number, now: number, mainPath: number | undefined): { year: number; list: { s: Scene; cost: number }[] }[] {
+  const y = new Date(now).getUTCFullYear()
+  const mid = (year: number) => Date.UTC(year, 0, 1) + day * DAY
+  const last = mid(y) <= now ? y : y - 1
+  const slots = new Map<number, { s: Scene; cost: number }[]>()
+  for (const s of scenes) {
+    if (dayGap(dayOf(s.t), day) > SEASON_HALF_DAYS) continue
+    // The season's year, which a season across New Year does not share with the calendar.
+    const year = Math.round((s.t - mid(last)) / YEAR) + last
+    const k = Math.max(0, Math.round((last - year) / STEP_YEARS))
+    const aim = last - k * STEP_YEARS
+    const cost = s.cloud + 4 * Math.abs(year - aim) + (s.orbit === mainPath ? 0 : 2)
+    const list = slots.get(aim)
+    if (list) list.push({ s, cost })
+    else slots.set(aim, [{ s, cost }])
+  }
+  return [...slots].map(([year, list]) => ({ year, list: list.sort((a, b) => a.cost - b.cost || a.s.t - b.s.t) })).sort((a, b) => a.year - b.year)
+}
+
+export function planLong(scenes: readonly Scene[], place: LatLon, now: number, halfKm = LONG_HALF_KM): LongPlan {
+  const paths = new Map<number, number>()
+  for (const s of scenes) paths.set(s.orbit, (paths.get(s.orbit) ?? 0) + 1)
+  const mainPath = [...paths].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0]
+  const region = seasonRegionAt(place)
+  let day = region?.day ?? 0
+  if (!region) {
+    let best = -Infinity
+    for (let d = 8; d < 365; d += 12) {
+      // A frame likely clear counts whole, one that may be clear half; a low sun takes away up to a few of them.
+      let worth = 0
+      for (const { list } of slotsFor(scenes, d, now, mainPath)) worth += list[0].cost <= LIKELY ? 1 : list[0].cost <= POSSIBLE ? 0.5 : 0.1
+      const sun = summer(place.lat, d)
+      const score = worth - Math.max(0, 62 - sun) / 7 - (90 - sun) / 100
+      if (score > best) {
+        best = score
+        day = d
+      }
+    }
+  }
+  const found = slotsFor(scenes, day, now, mainPath)
+  const slots = found.map(({ year, list }) => {
+    const candidates = list.slice(0, CANDIDATES).map((c) => c.s)
+    return { key: String(year), candidates, inSeason: candidates.length }
+  })
+  const likely = found.flatMap(({ list }) => (list[0].cost <= LIKELY ? [list[0].s.t] : []))
+  const ice = region === GLACIER_SEASONS.north || region === GLACIER_SEASONS.south
+  const worth = ice || slots.filter((s) => s.candidates[0].cloud <= CLEAN).length >= CLEAN_FEW
+  return { slots, day, halfKm, likely, worth, ice, ...(region && { season: region.season }) }
+}
+
+/** Can frames of these times be a long time-lapse? */
+export function longEnough(times: readonly number[]): boolean {
+  return times.length >= MIN_LONG_FRAMES && (Math.max(...times) - Math.min(...times)) / YEAR >= MIN_LONG_YEARS
+}
+
+// ── A place's work, kept as it goes ────────────────────────────────────────────────────────
+
+/** Ground a frame must show; the results' pair, two pictures and nothing to compare them with, asks for more. */
+const MIN_CLEAR = 0.9
+const GOOD_CLEAR = 0.95
+const PAIR_CLEAR = 0.97
+const PAIR_BLINDED = 0.05
+/** The old picture's spread of tones (of 255) under which it may be haze: clear land in the archive spreads 45 to 85 */
+const PAIR_SPREAD = 40
+const MAX_OUTSIDE = 0.02
+/** Masks this close, three of them, are bright ground read as cloud (timelapse.ts firstClear), if they show this much. */
+const SAME_GROUND = 0.03
+const MIN_GROUND = 0.6
+/** Over a glacier a clear day's mask calls about half the square cloud (Aletsch 0.45–0.62): this much is a clear look. */
+const ICE_CLEAR = 0.45
+/** Scene cloud up to which a candidate's picture is fetched before its mask has been seen, %. */
+const TRUSTED_CLOUD = 8
+/** One request's deadline, ms. */
+const ASK_MS = 12_000
+/** Slots asked about at once. */
+const AT_ONCE = 8
+/** After this long, with this share of the slots answered, the rest are not waited for. */
+const WAIT_MS = 9_000
+const ENOUGH = 0.8
+/** A likely-frame count under which the smaller square is tried. */
+const FEW = 9
+
+/** A frame judged good: its measurements, its bytes and its small picture. */
+export interface Shot extends Look, SquareMask {
+  scene: Scene
+}
+
+/** What the engine asks the archive, replaceable in tests. */
+export interface LongDeps {
+  list: (place: LatLon, now: number, halfKm: number, signal?: AbortSignal) => Promise<Scene[]>
+  mask: (scene: Scene, place: LatLon, halfKm: number, signal?: AbortSignal) => Promise<SquareMask>
+  look: (scene: Scene, place: LatLon, halfKm: number, signal?: AbortSignal) => Promise<Look>
+  develop: (shot: Shot, lut: Uint8ClampedArray[], tone: ReturnType<typeof sharedTone>, signal?: AbortSignal) => Promise<Blob>
+}
+
+const deadline = (signal?: AbortSignal) => {
+  const ctl = new AbortController()
+  const stop = () => ctl.abort()
+  const timer = setTimeout(stop, ASK_MS)
+  signal?.addEventListener('abort', stop, { once: true })
+  return { signal: ctl.signal, done: () => (clearTimeout(timer), signal?.removeEventListener('abort', stop)) }
+}
+
+/** One question with its own deadline; a failure is "can't say", an abort is an abort. */
+async function ask<T>(fn: (signal: AbortSignal) => Promise<T>, signal?: AbortSignal): Promise<T | undefined> {
+  throwIfAborted(signal)
+  const d = deadline(signal)
+  try {
+    return await fn(d.signal)
+  } catch (err) {
+    if (signal?.aborted) throw err
+    return undefined
+  } finally {
+    d.done()
+  }
+}
+
+const realDeps: LongDeps = {
+  list: listLong,
+  mask: (scene, place, halfKm, signal) => lapseJob({ kind: 'mask', url: pcSquareMaskUrl(scene.id, place, halfKm) }, signal),
+  look: (scene, place, halfKm, signal) =>
+    lapseJob({ kind: 'look', url: pcCropUrl(COLLECTION, scene.id, place, { halfSizeKm: halfKm, px: longPx(halfKm) }).replace(/\.png\?/, '.jpg?') }, signal),
+  develop: (shot, lut, tone, signal) => lapseJob({ kind: 'develop', raw: shot.raw, lut, tone }, signal),
+}
+
+/**
+ * The frame of one slot: the first candidate clear at the place, with its picture; undefined when none is.
+ */
+async function choose(slot: Slot, place: LatLon, halfKm: number, ice: boolean, deps: LongDeps, signal?: AbortSignal): Promise<Shot | undefined> {
+  const picture = async (scene: Scene, mask: SquareMask): Promise<Shot | undefined> => {
+    const got = await ask((s) => deps.look(scene, place, halfKm, s), signal)
+    return got && got.look.empty <= MAX_OUTSIDE ? { scene, ...mask, ...got } : undefined
+  }
+  const usable = (m: SquareMask | undefined): m is SquareMask => !!m && m.outside <= MAX_OUTSIDE
+  const good = ice ? ICE_CLEAR : GOOD_CLEAR
+  const least = ice ? ICE_CLEAR : MIN_CLEAR
+  const seen: { scene: Scene; mask: SquareMask }[] = []
+  let rest = slot.candidates
+  if (rest[0]?.cloud <= TRUSTED_CLOUD) {
+    const [scene] = rest
+    const [mask, got] = await Promise.all([ask((s) => deps.mask(scene, place, halfKm, s), signal), ask((s) => deps.look(scene, place, halfKm, s), signal)])
+    if (usable(mask)) {
+      if (mask.clear >= good && got && got.look.empty <= MAX_OUTSIDE) return { scene, ...mask, ...got }
+      seen.push({ scene, mask })
+    }
+    rest = rest.slice(1)
+  }
+  const masks = await Promise.all(rest.map((scene) => ask((s) => deps.mask(scene, place, halfKm, s), signal)))
+  masks.forEach((mask, i) => usable(mask) && seen.push({ scene: rest[i], mask }))
+  const ground = (m: SquareMask) => m.clear >= MIN_GROUND && seen.filter((o) => Math.abs(o.mask.clear - m.clear) <= SAME_GROUND).length >= 3
+  const order = [
+    ...seen.filter((c) => c.mask.clear >= good),
+    ...seen.filter((c) => c.mask.clear < good && (c.mask.clear >= least || ground(c.mask))).sort((a, b) => b.mask.clear - a.mask.clear),
+  ]
+  for (const c of order.slice(0, 2)) {
+    const shot = await picture(c.scene, c.mask)
+    if (shot) return shot
+  }
+  return undefined
+}
+
+/** One place's scene list and judged frames, shared by the results' pair and the player. */
+class LongRun {
+  private readonly ctl = new AbortController()
+  private planned?: Promise<LongPlan>
+  private readonly shots = new Map<string, Promise<Shot | undefined>>()
+  constructor(
+    readonly place: LatLon,
+    readonly now: number,
+    readonly deps: LongDeps,
+  ) {}
+
+  plan(): Promise<LongPlan> {
+    this.planned ??= this.makePlan()
+    this.planned.catch(() => (this.planned = undefined)) // asked again on Try again
+    return this.planned
+  }
+
+  private async makePlan(): Promise<LongPlan> {
+    const at = async (halfKm: number) => planLong(await this.deps.list(this.place, this.now, halfKm, this.ctl.signal), this.place, this.now, halfKm)
+    const wide = await at(LONG_HALF_KM)
+    if (wide.likely.length >= FEW) return wide
+    const near = await at(SMALLER_HALF_KM).catch(() => wide)
+    return near.likely.length >= wide.likely.length + 2 ? near : wide
+  }
+
+  shot(slot: Slot, { halfKm, ice }: LongPlan): Promise<Shot | undefined> {
+    const had = this.shots.get(slot.key)
+    if (had) return had
+    const p = choose(slot, this.place, halfKm, ice, this.deps, this.ctl.signal)
+    this.shots.set(slot.key, p)
+    p.catch(() => this.shots.delete(slot.key))
+    return p
+  }
+
+  stop() {
+    this.ctl.abort()
+  }
+}
+
+const KEEP = 2
+const runs = new Map<string, LongRun>()
+
+function runOf(place: LatLon, now: number | undefined, deps: Partial<LongDeps> | undefined): LongRun {
+  if (deps) return new LongRun(place, now ?? Date.now(), { ...realDeps, ...deps })
+  const key = `${place.lat.toFixed(4)},${place.lon.toFixed(4)}`
+  const run = runs.get(key) ?? new LongRun(place, now ?? Date.now(), realDeps)
+  runs.delete(key)
+  runs.set(key, run)
+  while (runs.size > KEEP) {
+    const [oldest, gone] = runs.entries().next().value as [string, LongRun]
+    runs.delete(oldest)
+    gone.stop()
+  }
+  return run
+}
+
+/** Matched to each other and toned with one curve: the frames' pictures, as blob: URLs the caller owns. */
+async function develop(shots: readonly Shot[], place: LatLon, deps: LongDeps, signal?: AbortSignal): Promise<Frame[]> {
+  const looks = shots.map((s) => s.look)
+  const usual = usualLook(looks)
+  const tone = sharedTone(looks)
+  const blobs = await Promise.all(shots.map((s) => deps.develop(s, matchLut(s.look, usual), tone, signal)))
+  throwIfAborted(signal)
+  return shots.map((s, i) => ({ scene: s.scene, date: mosaicDate(s.scene.t, place.lon), clear: s.clear, src: URL.createObjectURL(blobs[i]) }))
+}
+
+/** Frames that a loop keeps even if one looks hazy: with fewer, a thin veil is better than a gap. */
+const ROOM = 8
+
+/**
+ * The frames less the odd ones (lapseTone.ts oddness: what neither the years before nor the years after show): cloud the
+ * mask missed, a blinded camera, and, while there are frames to spare, thin cloud and haze. Both are measured against what is usual at the
+ * place: the Aral Sea's salt and a mountain's snow brighten a frame honestly. The worst goes first.
+ */
+export function withoutOddOnes<T extends { look: FrameLook }>(shots: readonly T[]): T[] {
+  const usual = (xs: number[]) => [...xs].sort((a, b) => a - b)[xs.length >> 1] ?? 0
+  const odd = oddness(shots.map((s) => s.look))
+  const offMax = Math.max(0.3, usual(odd.map((o) => o.off)) * 2.5)
+  const whiteMax = Math.max(0.06, usual(odd.map((o) => o.white)) * 3.5)
+  const kept = shots.map((shot, i) => ({ shot, ...odd[i] })).filter((k) => k.off <= offMax)
+  const hazy = kept.filter((k) => k.white > whiteMax).sort((a, b) => b.white - a.white)
+  const gone = new Set(hazy.slice(0, Math.max(0, kept.length - ROOM)))
+  const clear = kept.filter((k) => !gone.has(k)).map((k) => k.shot)
+  return clear.length && veiled(clear[0].look, clear.slice(1).map((c) => c.look)) ? clear.slice(1) : clear
+}
+
+export interface LongOptions {
+  now?: number
+  signal?: AbortSignal
+  onProgress?: (p: TimelapseProgress) => void
+  /** Tests */
+  deps?: Partial<LongDeps>
+}
+
+/** A long time-lapse, and the square its frames show. */
+export interface LongTimelapse extends Timelapse {
+  halfKm: number
+  /** Gives back the waiting screen's small pictures: call it once they are off the screen */
+  release: () => void
+}
+
+/**
+ * Build a place's long time-lapse. Resolves with its frames, oldest first, or with none when they would not make one
+ * (longEnough); rejects when the archive can't be listed, and on abort.
+ */
+export async function buildLong(place: LatLon, opts: LongOptions): Promise<LongTimelapse> {
+  const { signal, onProgress } = opts
+  const run = runOf(place, opts.now, opts.deps)
+  onProgress?.({ phase: 'listing' })
+  const plan = await run.plan()
+  throwIfAborted(signal)
+  const { slots, halfKm, season } = plan
+  const previews: string[] = []
+  const release = () => previews.splice(0).forEach((src) => URL.revokeObjectURL(src))
+  const none = { frames: [], slots: slots.length, halfKm, release, ...(season && { season }) }
+  if (!plan.worth || !longEnough(slots.map((s) => s.candidates[0].t))) return none
+
+  // Every slot is on the waiting screen's strip from the start, each taking its picture as it lands.
+  const strip = slots.map((s) => ({ scene: s.candidates[0], date: mosaicDate(s.candidates[0].t, place.lon), clear: 0, src: undefined as string | undefined }))
+  const got: (Shot | undefined)[] = slots.map(() => undefined)
+  let answered = 0
+  // Set once the loop is settled: a frame that answers later is no news (it would bring the waiting screen back).
+  let over = false
+  // The newest and the oldest first: a loop that goes without its slowest frames still spans every year.
+  const order = [...slots.keys()].sort((a, b) => Math.min(a, slots.length - 1 - a) - Math.min(b, slots.length - 1 - b))
+  const tell = () => onProgress?.({ phase: 'loading', frames: strip.map((f) => ({ ...f })), loaded: answered })
+  tell()
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const t0 = Date.now()
+      let next = 0
+      const enough = () => answered >= slots.length || (Date.now() - t0 >= WAIT_MS && answered >= slots.length * ENOUGH && longEnough(got.flatMap((s) => (s ? [s.scene.t] : []))))
+      // Mostly cloud so far: give up, and the yearly version starts that much sooner.
+      const hopeless = () => answered >= 8 && got.filter(Boolean).length < answered * 0.4
+      const settle = () => {
+        over = true
+        clearTimeout(timer)
+        signal?.removeEventListener('abort', stop)
+        resolve()
+      }
+      const timer = setTimeout(() => enough() && settle(), WAIT_MS)
+      const stop = () => {
+        clearTimeout(timer)
+        reject(signal!.reason)
+      }
+      signal?.addEventListener('abort', stop, { once: true })
+      const more = () => {
+        if (signal?.aborted || next >= slots.length) return
+        const i = order[next++]
+        run.shot(slots[i], plan).then((shot) => {
+          if (over || signal?.aborted) return
+          answered++
+          got[i] = shot
+          if (shot) {
+            const src = URL.createObjectURL(shot.preview)
+            previews.push(src)
+            strip[i] = { scene: shot.scene, date: mosaicDate(shot.scene.t, place.lon), clear: shot.clear, src }
+          }
+          tell()
+          if (enough() || hopeless()) settle()
+          else more()
+        }, reject)
+      }
+      for (let k = 0; k < Math.min(AT_ONCE, slots.length); k++) more()
+    })
+    throwIfAborted(signal)
+    if (answered < slots.length * ENOUGH) return none
+    const shots = withoutOddOnes(got.filter((s): s is Shot => !!s)).sort((a, b) => a.scene.t - b.scene.t)
+    if (!longEnough(shots.map((s) => s.scene.t))) return none
+    return { ...none, frames: await develop(shots, place, run.deps, signal) }
+  } catch (err) {
+    release()
+    throw err
+  }
+}
+
+/**
+ * The oldest and the newest clear look of a place, matched to each other: the results' then-and-now. Undefined when the
+ * place has no long time-lapse, or no two pictures as good as this asks. Everything fetched stays with the player.
+ */
+export async function thenAndNow(place: LatLon, opts: Omit<LongOptions, 'onProgress'>): Promise<{ then: Frame; now: Frame } | undefined> {
+  const { signal } = opts
+  const run = runOf(place, opts.now, opts.deps)
+  const plan = await run.plan()
+  throwIfAborted(signal)
+  if (!plan.worth || !longEnough(plan.likely)) return undefined
+  const first = async (slots: readonly Slot[]) => {
+    for (const slot of slots.slice(0, 3)) {
+      const shot = await run.shot(slot, plan)
+      throwIfAborted(signal)
+      if (shot && (plan.ice || shot.clear >= PAIR_CLEAR) && (plan.ice || shot.blinded <= PAIR_BLINDED)) return shot
+    }
+    return undefined
+  }
+  const [oldest, b] = await Promise.all([first(plan.slots), first([...plan.slots].reverse())])
+  let a = oldest
+  if (a && spread(a.look) < PAIR_SPREAD) {
+    // Low in contrast: haze, or a place that is (open water). The picture after it, a few years on, tells which.
+    const from = a.scene.t
+    const next = await first(plan.slots.filter((s) => s.candidates[0].t > from + YEAR))
+    if (next && veiled(a.look, [next.look])) a = next
+  }
+  if (!a || !b || b.scene.t - a.scene.t < MIN_LONG_YEARS * YEAR) return undefined
+  const [then, now] = await develop([a, b], place, run.deps, signal)
+  return { then, now }
+}

@@ -73,8 +73,8 @@ const timelapse: typeof en = {
     `Cada imagen muestra el mismo cuadrado de ${f.int(km)} km. Son fotos de Sentinel-2, con el mismo tratamiento de color que todas las de Watched. Todas las imágenes son de la misma estación; los años sin ninguna vista despejada en esa estación no aparecen.`,
   source: 'Copernicus Sentinel-2, vía Planetary Computer',
   noteLong: (km: number) =>
-    `Cada imagen muestra el mismo cuadrado de ${f.int(km)} km. Son fotos de Landsat, de la misma estación y con unos tres años entre una y otra. Los colores están igualados entre imágenes, porque las cámaras cambiaron; los periodos sin ninguna vista despejada no aparecen.`,
-  sourceLong: 'Landsat (USGS y NASA), vía Planetary Computer',
+    `Cada imagen muestra el mismo cuadrado de ${f.int(km)} km. Las fotos son de la misma estación, con unos tres años entre una y otra. Los colores están igualados entre imágenes, porque las cámaras cambiaron; los periodos sin ninguna vista despejada no aparecen.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, vía Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Consultando el archivo',

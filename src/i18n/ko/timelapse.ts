@@ -85,8 +85,8 @@ const timelapse: typeof en = {
   /** The names stay; only 경유 ("via") is Korean */
   source: 'Copernicus Sentinel-2, Planetary Computer 경유',
   noteLong: (km: number) =>
-    `모든 프레임은 Landsat이 같은 계절에 찍은 가로세로 ${f.int(km)} km의 같은 땅으로, 간격은 약 3년이다. 카메라가 바뀌어 왔기 때문에 프레임끼리 색을 맞췄다. 맑은 모습이 없는 시기는 뺀다.`,
-  sourceLong: 'Landsat(USGS·NASA), Planetary Computer 경유',
+    `모든 프레임은 같은 계절에 찍은 가로세로 ${f.int(km)} km의 같은 땅으로, 간격은 약 3년이다. 카메라가 바뀌어 왔기 때문에 프레임끼리 색을 맞췄다. 맑은 모습이 없는 시기는 뺀다.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, Planetary Computer 경유',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: '아카이브 목록 확인 중',

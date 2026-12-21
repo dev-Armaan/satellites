@@ -5,8 +5,10 @@
 import type { Frame } from '@/imagery/timelapse'
 
 export function creditOf(frames: readonly Pick<Frame, 'date' | 'scene'>[]): string {
-  if (frames[0].scene.platform.startsWith('Landsat')) return 'Landsat images courtesy of the U.S. Geological Survey'
-  const a = frames[0].date.slice(0, 4)
-  const b = frames[frames.length - 1].date.slice(0, 4)
-  return `Contains modified Copernicus Sentinel data ${a === b ? a : `${a}–${b}`}`
+  const years = frames.filter((f) => !f.scene.platform.startsWith('Landsat')).map((f) => f.date.slice(0, 4))
+  if (!years.length) return 'Landsat images courtesy of the U.S. Geological Survey'
+  const [a, b] = [years[0], years[years.length - 1]]
+  const sentinel = `Contains modified Copernicus Sentinel data ${a === b ? a : `${a}–${b}`}`
+  // Short beside the other: the two share one line of a phone's video.
+  return years.length < frames.length ? `Landsat: USGS · ${sentinel}` : sentinel
 }

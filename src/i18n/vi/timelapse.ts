@@ -80,8 +80,8 @@ const timelapse: typeof en = {
     `Mỗi khung hình là cùng một ô vuông ${f.int(km)}\u00a0km, do Sentinel-2 chụp và được chỉnh màu như mọi ảnh ở đây. Ảnh mọi năm đều được chọn vào cùng một mùa; năm nào không có ảnh không mây vào mùa đó thì được bỏ qua.`,
   source: 'Copernicus Sentinel-2, qua Planetary Computer',
   noteLong: (km: number) =>
-    `Mỗi khung hình là cùng một ô vuông ${f.int(km)}\u00a0km, do Landsat chụp vào cùng một mùa, cách nhau khoảng ba năm. Màu sắc giữa các khung hình được chỉnh cho khớp nhau vì máy ảnh đã thay đổi; giai đoạn nào không có ảnh không mây thì được bỏ qua.`,
-  sourceLong: 'Landsat (USGS và NASA), qua Planetary Computer',
+    `Mỗi khung hình là cùng một ô vuông ${f.int(km)}\u00a0km, chụp vào cùng một mùa, cách nhau khoảng ba năm. Màu sắc giữa các khung hình được chỉnh cho khớp nhau vì máy ảnh đã thay đổi; giai đoạn nào không có ảnh không mây thì được bỏ qua.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, qua Planetary Computer',
 
   // ── The waiting screen ──
   listing: 'Đang đọc kho lưu trữ',

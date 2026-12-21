@@ -96,8 +96,8 @@ const timelapse: typeof en = {
     `${square(km)} Elk jaar komt uit hetzelfde seizoen; een jaar zonder heldere opname in dat seizoen valt weg.`,
   source: 'Copernicus Sentinel-2, via Planetary Computer',
   noteLong: (km: number) =>
-    `Elk frame is hetzelfde vierkant van ${f.int(km)} km, gemaakt door Landsat in hetzelfde seizoen, met ongeveer drie jaar ertussen. De kleuren zijn op elkaar afgestemd, omdat de camera’s zijn veranderd; een periode zonder heldere opname valt weg.`,
-  sourceLong: 'Landsat (USGS en NASA), via Planetary Computer',
+    `Elk frame is hetzelfde vierkant van ${f.int(km)} km, gemaakt in hetzelfde seizoen, met ongeveer drie jaar ertussen. De kleuren zijn op elkaar afgestemd, omdat de camera’s zijn veranderd; een periode zonder heldere opname valt weg.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Archief doorzoeken',

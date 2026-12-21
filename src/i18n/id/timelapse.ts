@@ -70,8 +70,8 @@ const timelapse: typeof en = {
     `Setiap bingkai menampilkan persegi ${f.int(km)} km yang sama, diambil Sentinel-2 dan diolah warnanya seperti setiap foto di sini. Setiap tahun berasal dari musim yang sama; tahun tanpa citra cerah pada musim itu dilewati.`,
   source: 'Copernicus Sentinel-2, melalui Planetary Computer',
   noteLong: (km: number) =>
-    `Setiap bingkai menampilkan persegi ${f.int(km)} km yang sama, diambil Landsat pada musim yang sama, berjarak sekitar tiga tahun. Warnanya disamakan antarbingkai karena kameranya berganti; periode tanpa citra cerah dilewati.`,
-  sourceLong: 'Landsat (USGS dan NASA), melalui Planetary Computer',
+    `Setiap bingkai menampilkan persegi ${f.int(km)} km yang sama, diambil pada musim yang sama, berjarak sekitar tiga tahun. Warnanya disamakan antarbingkai karena kameranya berganti; periode tanpa citra cerah dilewati.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, melalui Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Membaca arsip',

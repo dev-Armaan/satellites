@@ -91,8 +91,8 @@ const timelapse: typeof en = {
   /** The names stay; only 経由 ("via") is Japanese */
   source: 'Copernicus Sentinel-2、Planetary Computer経由',
   noteLong: (km: number) =>
-    `どのフレームもLandsatが同じ季節に撮った同じ${f.int(km)} km四方で、間隔は約3年。カメラが代わってきたため、フレームどうしの色をそろえてある。晴天画像のない時期は省く。`,
-  sourceLong: 'Landsat（USGS・NASA）、Planetary Computer経由',
+    `どのフレームも同じ季節に撮った同じ${f.int(km)} km四方で、間隔は約3年。カメラが代わってきたため、フレームどうしの色をそろえてある。晴天画像のない時期は省く。`,
+  sourceLong: 'Landsat、Copernicus Sentinel-2、Planetary Computer経由',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'アーカイブを検索中',

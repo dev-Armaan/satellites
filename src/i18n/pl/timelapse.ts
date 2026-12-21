@@ -86,8 +86,8 @@ const timelapse: typeof en = {
     `${square(km)} Każdy rok pokazuje tę samą porę roku; rok bez bezchmurnego ujęcia w\u00a0tej porze pomijamy.`,
   source: 'Copernicus Sentinel-2, via Planetary Computer',
   noteLong: (km: number) =>
-    `Każda klatka to ten sam kwadrat o\u00a0boku ${f.int(km)}\u00a0km z\u00a0satelity Landsat, z\u00a0tej samej pory roku, mniej więcej co trzy lata. Barwy klatek są do siebie dopasowane, bo kamery się zmieniały; okres bez bezchmurnego ujęcia pomijamy.`,
-  sourceLong: 'Landsat (USGS i\u00a0NASA), via Planetary Computer',
+    `Każda klatka to ten sam kwadrat o\u00a0boku ${f.int(km)}\u00a0km, z\u00a0tej samej pory roku, mniej więcej co trzy lata. Barwy klatek są do siebie dopasowane, bo kamery się zmieniały; okres bez bezchmurnego ujęcia pomijamy.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Przeglądanie archiwum',

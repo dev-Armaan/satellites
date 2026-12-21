@@ -97,8 +97,8 @@ const timelapse: typeof en = {
     `${square(km)} Her yıl aynı mevsimden; o mevsimde bulutsuz görüntüsü olmayan yıl atlanır.`,
   source: 'Copernicus Sentinel-2, Planetary Computer üzerinden',
   noteLong: (km: number) =>
-    `Her kare, Landsat’ın aynı ${f.int(km)} × ${f.int(km)} km’lik alandan aynı mevsimde, yaklaşık üç yıl arayla çektiği bir görüntü. Kameralar değiştiği için karelerin renkleri birbirine uyduruldu; bulutsuz görüntüsü olmayan dönem atlanır.`,
-  sourceLong: 'Landsat (USGS ve NASA), Planetary Computer üzerinden',
+    `Her kare, aynı ${f.int(km)} × ${f.int(km)} km’lik alandan aynı mevsimde, yaklaşık üç yıl arayla çekilmiş bir görüntü. Kameralar değiştiği için karelerin renkleri birbirine uyduruldu; bulutsuz görüntüsü olmayan dönem atlanır.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, Planetary Computer üzerinden',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Arşiv listeleniyor',

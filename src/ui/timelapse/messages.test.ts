@@ -62,7 +62,8 @@ describe('the time-lapse’s counts', () => {
   it('captions the long version by its own years', () => {
     expect(en.since(1984)).toBe('Since 1984')
     expect(en.captionLong(15, 1984, 2026)).toBe('15 clear looks · 1984–2026')
-    expect(en.noteLong(15)).toMatch(/^Each frame is the same 15 km square, taken by Landsat/)
+    expect(en.noteLong(15)).toMatch(/^Each frame is the same 15 km square, taken in the same season/)
+    expect(en.noteLong(15)).not.toMatch(/Landsat|Sentinel/) // each frame's own label says which
   })
 
   it('names every season a region keeps', () => {

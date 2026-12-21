@@ -1,7 +1,7 @@
 /**
  * English copy for the time-lapse (src/ui/timelapse/: the player, its waiting screen, its share and video buttons, and
  * the words drawn into the MP4 by video.ts): photos of the same ground played as a loop, in two versions: Landsat, one
- * about every three years since the 1980s, and Sentinel-2, one a year since 2015.
+ * about every three years since the 1980s (its latest from Sentinel-2), and Sentinel-2, one a year since 2015.
  *
  * Why it is shaped this way:
  *  - Dates are passed as numbers (ms at UTC midnight of the frame's local calendar day: format them at time zone
@@ -120,12 +120,12 @@ export default ns('timelapse', {
     `Each frame is the same ${en.int(km)} km square, taken by Sentinel-2 and toned like every photo here. Every year is from the same season; a year with no clear look in that season is left out.`,
   /** The long version. `km` is the square's side (15) */
   noteLong: (km: number) =>
-    `Each frame is the same ${en.int(km)} km square, taken by Landsat in the same season, about three years apart. Colours are matched between frames, because the cameras changed; a period with no clear look is left out.`,
+    `Each frame is the same ${en.int(km)} km square, taken in the same season, about three years apart. Colours are matched between frames, because the cameras changed; a period with no clear look is left out.`,
   /** The credit line before there are frames (mono micro caps by CSS): where the pictures come from. The names stay;
    * only "via" is yours. Once there are frames the licence credit replaces it, in English */
   source: 'Copernicus Sentinel-2, via Planetary Computer',
-  /** …and the long version's (USGS: the U.S. Geological Survey) */
-  sourceLong: 'Landsat (USGS and NASA), via Planetary Computer',
+  /** …and the long version's */
+  sourceLong: 'Landsat, Copernicus Sentinel-2, via Planetary Computer',
 
   // ── The waiting screen (on the picture, under the breathing wordmark) ──────────────────────────────
 

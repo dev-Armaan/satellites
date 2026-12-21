@@ -95,8 +95,8 @@ const timelapse: typeof en = {
   // "via" as the share post's credit keeps it (§3.5): the two names stay, and a Hungarian noun would need a case on one.
   source: 'Copernicus Sentinel-2, via Planetary Computer',
   noteLong: (km: number) =>
-    `Minden képkocka a Landsat felvétele ugyanarról a ${f.int(km)}\u00a0km oldalú négyzetről, ugyanabból az évszakból, nagyjából háromévente. A színeket egymáshoz igazítottuk, mert a kamerák változtak. Amelyik időszakból nincs felhőtlen felvétel, az kimarad.`,
-  sourceLong: 'Landsat (USGS és NASA), via Planetary Computer',
+    `Minden képkocka felvétel ugyanarról a ${f.int(km)}\u00a0km oldalú négyzetről, ugyanabból az évszakból, nagyjából háromévente. A színeket egymáshoz igazítottuk, mert a kamerák változtak. Amelyik időszakból nincs felhőtlen felvétel, az kimarad.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Archívum átnézése',

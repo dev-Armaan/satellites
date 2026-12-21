@@ -85,8 +85,8 @@ const timelapse: typeof en = {
   // The names stay; only *über* is ours.
   source: 'Copernicus Sentinel-2, über Planetary Computer',
   noteLong: (km: number) =>
-    `Jedes Bild zeigt dasselbe Quadrat von ${f.int(km)}\u00a0km Seitenlänge, aufgenommen von Landsat in derselben Jahreszeit, im Abstand von etwa drei Jahren. Die Farben sind aneinander angeglichen, weil die Kameras gewechselt haben; ein Zeitraum ohne klaren Blick fällt weg.`,
-  sourceLong: 'Landsat (USGS und NASA), über Planetary Computer',
+    `Jedes Bild zeigt dasselbe Quadrat von ${f.int(km)}\u00a0km Seitenlänge, aufgenommen in derselben Jahreszeit, im Abstand von etwa drei Jahren. Die Farben sind aneinander angeglichen, weil die Kameras gewechselt haben; ein Zeitraum ohne klaren Blick fällt weg.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, über Planetary Computer',
 
   // ── The waiting screen (log style, de.md §2.5) ────────────────────────────────────────────
   listing: 'Archivsuche',

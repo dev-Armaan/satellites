@@ -61,5 +61,7 @@ describe('the credit', () => {
     expect(creditOf([frame('2015-10-22', 'Sentinel-2A'), frame('2026-09-04', 'Sentinel-2C')])).toBe('Contains modified Copernicus Sentinel data 2015–2026')
     expect(creditOf([frame('2026-01-02', 'Sentinel-2A'), frame('2026-09-04', 'Sentinel-2C')])).toBe('Contains modified Copernicus Sentinel data 2026')
     expect(creditOf([frame('1984-05-15', 'Landsat 5'), frame('2026-06-04', 'Landsat 8')])).toBe('Landsat images courtesy of the U.S. Geological Survey')
+    // The Sentinel years are the Sentinel frames' own, not the loop's.
+    expect(creditOf([frame('1984-05-15', 'Landsat 5'), frame('2017-06-01', 'Sentinel-2A'), frame('2026-06-04', 'Sentinel-2B')])).toBe('Landsat: USGS · Contains modified Copernicus Sentinel data 2017–2026')
   })
 })

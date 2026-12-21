@@ -86,8 +86,8 @@ const timelapse: typeof en = {
   // The service's name never breaks (it wrapped inside the 248 px side column)
   source: 'Copernicus Sentinel-2، عبر Planetary\u00a0Computer',
   noteLong: (km: number) =>
-    `كل إطار هو المربع نفسه بضلع ${f.int(km)}${nb}كم، التقطته أقمار Landsat في الموسم نفسه، بفاصل ثلاثة أعوام تقريبًا. وُحّدت الألوان بين الإطارات لأن الكاميرات تغيّرت؛ وتُستبعد الفترة التي لا نظرة صافية فيها.`,
-  sourceLong: 'Landsat ‏(USGS وNASA)، عبر Planetary\u00a0Computer',
+    `كل إطار هو المربع نفسه بضلع ${f.int(km)}${nb}كم، التُقط في الموسم نفسه، بفاصل ثلاثة أعوام تقريبًا. وُحّدت الألوان بين الإطارات لأن الكاميرات تغيّرت؛ وتُستبعد الفترة التي لا نظرة صافية فيها.`,
+  sourceLong: 'Landsat، Copernicus Sentinel-2، عبر Planetary\u00a0Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'جارٍ البحث في الأرشيف',

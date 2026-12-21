@@ -98,8 +98,8 @@ const timelapse: typeof en = {
     `${square(km)} Per ogni anno scegliamo la stessa stagione; un anno senza riprese limpide in quella stagione resta fuori.`,
   source: 'Copernicus Sentinel-2, via Planetary Computer',
   noteLong: (km: number) =>
-    `Ogni fotogramma è lo stesso quadrato di ${f.int(km)} km di lato, ripreso da Landsat nella stessa stagione, a circa tre anni di distanza. I colori sono uniformati tra un fotogramma e l’altro, perché le fotocamere sono cambiate; un periodo senza riprese limpide resta fuori.`,
-  sourceLong: 'Landsat (USGS e NASA), via Planetary Computer',
+    `Ogni fotogramma è lo stesso quadrato di ${f.int(km)} km di lato, ripreso nella stessa stagione, a circa tre anni di distanza. I colori sono uniformati tra un fotogramma e l’altro, perché le fotocamere sono cambiate; un periodo senza riprese limpide resta fuori.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Lettura dell’archivio',

@@ -94,8 +94,8 @@ const timelapse: typeof en = {
     `Cada quadro é o mesmo quadrado de ${f.int(km)} km, captado pelo Sentinel-2 e tratado como todas as fotos daqui. Todos os anos são da mesma estação; um ano sem vista limpa nessa estação fica de fora.`,
   source: 'Copernicus Sentinel-2, via Planetary Computer',
   noteLong: (km: number) =>
-    `Cada quadro é o mesmo quadrado de ${f.int(km)} km, captado pelo Landsat na mesma estação, com cerca de três anos entre um e outro. As cores são igualadas entre os quadros, porque as câmeras mudaram; um período sem vista limpa fica de fora.`,
-  sourceLong: 'Landsat (USGS e NASA), via Planetary Computer',
+    `Cada quadro é o mesmo quadrado de ${f.int(km)} km, captado na mesma estação, com cerca de três anos entre um e outro. As cores são igualadas entre os quadros, porque as câmeras mudaram; um período sem vista limpa fica de fora.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Consultando o arquivo',

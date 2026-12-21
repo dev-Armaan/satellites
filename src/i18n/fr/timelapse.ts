@@ -86,8 +86,8 @@ const timelapse: typeof en = {
     `${square(km)} Chaque année vient de la même saison\u202f; une année sans vue dégagée à cette saison est omise.`,
   source: 'Copernicus Sentinel-2, via Planetary Computer',
   noteLong: (km: number) =>
-    `Chaque vue est le même carré de ${f.int(km)}\u00a0km de côté, prise par Landsat à la même saison, à trois ans d’écart environ. Les couleurs sont accordées d’une vue à l’autre, car les caméras ont changé\u202f; une période sans vue dégagée est omise.`,
-  sourceLong: 'Landsat (USGS et NASA), via Planetary Computer',
+    `Chaque vue est le même carré de ${f.int(km)}\u00a0km de côté, prise à la même saison, à trois ans d’écart environ. Les couleurs sont accordées d’une vue à l’autre, car les caméras ont changé\u202f; une période sans vue dégagée est omise.`,
+  sourceLong: 'Landsat, Copernicus Sentinel-2, via Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Inventaire des archives',

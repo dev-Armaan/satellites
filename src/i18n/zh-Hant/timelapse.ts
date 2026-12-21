@@ -77,8 +77,8 @@ const timelapse: typeof en = {
   noteOneSeason: (km: number) => `${SQUARE(km)}每年都取自同一個季節；那個季節沒有無雲影像的年份會略過。`,
   source: 'Copernicus Sentinel-2，經由 Planetary Computer',
   noteLong: (km: number) =>
-    `每一張都是同一個 ${f.int(km)} km 見方的範圍，由 Landsat 在同一個季節拍攝，間隔約三年。因為相機換過幾代，各張的顏色已互相調整一致；沒有無雲影像的時期會略過。`,
-  sourceLong: 'Landsat（USGS 與 NASA），經由 Planetary Computer',
+    `每一張都是同一個 ${f.int(km)} km 見方的範圍，在同一個季節拍攝，間隔約三年。因為相機換過幾代，各張的顏色已互相調整一致；沒有無雲影像的時期會略過。`,
+  sourceLong: 'Landsat、Copernicus Sentinel-2，經由 Planetary Computer',
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: '正在列出影像庫',

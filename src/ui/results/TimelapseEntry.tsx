@@ -6,9 +6,10 @@
  * is nothing to play, and a row that leads to "nothing here" is worse than no row.
  *
  * Over the line, the place then and now: its oldest and newest clear Landsat photos (imagery/longLapse.ts), which are
- * the first and last frames of the loop a press opens. They are asked for only once the row has been in view for a
- * moment (owner, 2026-12-21): a search whose reader never scrolls to it costs what it did before, and the player
- * takes over everything the pair fetched. Their frame has its size from the start and keeps it whatever comes, so
+ * the first and last frames of the loop a press opens. Their work begins during the search
+ * (app/controller.ts warmPair; owner, 2026-12-22: they came seconds after the results): on a laptop, where the row is
+ * in view from the start, photos and all; on a phone only the lists of scenes, and the photos once the row is in view.
+ * This row takes over whatever is done by then, or asks for it itself, and the player takes over the pair's. Their frame has its size from the start and keeps it whatever comes, so
  * nothing under it moves; where data is to be saved there is no frame, only the line.
  *
  * The player and the frame selection behind it are a chunk of their own, fetched with the pair or when the time-lapse
@@ -19,6 +20,7 @@ import enResults from '@/i18n/en/results'
 import { useLocale, useMsgs } from '@/i18n/runtime'
 import type { Frame } from '@/imagery/timelapse'
 import { frugal } from '@/lib/frugal'
+import { isStacked } from '@/lib/layout'
 import { useTimelapseUi } from '@/state/timelapse'
 import type { LatLon } from '@/types'
 import { cx, Glyph } from '@/ui/system'
@@ -59,9 +61,9 @@ function keepPair(key: string, pair: Pair | 'none') {
   }
 }
 
-/** The row must be this much in view, for this long, before anything is asked. */
+/** The row must be this much in view before it asks; on a phone for this long, so a swipe past it costs nothing. */
 const IN_VIEW = 0.4
-const DWELL_MS = 400
+const DWELL_MS = 150
 
 function usePair(place: LatLon, el: React.RefObject<HTMLElement | null>, wanted: boolean): PairState {
   const key = keyOf(place)
@@ -97,7 +99,7 @@ function usePair(place: LatLon, el: React.RefObject<HTMLElement | null>, wanted:
     const watch = new IntersectionObserver(
       ([e]) => {
         clearTimeout(timer)
-        if (e.isIntersecting) timer = setTimeout(() => void load(), DWELL_MS)
+        if (e.isIntersecting) timer = setTimeout(() => void load(), isStacked(window.innerWidth, window.innerHeight) ? DWELL_MS : 0)
       },
       { threshold: IN_VIEW },
     )

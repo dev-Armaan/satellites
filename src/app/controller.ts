@@ -44,6 +44,8 @@ import { msgs, waitBeforeSwitch } from '@/i18n/runtime'
 import { ensureTz, needsLinkCountry, prefetchExonyms, resolveLinkCountry, waitForLinkCountry } from '@/imagery'
 import { placeNamesReady } from './namesReady'
 import { getShare, type Share } from '@/lib/backend'
+import { frugal } from '@/lib/frugal'
+import { isStacked } from '@/lib/layout'
 import { addressOf, bootPlace, homePath, pagePlace } from '@/lib/placePage'
 import { installHeadSync } from './head'
 import { engineRun, type EngineRun } from './engineRun'
@@ -426,6 +428,23 @@ function retryCatalog(): Promise<void> {
 }
 
 /**
+ * The results' then-and-now pair (ui/results/TimelapseEntry.tsx) is three waits on the archive in a row, 5 to 7 s:
+ * begun during the search, it is there soon after the results. Not at its very start: the archive answers a page's
+ * requests a few at a time, so the search's own scenes come first (onArchive). A laptop shows the pair at
+ * once, so its photos are fetched too; a phone shows it after a swipe, so only the scene lists are (small), and the
+ * photos wait for the row to come into view. Never awaited, and nothing of it where data is to be saved.
+ */
+async function warmPair(place: Place, signal: AbortSignal) {
+  if (frugal()) return
+  try {
+    const { pairAhead } = await import('@/imagery/longLapse')
+    if (!signal.aborted) await pairAhead(place, { signal, pictures: !isStacked(window.innerWidth, window.innerHeight) })
+  } catch {
+    // The row asks for itself.
+  }
+}
+
+/**
  * Start the engine on `place` (a run nobody need be listening to yet: src/app/engineRun.ts). `now` is the window's
  * end, fixed here so the readout's window and the report's are one. `after`: what to wait for first (a search from
  * the landing starts in the task after the next frame, R2K3 below). The lead photo is the engine's own business
@@ -433,6 +452,7 @@ function retryCatalog(): Promise<void> {
  */
 function startEngine(place: Place, opts: RunOpts, ctrl: AbortController, now: number, after?: () => Promise<void>): EngineRun<EngineReport> {
   mark('engine-run')
+  let pairBegun = false
   const stopped = () => {
     if (ctrl.signal.aborted) throw new DOMException('Aborted', 'AbortError')
   }
@@ -451,7 +471,10 @@ function startEngine(place: Place, opts: RunOpts, ctrl: AbortController, now: nu
       // come first, alone, the moment that archive answers: a clear one leads whatever Landsat has, so its crop
       // starts then (the second call, with every scene, finds the same URL in flight: one request).
       onArchive: (caps) => {
-        if (!ctrl.signal.aborted) void warmLikelyHero(caps, opts)
+        if (ctrl.signal.aborted) return
+        void warmLikelyHero(caps, opts)
+        if (!pairBegun) void warmPair(place, ctrl.signal)
+        pairBegun = true
       },
       // R-M1: the week has no clear photo and the last clear look is found (usually before the first report):
       // its photo will lead the panel, so it downloads now, while the camera flies.

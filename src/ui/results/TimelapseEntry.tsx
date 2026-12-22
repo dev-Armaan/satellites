@@ -9,8 +9,11 @@
  * the first and last frames of the loop a press opens. Their work begins during the search
  * (app/controller.ts warmPair; owner, 2026-12-22: they came seconds after the results): on a laptop, where the row is
  * in view from the start, photos and all; on a phone only the lists of scenes, and the photos once the row is in view.
- * This row takes over whatever is done by then, or asks for it itself, and the player takes over the pair's. Their frame has its size from the start and keeps it whatever comes, so
- * nothing under it moves; where data is to be saved there is no frame, only the line.
+ * This row takes over whatever is done by then, or asks for it itself, and the player takes over the pair's.
+ *
+ * Their frame has its size from the start and keeps it whatever comes, so nothing under it moves. Until they are in it
+ * says what it is waiting for (owner, 2026-12-22: an empty frame read as broken): lines still to be read under the
+ * sensor's front, as on the player's own waiting screen. Where data is to be saved there is no frame, only the line.
  *
  * The player and the frame selection behind it are a chunk of their own, fetched with the pair or when the time-lapse
  * is opened. A hover or a touch on the row starts the download, so a press usually finds it there.
@@ -147,9 +150,14 @@ function Row({ place }: { place: LatLon }) {
                 <span className={s.year}>{f.date.slice(0, 4)}</span>
               </span>
             ))
-          ) : pair === 'none' ? (
-            <span className={s.noEarly}>{m.noEarly}</span>
-          ) : null}
+          ) : pair === 'waiting' ? (
+            <span className={s.wait} aria-hidden>
+              <span className={s.scan} />
+              <span className={s.waitText}>{m.finding}</span>
+            </span>
+          ) : (
+            <span className={s.noEarly}>{pair === 'none' ? m.noEarly : m.noAnswer}</span>
+          )}
         </span>
       ) : null}
       <span className={s.line}>

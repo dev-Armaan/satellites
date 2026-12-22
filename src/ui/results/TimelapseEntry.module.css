@@ -60,6 +60,9 @@
   .arrives {
     animation: none;
   }
+  .scan {
+    display: none;
+  }
 }
 .year {
   position: absolute;
@@ -74,6 +77,42 @@
   font-variant-numeric: tabular-nums;
   color: var(--bone);
 }
+/* Waiting: the raster the pushbroom reveal leaves ahead of its front, and the front (Timelapse.module.css .wait). */
+.wait {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--line) 45%, transparent) 3px 4px) var(--ink-1);
+  overflow: hidden;
+}
+.scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 50%, color-mix(in srgb, var(--signal) 9%, transparent));
+  border-bottom: 1px solid color-mix(in srgb, var(--signal) 78%, transparent);
+  animation: scan 2400ms linear infinite;
+  will-change: transform;
+}
+@keyframes scan {
+  from {
+    transform: translateY(-100%);
+  }
+  /* past the foot by the height of its trail */
+  to {
+    transform: translateY(50%);
+  }
+}
+.waitText {
+  position: relative;
+  padding: 4px 10px;
+  background: var(--ink-1);
+  font-size: var(--fs-small);
+  text-align: center;
+  color: var(--bone-2);
+}
 .noEarly {
   position: absolute;
   inset: 0;
@@ -86,7 +125,7 @@
   text-align: center;
   color: var(--bone-3);
 }
-:root[dir='rtl'] .noEarly {
+:root[dir='rtl'] :is(.noEarly, .waitText) {
   direction: rtl;
 }
 @media (hover: hover) {

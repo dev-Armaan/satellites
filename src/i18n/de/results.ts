@@ -389,6 +389,8 @@ const results: typeof en = {
     title: 'Zeitraffer',
     sub: 'Dieser Ort, Jahr für Jahr',
     noEarly: 'Kein klares frühes Bild von hier',
+    finding: 'Ältestes klares Bild wird gesucht',
+    noAnswer: 'Das Archiv hat nicht geantwortet',
   },
   colophon: {
     ask: 'Hilf mit, dass Watched kostenlos bleibt :)',

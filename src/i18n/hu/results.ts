@@ -421,6 +421,8 @@ const results: typeof en = {
     title: 'Évről évre',
     sub: 'Ez a hely az évek során',
     noEarly: 'Innen nincs felhőtlen régi felvétel',
+    finding: 'A legrégebbi felhőtlen felvétel keresése',
+    noAnswer: 'Az archívum nem válaszolt',
   },
   colophon: {
     // The brand as a subject takes no suffix (§2.3).

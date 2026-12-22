@@ -335,6 +335,8 @@ const results: typeof en = {
     title: 'Time-lapse',
     sub: 'Nơi này, qua từng năm',
     noEarly: 'Không có ảnh cũ không mây của nơi này',
+    finding: 'Đang tìm ảnh không mây cũ nhất',
+    noAnswer: 'Kho lưu trữ không phản hồi',
   },
   colophon: {
     ask: 'Hãy giúp Watched luôn miễn phí :)',

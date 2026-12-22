@@ -395,6 +395,8 @@ const results: typeof en = {
     title: 'Au fil des ans',
     sub: 'Ce lieu, année après année',
     noEarly: 'Pas de vue ancienne dégagée ici',
+    finding: 'Recherche de la plus ancienne vue dégagée',
+    noAnswer: 'Les archives n’ont pas répondu',
   },
   colophon: {
     ask: 'Aidez Watched à rester gratuit :)',

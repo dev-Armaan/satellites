@@ -323,6 +323,8 @@ const results: typeof en = {
     title: '延时摄影',
     sub: '这个地方，一年一帧',
     noEarly: '这里没有无云的早期画面',
+    finding: '正在查找最早的无云画面',
+    noAnswer: '图像库没有响应',
   },
   colophon: {
     ask: '帮 Watched 保持免费 :)',

@@ -329,6 +329,8 @@ const results: typeof en = {
     title: 'Zaman atlamalı',
     sub: 'Bu yer, yıl yıl',
     noEarly: 'Buranın bulutsuz eski görüntüsü yok',
+    finding: 'En eski bulutsuz görüntü aranıyor',
+    noAnswer: 'Arşiv yanıt vermedi',
   },
   colophon: {
     ask: 'Watched’ın ücretsiz kalmasına destek ol :)',

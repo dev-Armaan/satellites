@@ -326,6 +326,8 @@ const results: typeof en = {
     title: 'タイムラプス',
     sub: 'この場所の年ごとの変化',
     noEarly: 'ここの古い晴天画像はない',
+    finding: '最も古い晴天画像を検索中',
+    noAnswer: 'アーカイブが応答しなかった',
   },
   colophon: {
     ask: 'Watchedの無料運営を応援する :)',

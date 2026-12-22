@@ -520,6 +520,10 @@ export default ns('results', {
     sub: 'This place, year by year',
     /** In the frame for its two pictures, then and now, where the archive has no clear old one (13 px, may wrap) */
     noEarly: 'No clear early picture of this place',
+    /** In the same frame while the two are on their way (may wrap; no full stop) */
+    finding: 'Finding the oldest clear photo',
+    /** In the same frame when the archive failed: the time-lapse’s `noAnswer`, without its full stop */
+    noAnswer: 'The archive did not answer',
   },
 
   /**

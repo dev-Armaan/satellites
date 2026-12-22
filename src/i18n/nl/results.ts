@@ -319,6 +319,8 @@ const results: typeof en = {
     title: 'Timelapse',
     sub: 'Deze plek, jaar na jaar',
     noEarly: 'Geen heldere oude foto van deze plek',
+    finding: 'Oudste heldere foto zoeken',
+    noAnswer: 'Het archief gaf geen antwoord',
   },
   colophon: {
     ask: 'Help Watched gratis te houden :)',

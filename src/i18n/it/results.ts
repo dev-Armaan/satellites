@@ -386,6 +386,8 @@ const results: typeof en = {
     title: 'Time-lapse',
     sub: 'Questo luogo, anno dopo anno',
     noEarly: 'Nessuna foto limpida del passato qui',
+    finding: 'Ricerca della foto limpida più vecchia',
+    noAnswer: 'L’archivio non ha risposto',
   },
   colophon: {
     ask: 'Aiuta Watched a restare gratuito :)',

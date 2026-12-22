@@ -389,6 +389,8 @@ const results: typeof en = {
     title: 'ไทม์แลปส์',
     sub: 'สถานที่นี้ในแต่ละปี',
     noEarly: 'ไม่มีภาพเก่าไร้เมฆของที่นี่',
+    finding: 'กำลังค้นหาภาพไร้เมฆที่เก่าที่สุด',
+    noAnswer: 'คลังภาพไม่ตอบกลับ',
   },
   colophon: {
     // The landing's ask, word for word (§3.7); the brand keeps its Latin letters and takes no class noun.

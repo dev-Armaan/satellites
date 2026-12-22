@@ -380,6 +380,8 @@ const results: typeof en = {
     title: 'Rok po roku',
     sub: 'To miejsce w\u00a0kolejnych latach',
     noEarly: 'Brak bezchmurnego dawnego zdjęcia',
+    finding: 'Szukanie najstarszego bezchmurnego zdjęcia',
+    noAnswer: 'Archiwum nie odpowiedziało',
   },
   colophon: {
     ask: 'Pomóż utrzymać Watched za darmo :)',

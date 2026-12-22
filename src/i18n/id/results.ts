@@ -315,6 +315,8 @@ const results: typeof en = {
     title: 'Time-lapse',
     sub: 'Tempat ini, dari tahun ke tahun',
     noEarly: 'Tidak ada foto lama yang cerah di sini',
+    finding: 'Mencari foto cerah tertua',
+    noAnswer: 'Arsip tidak merespons',
   },
   colophon: {
     ask: 'Bantu Watched tetap gratis :)',

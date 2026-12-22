@@ -322,6 +322,8 @@ const results: typeof en = {
     title: 'Time-lapse',
     sub: 'Este lugar, año a año',
     noEarly: 'No hay ninguna foto antigua despejada de aquí',
+    finding: 'Buscando la foto despejada más antigua',
+    noAnswer: 'El archivo no respondió',
   },
   colophon: {
     ask: 'Ayuda a que Watched siga siendo gratis :)',

@@ -223,9 +223,11 @@
   the second (`tl=long` / `tl=1`; without a version, a war zone opens on 2015), and the two are never one loop. All from the browser to Planetary
   Computer; nothing of it touches our Worker, KV, R2 or database, and it adds no analytics value (a new one needs a
   migration). One exception to "nothing until it is opened": the then-and-now pair on the results' row
-  (`TimelapseEntry.tsx`) asks for its two photos once the row has been in view for 400 ms (4 searches and 4 to 8
-  requests; on a laptop the row is in view from the start, on a phone after a swipe), never under Save-Data. The player
-  reuses them. Keep these true: every frame is one season; frames share ONE tone curve after the cameras are matched,
+  (`TimelapseEntry.tsx`) is begun during the search, once its own scenes are in (`controller.ts warmPair`: begun at its start, it
+  slowed one search in ten; 4 searches and 8 to 14 small
+  requests; owner, 2026-12-22: it came 5 to 8 s after the results): on a laptop its photos too, on a phone only the scene
+  lists, its photos once the row is in view. Never under Save-Data, and the search never waits for it. The player reuses
+  what it found; the newest photo is asked for again at the player's size. Keep these true: every frame is one season; frames share ONE tone curve after the cameras are matched,
   and the matching never moves a value further than cameras part (`reach`: without it the Aral Sea of 1984 read as pink
   haze); a frame is dropped as cloud only if it differs from the years before AND after it (`oddness`: "unlike its
   neighbours" had thrown out Gaza's destroyed ground of 2025 as haze), and the newest frame never is. Where the

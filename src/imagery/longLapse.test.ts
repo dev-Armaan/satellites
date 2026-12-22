@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FrameLook } from './lapseTone'
 import type { SquareMask } from './lapseWork'
 import { readMask } from './lapseWork'
-import { buildLong, longEnough, longPx, longSceneOf, longSearchUrls, planLong, sharpSearchUrl, thenAndNow, withoutOddOnes, withSharp, type LongDeps } from './longLapse'
+import { buildLong, longEnough, longPx, longSceneOf, longSearchUrls, pairAhead, PAIR_PX, pairRun, planLong, SHARP_PX, sharpSearchUrl, thenAndNow, withoutOddOnes, withSharp, type LongDeps } from './longLapse'
 import type { Scene } from './timelapse'
 
 const NOW = Date.UTC(2026, 11, 21)
@@ -234,7 +234,48 @@ describe('then and now', () => {
     const pair = await thenAndNow(DUBAI, { now: NOW, deps: d })
     expect(pair?.then.date).toBe('1984-07-15')
     expect(pair?.now.date).toBe('2026-07-15')
-    expect(d.asked).toHaveLength(4)
+    // Two things a photo, and the mask of the old one's other candidate.
+    expect(d.asked).toHaveLength(5)
+  })
+
+  it('is found ahead of the results, and the player asks only for the newest one again, larger', async () => {
+    const at = { lat: 25.2, lon: 55.2 }
+    const sizes: string[] = []
+    const d = deps(everyYear('07-15'), { sharp: async () => S2_YEARS.map((y) => s2(`${y}-07-15`)) })
+    const look = d.look
+    d.look = (s, p, h, signal, px) => (sizes.push(`${s.id} ${px}`), look(s, p, h, signal, px))
+    const run = pairRun(at, NOW, d)
+    await pairAhead(at, { pictures: true, run })
+    expect(d.asked).toHaveLength(5)
+    expect(sizes).toContain(`S2_40RCN_2026-07-15 ${PAIR_PX}`)
+    expect((await thenAndNow(at, { run }))?.now.date).toBe('2026-07-15')
+    expect(d.asked).toHaveLength(5)
+    expect((await buildLong(at, { run })).frames).toHaveLength(15)
+    expect(d.asked).toHaveLength(32)
+    expect(sizes).toContain(`S2_40RCN_2026-07-15 ${SHARP_PX}`)
+  })
+
+  it('lists the scenes ahead, and asks for no photo, where the row is out of view', async () => {
+    const d = deps(everyYear('07-15'))
+    await pairAhead(DUBAI, { now: NOW, deps: d, pictures: false })
+    expect(d.asked).toHaveLength(0)
+  })
+
+  it('does not hold the old photo back for the Sentinel-2 scenes', async () => {
+    let answer: (s: Scene[]) => void = () => undefined
+    const d = deps(everyYear('07-15'), { sharp: () => new Promise((r) => (answer = r)) })
+    const pair = thenAndNow(DUBAI, { now: NOW, deps: d })
+    await vi.waitFor(() => expect(d.asked).toContain('look L5_160_1984-07-15'))
+    answer([])
+    expect((await pair)?.now.date).toBe('2026-07-15')
+  })
+
+  it('goes on from a cloudy first scene without waiting for its picture', async () => {
+    const d = deps(everyYear('07-15'), {
+      mask: async (s) => (/1984/.test(s.id) ? { ...CLEAR, clear: 0.3 } : CLEAR),
+      look: (s) => (/1984/.test(s.id) ? new Promise(() => undefined) : Promise.resolve({ look: LOOK, raw: new Blob(), preview: new Blob() })),
+    })
+    expect((await thenAndNow(DUBAI, { now: NOW, deps: d }))?.then.date).toBe('1985-07-15')
   })
 
   const tones = (dark: number, mid: number, bright: number): FrameLook => ({ ...LOOK, at: [0, 1, 2].map(() => [dark, mid, bright]) })

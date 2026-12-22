@@ -16,11 +16,11 @@
  *    itself, Tromsø's frames went in and out of snow). War zones and glaciers keep the season they
  *    have in the yearly loop (seasonRegions.ts).
  *  - The first candidate of a frame is nearly always the one kept, so its picture is fetched WITH its cloud mask
- *    rather than after it: a loop waits for one round of requests, not three. Over cloudy places, where the first
+ *    rather than after it: a loop waits for one round of requests, not three. A mask that says no is acted on at once. Over cloudy places, where the first
  *    is often not, the masks of all the candidates are asked for at once and then one picture.
  *  - A few pictures can be slow. Once WAIT_MS have passed and nearly all are in, the loop plays without the rest.
  *  - A place's work is kept as it goes (LongRun): the results' pair of pictures and the player share the scene list
- *    and every picture already judged.
+ *    and every answer already in.
  *  - The square is 15 km (owner, 2026-12-21; it was 22): a visitor looks for one place, and in 22 km it was hard to
  *    find. Tighter than this, 30 m pixels show as a blur: the yearly loop's 10 km would be 333 of them. It also lies
  *    inside more scenes (Leeds, at a corner of four, had 6 frames to choose from at 22 km and 14 at 15).
@@ -30,7 +30,9 @@
  *    behind it. Both archives are surface reflectance, so the frames match with the tones the Landsats match
  *    with. They are found by one more search, once the season is known; a slow answer is not waited for (SHARP_MS).
  *  - A Sentinel-2 picture is 1000 px, 15 m each: about what a laptop's square shows, half the bytes of its own 1500,
- *    and the archive answers a dozen of them sooner. The results' pair uses the same one, so the player has it already.
+ *    and the archive answers a dozen of them sooner. The results' pair shows it far smaller and asks for PAIR_PX.
+ *  - The pair is begun during the search (pairAhead; owner, 2026-12-22: it came 5 to 8 s after the results). Its three
+ *    waits, the lists, the masks and the photos, overlap the search's own.
  *  - The archive answers a page's requests a few at a time: asked for every other candidate at once, four slots queued
  *    everything behind forty masks (Houston took 22 s). So a slot asks about two more days, then the rest.
  *  - Every Landsat picture is asked for at the archive's own pixels (500 of 30 m): the archive copies them with no resampling,
@@ -63,6 +65,11 @@ export const longPx = (halfKm: number) => Math.round((halfKm * 2000) / 30)
 export const SHARP_FROM = 2016
 /** A Sentinel-2 frame's side, px. */
 export const SHARP_PX = 1000
+/**
+ * …and in the results' pair, where it is at most some 200 points wide: the archive draws it in about half the time.
+ * The player asks for its own.
+ */
+export const PAIR_PX = 600
 /** How long the search for Sentinel-2 scenes is waited for, ms. */
 const SHARP_MS = 4_000
 /** Sentinel-2 scenes asked about for one frame, and Landsat ones kept behind them. */
@@ -320,6 +327,8 @@ const MIN_GROUND = 0.6
 const ICE_CLEAR = 0.45
 /** Scene cloud up to which a candidate's picture is fetched before its mask has been seen, %. */
 const TRUSTED_CLOUD = 8
+/** The pair's oldest photo not in after this long: the next years' is begun too, ms. */
+const SLOW_MS = 1_200
 /** One request's deadline, ms. */
 const ASK_MS = 12_000
 /** Slots asked about at once. */
@@ -339,7 +348,8 @@ export interface LongDeps {
   /** The Sentinel-2 scenes of these years' season (its middle day) */
   sharp: (place: LatLon, day: number, years: readonly number[], now: number, halfKm: number, signal?: AbortSignal) => Promise<Scene[]>
   mask: (scene: Scene, place: LatLon, halfKm: number, signal?: AbortSignal) => Promise<SquareMask>
-  look: (scene: Scene, place: LatLon, halfKm: number, signal?: AbortSignal) => Promise<Look>
+  /** `px`: the side of a Sentinel-2 picture (a Landsat one has its own pixels) */
+  look: (scene: Scene, place: LatLon, halfKm: number, signal: AbortSignal | undefined, px: number) => Promise<Look>
   develop: (shot: Shot, lut: Uint8ClampedArray[], tone: ReturnType<typeof sharedTone>, sigma: number, signal?: AbortSignal) => Promise<Blob>
 }
 
@@ -372,52 +382,79 @@ const realDeps: LongDeps = {
   list: listLong,
   sharp: listSharp,
   mask: (scene, place, halfKm, signal) => lapseJob({ kind: 'mask', urls: idsOf(scene).map((id) => pcSquareMaskUrl(collectionOf(scene), id, place, halfKm)) }, signal),
-  look: (scene, place, halfKm, signal) =>
-    lapseJob({ kind: 'look', urls: idsOf(scene).map((id) => pcCropUrl(collectionOf(scene), id, place, { halfSizeKm: halfKm, px: isSharp(scene) ? SHARP_PX : longPx(halfKm) }).replace(/\.png\?/, '.jpg?')) }, signal),
+  look: (scene, place, halfKm, signal, px) =>
+    lapseJob({ kind: 'look', urls: idsOf(scene).map((id) => pcCropUrl(collectionOf(scene), id, place, { halfSizeKm: halfKm, px: isSharp(scene) ? px : longPx(halfKm) }).replace(/\.png\?/, '.jpg?')) }, signal),
   develop: (shot, lut, tone, sigma, signal) => lapseJob({ kind: 'develop', raw: shot.raw, lut, tone, sigma }, signal),
+}
+
+/** Questions about a place's scenes, each asked once: "can't say" is undefined, and may be asked again. */
+interface Asked {
+  mask: (scene: Scene) => Promise<SquareMask | undefined>
+  look: (scene: Scene) => Promise<Look | undefined>
 }
 
 /**
  * The frame of one slot: the first candidate clear at the place, with its picture; undefined when none is.
+ * `fit`: what else the picture must be, by its mask (the results' pair is stricter). `eager`: ask for every candidate's
+ * mask with the first one's (small, and the first of an old frame is cloudy at the place about every other time).
+ * `doubt`: told when the first candidate will not do.
  */
-async function choose(slot: Slot, place: LatLon, halfKm: number, ice: boolean, deps: LongDeps, signal?: AbortSignal): Promise<Shot | undefined> {
-  const had = new Map<Scene, Look>()
+async function choose(slot: Slot, ice: boolean, asked: Asked, fit: (m: SquareMask) => boolean = () => true, eager = false, doubt?: () => void): Promise<Shot | undefined> {
   const whole = (scene: Scene, got: Look) => got.look.empty <= (isSharp(scene) ? MAX_BLACK : MAX_OUTSIDE)
   const picture = async (scene: Scene, mask: SquareMask): Promise<Shot | undefined> => {
-    const got = had.get(scene) ?? (await ask((s) => deps.look(scene, place, halfKm, s), signal))
+    const got = await asked.look(scene)
     return got && whole(scene, got) ? { scene, ...mask, ...got } : undefined
   }
-  const usable = (m: SquareMask | undefined): m is SquareMask => !!m && m.outside <= MAX_OUTSIDE
+  const usable = (m: SquareMask | undefined): m is SquareMask => !!m && m.outside <= MAX_OUTSIDE && fit(m)
   // Sentinel-2's classes know ice from cloud; Landsat's do not (ICE_CLEAR).
   const goodFor = (s: Scene) => (isSharp(s) ? (s.cloud <= CLOUDLESS ? MIN_CLEAR : SHARP_CLEAR) : ice ? ICE_CLEAR : GOOD_CLEAR)
   const least = ice ? ICE_CLEAR : MIN_CLEAR
   const seen: { scene: Scene; mask: SquareMask }[] = []
+  // A Sentinel-2 photo that will do goes before a Landsat one a little clearer: sharp years with a soft one among them
+  // look like a fault. Cloud does too, so "will do" is no less than it is for any frame.
+  const will = (c: (typeof seen)[number]) => isSharp(c.scene) && c.mask.clear >= MIN_CLEAR
   let rest = slot.candidates
+  if (eager) for (const scene of rest) void asked.mask(scene).catch(() => undefined)
   if (rest[0]?.cloud <= TRUSTED_CLOUD) {
     const [scene] = rest
-    const [mask, got] = await Promise.all([ask((s) => deps.mask(scene, place, halfKm, s), signal), ask((s) => deps.look(scene, place, halfKm, s), signal)])
-    if (got) had.set(scene, got)
+    // Its picture is asked for with its mask, but not waited for when the mask says no: a cloudy first scene used to
+    // hold the next ones back by the 2 or 3 s its useless picture took.
+    void asked.look(scene).catch(() => undefined)
+    const mask = await asked.mask(scene)
     if (usable(mask)) {
-      if (mask.clear >= goodFor(scene) && got && whole(scene, got)) return { scene, ...mask, ...got }
+      if (mask.clear >= goodFor(scene)) {
+        const shot = await picture(scene, mask)
+        if (shot) return shot
+      }
       seen.push({ scene, mask })
     }
     rest = rest.slice(1)
   }
+  doubt?.()
   // Two more days first, where there are many to ask about (withSharp); elsewhere the few there are, at once.
   const batches = isSharp(slot.candidates[0]) ? [rest.slice(0, 2), rest.slice(2)] : [rest]
   for (const batch of batches) {
-    const masks = await Promise.all(batch.map((scene) => ask((s) => deps.mask(scene, place, halfKm, s), signal)))
-    masks.forEach((mask, i) => usable(mask) && seen.push({ scene: batch[i], mask }))
-    if (seen.some((c) => c.mask.clear >= goodFor(c.scene))) break
+    // Read in the candidates' order: the first good one is taken as soon as those before it have answered.
+    const masks = batch.map(asked.mask)
+    for (const m of masks) m.catch(() => undefined)
+    let good = false
+    for (let i = 0; i < batch.length; i++) {
+      const mask = await masks[i]
+      if (!usable(mask)) continue
+      seen.push({ scene: batch[i], mask })
+      if (mask.clear < goodFor(batch[i])) continue
+      good = true
+      if (!isSharp(batch[i]) && seen.some(will)) continue
+      const shot = await picture(batch[i], mask)
+      if (shot) return shot
+    }
+    if (good) break
   }
   const ground = (m: SquareMask) => m.clear >= MIN_GROUND && seen.filter((o) => Math.abs(o.mask.clear - m.clear) <= SAME_GROUND).length >= 3
   const ranked = [
     ...seen.filter((c) => c.mask.clear >= goodFor(c.scene)),
     ...seen.filter((c) => c.mask.clear < goodFor(c.scene) && (c.mask.clear >= least || ground(c.mask))).sort((a, b) => b.mask.clear - a.mask.clear),
   ]
-  // A Sentinel-2 photo that will do goes before a Landsat one a little clearer: sharp years with a soft one among them
-  // look like a fault. Cloud does too, so "will do" is no less than it is for any frame.
-  const will = (c: (typeof seen)[number]) => isSharp(c.scene) && c.mask.clear >= MIN_CLEAR
   const order = [...ranked.filter(will), ...ranked.filter((c) => !will(c))]
   for (const c of order.slice(0, 3)) {
     const shot = await picture(c.scene, c.mask)
@@ -429,8 +466,10 @@ async function choose(slot: Slot, place: LatLon, halfKm: number, ice: boolean, d
 /** One place's scene list and judged frames, shared by the results' pair and the player. */
 class LongRun {
   private readonly ctl = new AbortController()
+  private listed?: Promise<LongPlan>
   private planned?: Promise<LongPlan>
   private readonly shots = new Map<string, Promise<Shot | undefined>>()
+  private readonly answers = new Map<string, Promise<unknown>>()
   constructor(
     readonly place: LatLon,
     readonly now: number,
@@ -443,20 +482,50 @@ class LongRun {
     return this.planned
   }
 
+  /** The plan before the Sentinel-2 scenes are in: the frames before SHARP_FROM are already final. */
+  early(): Promise<LongPlan> {
+    this.listed ??= this.deps.list(this.place, this.now, LONG_HALF_KM, this.ctl.signal).then((scenes) => planLong(scenes, this.place, this.now))
+    this.listed.catch(() => (this.listed = undefined))
+    return this.listed
+  }
+
   private async makePlan(): Promise<LongPlan> {
-    const plan = planLong(await this.deps.list(this.place, this.now, LONG_HALF_KM, this.ctl.signal), this.place, this.now)
+    const plan = await this.early()
     const years = plan.slots.map((s) => Number(s.key)).filter((y) => y >= SHARP_FROM)
     if (!plan.worth || !years.length) return plan
     const sharp = await this.deps.sharp(this.place, plan.day, years, this.now, plan.halfKm, this.ctl.signal).catch(() => [])
     return withSharp(plan, sharp)
   }
 
-  shot(slot: Slot, { halfKm, ice }: LongPlan): Promise<Shot | undefined> {
-    const had = this.shots.get(slot.key)
+  /** One answer a question, for the pair and the player alike; one that failed may be asked for again. */
+  private once<T>(key: string, fn: (signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
+    const had = this.answers.get(key) as Promise<T | undefined> | undefined
     if (had) return had
-    const p = choose(slot, this.place, halfKm, ice, this.deps, this.ctl.signal)
-    this.shots.set(slot.key, p)
-    p.catch(() => this.shots.delete(slot.key))
+    const p = ask(fn, this.ctl.signal)
+    this.answers.set(key, p)
+    const forget = () => this.answers.delete(key)
+    p.then((r) => r === undefined && forget(), forget)
+    return p
+  }
+
+  private asked(halfKm: number, px: number): Asked {
+    const { place, deps } = this
+    return {
+      mask: (scene) => this.once(`mask ${scene.id}`, (s) => deps.mask(scene, place, halfKm, s)),
+      look: (scene) => this.once(`look ${scene.id} ${isSharp(scene) ? px : ''}`, (s) => deps.look(scene, place, halfKm, s, px)),
+    }
+  }
+
+  /** A slot's frame for the player or, `small`, for the results' pair: clearer, and no larger than it is shown. */
+  shot(slot: Slot, { halfKm, ice }: LongPlan, small = false, doubt?: () => void): Promise<Shot | undefined> {
+    const key = small ? `${slot.key} small` : slot.key
+    const had = this.shots.get(key)
+    if (had) return had
+    const p = small
+      ? choose(slot, ice, this.asked(halfKm, PAIR_PX), ice ? undefined : (m) => m.clear >= PAIR_CLEAR && m.blinded <= PAIR_BLINDED, Number(slot.key) < SHARP_FROM, doubt)
+      : choose(slot, ice, this.asked(halfKm, SHARP_PX))
+    this.shots.set(key, p)
+    p.catch(() => this.shots.delete(key))
     return p
   }
 
@@ -464,6 +533,9 @@ class LongRun {
     this.ctl.abort()
   }
 }
+
+/** Tests: a place's work with stand-in answers. */
+export const pairRun = (place: LatLon, now: number, deps: LongDeps) => new LongRun(place, now, deps)
 
 const KEEP = 2
 const runs = new Map<string, LongRun>()
@@ -483,11 +555,11 @@ function runOf(place: LatLon, now: number | undefined, deps: Partial<LongDeps> |
 }
 
 /** Matched to each other and toned with one curve: the frames' pictures, as blob: URLs the caller owns. */
-async function develop(shots: readonly Shot[], place: LatLon, deps: LongDeps, signal?: AbortSignal): Promise<Frame[]> {
+async function develop(shots: readonly Shot[], place: LatLon, deps: LongDeps, signal?: AbortSignal, px = SHARP_PX): Promise<Frame[]> {
   const looks = shots.map((s) => s.look)
   const usual = usualLook(looks)
   const tone = sharedTone(looks)
-  const sigma = (s: Scene) => (isSharp(s) ? sharpenSigma(SHARP, (LONG_HALF_KM * 2000) / SHARP_PX) : sharpenSigma(COLLECTION, 30))
+  const sigma = (s: Scene) => (isSharp(s) ? sharpenSigma(SHARP, (LONG_HALF_KM * 2000) / px) : sharpenSigma(COLLECTION, 30))
   const blobs = await Promise.all(shots.map((s) => deps.develop(s, matchLut(s.look, usual), tone, sigma(s.scene), signal)))
   throwIfAborted(signal)
   return shots.map((s, i) => ({ scene: s.scene, date: mosaicDate(s.scene.t, place.lon), clear: s.clear, src: URL.createObjectURL(blobs[i]) }))
@@ -519,6 +591,8 @@ export interface LongOptions {
   onProgress?: (p: TimelapseProgress) => void
   /** Tests */
   deps?: Partial<LongDeps>
+  /** Tests: the place's work, shared by several calls (pairRun) */
+  run?: LongRun
 }
 
 /** A long time-lapse, and the square its frames show. */
@@ -534,7 +608,7 @@ export interface LongTimelapse extends Timelapse {
  */
 export async function buildLong(place: LatLon, opts: LongOptions): Promise<LongTimelapse> {
   const { signal, onProgress } = opts
-  const run = runOf(place, opts.now, opts.deps)
+  const run = opts.run ?? runOf(place, opts.now, opts.deps)
   onProgress?.({ phase: 'listing' })
   const plan = await run.plan()
   throwIfAborted(signal)
@@ -603,33 +677,57 @@ export async function buildLong(place: LatLon, opts: LongOptions): Promise<LongT
   }
 }
 
-/**
- * The oldest and the newest clear look of a place, matched to each other: the results' then-and-now. Undefined when the
- * place has no long time-lapse, or no two pictures as good as this asks. Everything fetched stays with the player.
- */
-export async function thenAndNow(place: LatLon, opts: Omit<LongOptions, 'onProgress'>): Promise<{ then: Frame; now: Frame } | undefined> {
-  const { signal } = opts
-  const run = runOf(place, opts.now, opts.deps)
-  const plan = await run.plan()
+/** The pair's two shots, chosen but not yet matched to each other. */
+async function pairShots(run: LongRun, signal?: AbortSignal): Promise<[Shot, Shot] | undefined> {
+  const plan = await run.early()
   throwIfAborted(signal)
   if (!plan.worth || !longEnough(plan.likely)) return undefined
+  // The old photo does not wait for the Sentinel-2 scenes, which it never is.
+  const old = plan.slots.filter((s) => Number(s.key) < SHARP_FROM)
   const first = async (slots: readonly Slot[]) => {
-    for (const slot of slots.slice(0, 3)) {
-      const shot = await run.shot(slot, plan)
+    for (const [i, slot] of slots.slice(0, 3).entries()) {
+      // An old frame whose first scene is cloudy may well have none, and a slow one may prove hazy: the next years are
+      // begun meanwhile. Only begun: which years are shown never depends on which answered first.
+      const next = Number(slot.key) < SHARP_FROM && i < 2 ? slots[i + 1] : undefined
+      const begin = () => next && !signal?.aborted && void run.shot(next, plan, true).catch(() => undefined)
+      const late = setTimeout(begin, SLOW_MS)
+      const shot = await run.shot(slot, plan, true, begin).finally(() => clearTimeout(late))
       throwIfAborted(signal)
-      if (shot && (plan.ice || shot.clear >= PAIR_CLEAR) && (plan.ice || shot.blinded <= PAIR_BLINDED)) return shot
+      if (shot) return shot
     }
     return undefined
   }
-  const [oldest, b] = await Promise.all([first(plan.slots), first([...plan.slots].reverse())])
-  let a = oldest
-  if (a && spread(a.look) < PAIR_SPREAD) {
+  const oldest = async () => {
+    const a = await first(old)
+    if (!a || spread(a.look) >= PAIR_SPREAD) return a
     // Low in contrast: haze, or a place that is (open water). The picture after it, a few years on, tells which.
-    const from = a.scene.t
-    const next = await first(plan.slots.filter((s) => s.candidates[0].t > from + YEAR))
-    if (next && veiled(a.look, [next.look])) a = next
+    const next = await first(old.filter((s) => s.candidates[0].t > a.scene.t + YEAR))
+    return next && veiled(a.look, [next.look]) ? next : a
   }
-  if (!a || !b || b.scene.t - a.scene.t < MIN_LONG_YEARS * YEAR) return undefined
-  const [then, now] = await develop([a, b], place, run.deps, signal)
+  const [a, b] = await Promise.all([oldest(), run.plan().then((p) => first([...p.slots].reverse()))])
+  return a && b && b.scene.t - a.scene.t >= MIN_LONG_YEARS * YEAR ? [a, b] : undefined
+}
+
+/**
+ * Begin the pair's work while the search is still running, so it is there with the results: the scene lists, and with
+ * `pictures` the two photos too. Nothing is shown, a failure is silent (thenAndNow asks again), and thenAndNow and the
+ * player take over whatever it found.
+ */
+export async function pairAhead(place: LatLon, opts: Omit<LongOptions, 'onProgress'> & { pictures: boolean }): Promise<void> {
+  const run = opts.run ?? runOf(place, opts.now, opts.deps)
+  await (opts.pictures ? pairShots(run, opts.signal) : run.plan()).catch(() => undefined)
+}
+
+/**
+ * The oldest and the newest clear look of a place, matched to each other: the results' then-and-now. Undefined when the
+ * place has no long time-lapse, or no two pictures as good as this asks. What was fetched stays with the player, which
+ * asks only for the newest one again, larger.
+ */
+export async function thenAndNow(place: LatLon, opts: Omit<LongOptions, 'onProgress'>): Promise<{ then: Frame; now: Frame } | undefined> {
+  const { signal } = opts
+  const run = opts.run ?? runOf(place, opts.now, opts.deps)
+  const shots = await pairShots(run, signal)
+  if (!shots) return undefined
+  const [then, now] = await develop(shots, place, run.deps, signal, PAIR_PX)
   return { then, now }
 }

@@ -24,7 +24,7 @@
  *    the likely lead photo of the place Enter would choose. runReport takes them over if that place is searched.
  *  - Share links get at least 2.5 s after first light (a slow globe chunk must not eat their budget), and a
  *    share that answers later still opens if the landing is untouched (R2K1). Deep and share links wait up to
- *    1.2 s after first light for the sharp day map, so their flight is planned once, at the sharp range (R2K2).
+ *    1.5 s after first light for the sharp day map, so their flight is planned once, at the sharp range (R2K2).
  *  - Results land in rhythm with the camera: no sooner than 1.8 s after the search, and ~1 s before the
  *    camera arrives, so the headline has settled just before the reticle locks.
  *  - R-M1, one coherent arrival: the first paint waits up to 1.5 s more for the settled report (the final one,
@@ -83,8 +83,11 @@ const SHARE_CAP_MS = 4000
 const SHARE_MIN_AFTER_LIGHT_MS = 2500
 /** A share that answers after the landing appeared still opens, if the landing is untouched, until this long after boot. */
 const LATE_SHARE_MS = 15_000
-/** Deep and share links wait at most this long (from first light) for the sharp day map before flying (R2K2). */
-const SHARP_MAP_WAIT_MS = 1200
+/**
+ * Deep and share links wait at most this long (from first light) for the sharp day map before flying (R2K2). 1200 until
+ * first light came sooner (2026-12-27) and the map, landing when it always had, began to miss it.
+ */
+const SHARP_MAP_WAIT_MS = 1500
 /**
  * The loading screen (index.html's wordmark) stays at least until this long after navigation start, so a fast,
  * cached boot reads as the logo settling into place, not a flash. Measured from performance.timeOrigin.

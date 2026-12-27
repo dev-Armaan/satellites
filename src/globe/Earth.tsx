@@ -67,38 +67,42 @@ function paintUniforms(rt: GlobeRuntime) {
 /** Shader defines for the device tier. */
 const tierDefines = (mobile: boolean): Record<string, string> => (mobile && !glx('nolite') ? { LITE: '' } : {})
 
+/** The planet. Without `textures` it only compiles (Scene.tsx ShaderWarmup, before the maps are in): same program, no maps. */
+export function createEarthMaterial(rt: GlobeRuntime, textures?: EarthTextures): ShaderMaterial {
+  return new ShaderMaterial({
+    defines: tierDefines(rt.tier.mobile),
+    vertexShader: earthVertex,
+    fragmentShader: earthFragment,
+    uniforms: {
+      uDay: { value: textures?.day ?? null },
+      uNight: { value: textures?.night ?? null },
+      uClouds: { value: textures?.clouds ?? null },
+      uData: { value: textures?.data ?? null },
+      uDataTexel: { value: new Vector2(1 / 1024, 1 / 512) },
+      uSunDir: rt.uniforms.uSunDir,
+      uCloudOffset: rt.uniforms.uCloudOffset,
+      uSunIntensity: { value: SUN_INTENSITY },
+      uBump: { value: 0.01 },
+      uCloudHeight: { value: CLOUD_RADIUS - 1 },
+      uCityColor: { value: lin(palette.cityLights) },
+      uTwilightColor: { value: lin(palette.terminator) },
+      uHazeColor: { value: lin('#b4cde6') },
+      uNightTint: { value: new Color(0.86, 0.92, 1.0) },
+      uReveal: { value: 0 },
+      ...paintUniforms(rt),
+      uFreshColor: { value: lin(palette.signal) },
+      uPanelHalf: rt.paint.uPanelHalf,
+      uPanelTurn: rt.paint.uPanelTurn,
+      uDayLod: rt.paint.uDayLod,
+      uPanelColor: { value: lin(palette.bone) },
+    },
+  })
+}
+
 export function Earth({ textures, geometry }: { textures: EarthTextures; geometry: BufferGeometry }) {
   const rt = useRuntime()
   const material = useMemo(
-    () =>
-      new ShaderMaterial({
-        defines: tierDefines(rt.tier.mobile),
-        vertexShader: earthVertex,
-        fragmentShader: earthFragment,
-        uniforms: {
-          uDay: { value: textures.day },
-          uNight: { value: textures.night },
-          uClouds: { value: textures.clouds },
-          uData: { value: textures.data },
-          uDataTexel: { value: new Vector2(1 / 1024, 1 / 512) },
-          uSunDir: rt.uniforms.uSunDir,
-          uCloudOffset: rt.uniforms.uCloudOffset,
-          uSunIntensity: { value: SUN_INTENSITY },
-          uBump: { value: 0.01 },
-          uCloudHeight: { value: CLOUD_RADIUS - 1 },
-          uCityColor: { value: lin(palette.cityLights) },
-          uTwilightColor: { value: lin(palette.terminator) },
-          uHazeColor: { value: lin('#b4cde6') },
-          uNightTint: { value: new Color(0.86, 0.92, 1.0) },
-          uReveal: { value: 0 },
-          ...paintUniforms(rt),
-          uFreshColor: { value: lin(palette.signal) },
-          uPanelHalf: rt.paint.uPanelHalf,
-          uPanelTurn: rt.paint.uPanelTurn,
-          uDayLod: rt.paint.uDayLod,
-          uPanelColor: { value: lin(palette.bone) },
-        },
-      }),
+    () => createEarthMaterial(rt, textures),
     // Created once; textures are re-bound below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -142,30 +146,34 @@ export function EarthFallback() {
   return <mesh geometry={geometry} material={material} />
 }
 
+/** The cloud shell. Without `textures`: as createEarthMaterial. */
+export function createCloudsMaterial(rt: GlobeRuntime, textures?: EarthTextures): ShaderMaterial {
+  return new ShaderMaterial({
+    defines: tierDefines(rt.tier.mobile),
+    vertexShader: cloudsVertex,
+    fragmentShader: cloudsFragment,
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uClouds: { value: textures?.clouds ?? null },
+      uTexel: { value: new Vector2(1 / 1024, 1 / 512) },
+      uSunDir: rt.uniforms.uSunDir,
+      uCloudOffset: rt.uniforms.uCloudOffset,
+      uSunIntensity: { value: SUN_INTENSITY },
+      uCloudColor: { value: lin('#e4e3de') },
+      uTwilightColor: { value: lin(palette.terminator) },
+      uNightColor: { value: lin(palette.ink1) },
+      uOpacity: { value: 0 },
+      ...paintUniforms(rt),
+      uCloudFade: rt.paint.uCloudFade,
+    },
+  })
+}
+
 export function Clouds({ textures, geometry }: { textures: EarthTextures; geometry: BufferGeometry }) {
   const rt = useRuntime()
   const material = useMemo(
-    () =>
-      new ShaderMaterial({
-        defines: tierDefines(rt.tier.mobile),
-        vertexShader: cloudsVertex,
-        fragmentShader: cloudsFragment,
-        transparent: true,
-        depthWrite: false,
-        uniforms: {
-          uClouds: { value: textures.clouds },
-          uTexel: { value: new Vector2(1 / 1024, 1 / 512) },
-          uSunDir: rt.uniforms.uSunDir,
-          uCloudOffset: rt.uniforms.uCloudOffset,
-          uSunIntensity: { value: SUN_INTENSITY },
-          uCloudColor: { value: lin('#e4e3de') },
-          uTwilightColor: { value: lin(palette.terminator) },
-          uNightColor: { value: lin(palette.ink1) },
-          uOpacity: { value: 0 },
-          ...paintUniforms(rt),
-          uCloudFade: rt.paint.uCloudFade,
-        },
-      }),
+    () => createCloudsMaterial(rt, textures),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
@@ -185,32 +193,33 @@ export function Clouds({ textures, geometry }: { textures: EarthTextures; geomet
   return <mesh geometry={geometry} material={material} scale={CLOUD_RADIUS} renderOrder={1} />
 }
 
+/** The limb glow. */
+export function createAtmosphereMaterial(rt: GlobeRuntime): ShaderMaterial {
+  return new ShaderMaterial({
+    vertexShader: atmosphereVertex,
+    fragmentShader: atmosphereFragment,
+    side: BackSide,
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: {
+      uSunDir: rt.uniforms.uSunDir,
+      uShell: { value: ATMOSPHERE_RADIUS },
+      uScaleHeight: { value: 0.0042 },
+      uRayleigh: { value: lin('#8fb4ec') },
+      uHorizon: { value: lin('#dfe9f5') },
+      uTwilightColor: { value: lin(palette.terminator) },
+      uIntensity: { value: 0.85 },
+      uReveal: { value: 0 },
+    },
+  })
+}
+
 export function Atmosphere() {
   const rt = useRuntime()
   // A soft back-face shell: 64×32 is plenty and builds in a fraction of the time.
   const geometry = useSphere(64)
-  const material = useMemo(
-    () =>
-      new ShaderMaterial({
-        vertexShader: atmosphereVertex,
-        fragmentShader: atmosphereFragment,
-        side: BackSide,
-        transparent: true,
-        depthWrite: false,
-        blending: AdditiveBlending,
-        uniforms: {
-          uSunDir: rt.uniforms.uSunDir,
-          uShell: { value: ATMOSPHERE_RADIUS },
-          uScaleHeight: { value: 0.0042 },
-          uRayleigh: { value: lin('#8fb4ec') },
-          uHorizon: { value: lin('#dfe9f5') },
-          uTwilightColor: { value: lin(palette.terminator) },
-          uIntensity: { value: 0.85 },
-          uReveal: { value: 0 },
-        },
-      }),
-    [rt],
-  )
+  const material = useMemo(() => createAtmosphereMaterial(rt), [rt])
   useEffect(() => () => material.dispose(), [material])
   useReveal(material, 1.4)
   return <mesh geometry={geometry} material={material} scale={ATMOSPHERE_RADIUS} renderOrder={-1} />

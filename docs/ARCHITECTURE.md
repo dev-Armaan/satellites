@@ -169,7 +169,7 @@ full stop, painted before any script runs (DESIGN §10). React never renders a b
 - Boot leaves no sooner than 650 ms after navigation start and once the globe's first light and the first faces are
   in, waiting at most 12 s for first light and 4 s more for the faces once the script runs (the script's own download
   comes first: measured on a 40 KB/s link, the wordmark held ~19 s, its "Slow connection" line from 6 s); deep and
-  share links wait up to 1.2 s more for the sharp day map (R2K2).
+  share links wait up to 1.5 s more for the sharp day map (R2K2).
 
 ### Overlays over the globe: `<html data-overlay>`
 A full-screen overlay that covers the globe sets `document.documentElement.dataset.overlay` to `'lightbox'`, `'about'`,

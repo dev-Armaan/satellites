@@ -37,7 +37,7 @@ export default ns('sats', {
     aqua: 'Its MODIS imager has watched the whole planet, 2,330 km at a time, since 2002.',
     /** MetOp-B and MetOp-C: "at 1.1 km": its pixels are 1.1 km across */
     metop: 'European polar weather satellite; its AVHRR imager covers a 2,900 km swath at 1.1 km.',
-    /** Sentinel-3A and Sentinel-3B: "images" is a verb here: photographs */
+    /** Sentinel-3A, 3B and 3C: "images" is a verb here: photographs */
     sentinel3: 'Its OLCI instrument images land and ocean colour in 21 bands across a 1,270 km swath.',
     /** Fengyun-3D, 3F and 3H */
     fengyun3: 'Chinese polar weather satellite; its MERSI imager covers a 2,900 km swath.',

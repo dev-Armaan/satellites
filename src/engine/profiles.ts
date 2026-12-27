@@ -157,6 +157,16 @@ export const PROFILES: readonly (SatProfile & { blurb: SatBlurb })[] = [
     blurb: 'sentinel3',
   },
   {
+    // Launched 2026-09-15; its OLCI has returned images since 2026-09-29, though ESA is still commissioning it.
+    norad: [100690],
+    displayName: 'Sentinel-3C',
+    operator: 'ESA / EUMETSAT',
+    category: 'weather-leo',
+    swathKm: 1270,
+    resolutionM: 300,
+    blurb: 'sentinel3',
+  },
+  {
     namePattern: '^FENGYUN 3[DFH]$',
     operator: 'CMA',
     category: 'weather-leo',

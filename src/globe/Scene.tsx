@@ -39,7 +39,7 @@ import { declineLevel, detectTier, dprLevels } from './quality'
 import { FRAME, RuntimeContext, useRuntime, type GlobeRuntime } from './runtime'
 import { SatelliteField } from './SatelliteField'
 import { Stars } from './Stars'
-import { inputBusy, REPLAY_QUIET_MS, useEarthTextures } from './textures'
+import { earlyMapsDown, inputBusy, REPLAY_QUIET_MS, useEarthTextures } from './textures'
 
 export function GlobeScene({ runtime }: { runtime: GlobeRuntime }) {
   const gl = useThree((s) => s.gl)
@@ -103,15 +103,16 @@ function AnchorFlush() {
 }
 
 /**
- * Phones: how long first light may wait for the 2k day + night pair (already downloading since the module loaded,
- * decoded in the worker, uploading under the curtain), so the landing usually opens on the final maps and nobody
- * sees the globe sharpen (G-M1). Never longer than this.
+ * Phones: how long first light may wait for the 2k day + night pair (downloaded right behind the 1k set, decoded in the
+ * worker, uploading under the curtain), so the landing usually opens on the final maps and nobody sees the globe
+ * sharpen (G-M1). Never longer than this, and not at all while they are still coming down: on a link that slow the
+ * wait ran out every time, for nothing.
  */
 export const SHARP_BOOT_WAIT_MS = 350
 
 /**
  * Sets store.globeReady once the first textures have actually been on screen for a couple of frames (on phones, once
- * the 2k pair is in too, or SHARP_BOOT_WAIT_MS later).
+ * the 2k pair is in too, if it has been downloaded, or SHARP_BOOT_WAIT_MS later).
  */
 function ReadySignal({ ready }: { ready: boolean }) {
   const rt = useRuntime()
@@ -124,7 +125,7 @@ function ReadySignal({ ready }: { ready: boolean }) {
     const now = performance.now()
     if (lightAt.current < 0) lightAt.current = now
     const st = useApp.getState()
-    if (rt.tier.mobile && !st.dayMapSharp && now - lightAt.current < SHARP_BOOT_WAIT_MS) return
+    if (rt.tier.mobile && !st.dayMapSharp && earlyMapsDown() && now - lightAt.current < SHARP_BOOT_WAIT_MS) return
     done.current = true
     st.setGlobeReady(true)
   }, FRAME.scene)

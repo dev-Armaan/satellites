@@ -59,13 +59,17 @@ const RESULTS_META = /src[\\/]ui[\\/]results[\\/]lib[\\/]meta\.ts$|src[\\/]i18n[
 /** The three faces the first screen paints (latin subsets): preloaded so the static boot frame and the hero never swap fonts late. */
 const CRITICAL_FONTS = /^(?:.*\/)?(instrument-sans-latin-standard-normal|martian-mono-latin-standard-normal|instrument-serif-latin-400-italic)-[\w-]+\.woff2$/
 
+/** The maps the globe's first frame draws (src/globe/textures.ts), at 1k. */
+const FIRST_MAPS = ['day', 'night', 'clouds', 'data']
+
 /**
  * index.html at build time (K3, K9):
  *  - `__SITE_ORIGIN__` → the production origin (dev: the dev server's own origin is irrelevant for unfurls).
  *  - `__APP_VERSION__` → the build's version (see appVersion below).
  *  - <link rel=preload as=font> for the critical woff2 files (hashed names are only known after bundling).
  *  - <link rel=modulepreload> for the lazily imported globe chunk (three.js + R3F) and its static imports,
- *    so it downloads in parallel with the shell instead of after it evaluates.
+ *    so it downloads in parallel with the shell instead of after it evaluates; its stylesheet (Vite's import waits for
+ *    it, and it was asked for only once the shell ran: a round trip more); then the globe's four first maps.
  *  - The language: src/i18n/boot.ts inlined right after <meta charset> with the locales and, in a build, each locale's
  *    messages chunk, so the page's lang/dir/script are set before first paint and a non-English visitor's messages
  *    download in parallel with the shell (main.tsx awaits them before the first render); and src/i18n/bootText.ts
@@ -126,6 +130,16 @@ function overflightHtml(): Plugin {
             if (have.has(file)) continue
             tags.push({ tag: 'link', attrs: { rel: 'modulepreload', href: base + file, crossorigin: true }, injectTo: 'head' })
           }
+          const css = (globe as { viteMetadata?: { importedCss: Set<string> } }).viteMetadata?.importedCss ?? []
+          const linked = new Set([...html.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => m[1]))
+          for (const file of css)
+            if (!linked.has(base + file)) tags.push({ tag: 'link', attrs: { rel: 'preload', href: base + file, as: 'style', crossorigin: true }, injectTo: 'head' })
+        }
+        // First light: the globe's 1k set (image elements, same origin, no crossorigin, as textures.ts loads them).
+        // High, because a browser gives a preloaded image the very priority it gives the 0.5 MB orbit catalog, and the
+        // two shared the line; last, because the code takes longer to put to use than the maps do.
+        for (const map of FIRST_MAPS) {
+          tags.push({ tag: 'link', attrs: { rel: 'preload', href: `${base}textures/earth-${map}-1k.webp`, as: 'image', type: 'image/webp', fetchpriority: 'high' }, injectTo: 'head' })
         }
         return { html, tags }
       },

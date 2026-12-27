@@ -265,6 +265,10 @@
   before `runReport`, and it never starts before the globe's code (at 1.6 Mbit/s a search begun at the first moment
   of boot pushed first light from 7.3 s to 10.2 s for no earlier results, 2026-11-27). On a slow connection a link's
   results wait for the orbit catalog (0.5 MB, low priority behind the sharp day map), not for the archives.
+- A typed search is begun while the suggestions are up (`src/app/likelySearch.ts`, `suggestSearch` in `controller.ts`):
+  the scene list and one likely lead photo of the place Enter would choose, which `runReport` takes over. Keep a guess
+  that small (most typed places are never searched, and the archive is a free service), and nothing of it on screen or
+  in the stats. `e_photo` leaves out a photo begun this way, and `e_archive` is only what was left of that wait.
 - Back button: layers register with `src/lib/backStack.ts`. Never call `history.pushState` directly. The address is
   written through `addressOf` / `homePath` (`src/lib/placePage.ts`): a place page keeps its own path only while its
   place is on screen.

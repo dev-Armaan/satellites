@@ -301,6 +301,10 @@ has answered too), and `runReport` takes the run over when the curtain lifts (`s
 said meanwhile: the newest partial report, the newest report, each step's progress with its time, so the readout
 shows true durations and its clock counts from the search's real start). The dwell and the camera still set the
 earliest arrival of the results.
+A typed search starts before it is pressed: once a place has been the one Enter would choose for a quarter of a second,
+its scene list and its likely lead photo are asked for (`src/app/likelySearch.ts`, `beginArchive` in
+`src/engine/report.ts`), and `runReport` takes them over if that place is searched. Nothing else is begun for a guess,
+nothing of it is shown or counted, a guess another place replaces is stopped, and there are none under Save-Data or 2G.
 URL state: `/?q=<lat>,<lon>&n=<label>` deep-links straight to results; adding `&p=<passId>` and the optional pass facts
 (`sat, norad, verdict, t, alt, off, hdg, collection, item, cloud, gsd, spot`; see the share fallback deep link under backend)
 opens that pass; `/?s=<shareId>` opens a shared pass.

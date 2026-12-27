@@ -27,7 +27,7 @@
  *    camera arrives, so the headline has settled just before the reticle locks.
  *  - R-M1, one coherent arrival: the first paint waits up to 1.5 s more for the settled report (the final one,
  *    with its clear cover when the week needs one; up to 1 s more while that cover is still being checked), and
- *    up to 1.2 s for its hero to be decoded, so the hero is chosen once and never mounts on an empty frame. The
+ *    up to 2.2 s for its hero to be decoded, so the hero is chosen once and never mounts on an empty frame. The
  *    engine finds the clear cover while the passes are computed: the photo of its likeliest candidate starts
  *    downloading before that one's cloud check (onCoverLikely), the cover's own once it is known (onCover). After the first paint the hero is
  *    never swapped without a user action (results pins the first-painted photo).
@@ -126,8 +126,12 @@ const SETTLE_GRACE_MS = 600
  * is the photo the owner wants first, and after the first paint the hero never changes (results pins it).
  */
 const COVER_GRACE_MS = 1000
-/** The hero image gets at most this much extra time to decode. */
-const HERO_RACE_MS = 1200
+/**
+ * The hero image gets at most this much extra time to arrive and decode. 1.2 s until 2026-12-27: the archive had come to
+ * take 2 to 3 s to draw a photo, two searches in three gave up on it and opened on an empty frame, and most of those
+ * misses were under 1 s. Only a late photo costs the wait: a failed one ends it at once.
+ */
+const HERO_RACE_MS = 2200
 /** Background report patches are applied at most once per this window (trailing). */
 const UPDATE_BATCH_MS = 400
 /** A clear cover that arrives after the results gets this long to decode before it is shown anyway. */
@@ -628,7 +632,7 @@ export async function runReport(place: Place, opts: RunOpts = {}) {
     const best = current()
     mark(settled(best) ? 'report-settled' : 'report-unsettled')
     if (best !== r) heroP = preloadHero(best, opts) // usually the same URL, or the cover's (warmed by onCover)
-    // (4) The hero image, decoded, or at most 1.2 s more.
+    // (4) The hero image, decoded, or at most HERO_RACE_MS more.
     await raceTimeout(heroP, HERO_RACE_MS)
     mark('hero-ready')
     if (inflight !== ctrl) return

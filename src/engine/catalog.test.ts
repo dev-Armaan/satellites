@@ -134,6 +134,8 @@ describe('profiles', () => {
   it('keeps families apart', () => {
     expect(resolveProfile(0, 'JILIN-1 GAOFEN 03D09')?.operator).toBe('Chang Guang Satellite')
     expect(resolveProfile(0, 'GAOFEN-3 02')?.category).toBe('radar')
+    expect(resolveProfile(0, 'GAOFEN-7')?.swathKm).toBe(20)
+    expect(resolveProfile(0, 'GAOFEN-7 02')?.swathKm).toBe(20) // CelesTrak numbered the pair once the second flew
     expect(resolveProfile(0, 'GAOFEN-13 01')).toBeUndefined() // geostationary, not an LEO imager
     expect(resolveProfile(0, 'SUPERVIEW NEO-2 01')?.category).toBe('radar')
     expect(resolveProfile(0, 'SUPERVIEW NEO-1 01')?.category).toBe('commercial-optical')

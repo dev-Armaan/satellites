@@ -609,7 +609,7 @@ export const PROFILES: readonly (SatProfile & { blurb: SatBlurb })[] = [
     blurb: 'gaofen2',
   },
   {
-    namePattern: '^GAOFEN-7$',
+    namePattern: '^GAOFEN-7( 0\\d)?$',
     operator: 'CNSA',
     category: 'commercial-optical',
     resolutionM: 0.65,

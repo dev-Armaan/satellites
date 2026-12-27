@@ -64,6 +64,14 @@ const defaultDeps: ClearCoverDeps = { search: searchClearScenes, spot: spotCloud
 
 const isAbort = (e: unknown) => e instanceof Error && e.name === 'AbortError'
 
+/** The scenes the cover is chosen from, newest first: the first one leads unless its spot check says cloud. */
+export function coverCandidates(scenes: readonly Capture[], windowStart: number): Capture[] {
+  return scenes
+    .filter((c) => isDetailed(c) && c.datetime < windowStart && (c.cloudCoverPct ?? 100) < CLOUDED_PCT)
+    .sort((a, b) => b.datetime - a.datetime)
+    .slice(0, MAX_CHECKS)
+}
+
 /**
  * The newest candidate (detailed, before `windowStart`) that is clear or thin cirrus at the place, checking
  * `CHECKS_PER_ROUND` at a time, newest first, at most `MAX_CHECKS`. The returned capture carries its `spot`.
@@ -76,10 +84,7 @@ export async function pickClearCover(
   spot: ClearCoverDeps['spot'],
   signal?: AbortSignal,
 ): Promise<Capture | undefined> {
-  const cands = scenes
-    .filter((c) => isDetailed(c) && c.datetime < windowStart && (c.cloudCoverPct ?? 100) < CLOUDED_PCT)
-    .sort((a, b) => b.datetime - a.datetime)
-    .slice(0, MAX_CHECKS)
+  const cands = coverCandidates(scenes, windowStart)
   for (let i = 0; i < cands.length; i += CHECKS_PER_ROUND) {
     const round = cands.slice(i, i + CHECKS_PER_ROUND)
     const answers: (SpotCloud | undefined)[] = round.map(() => undefined)
@@ -114,8 +119,12 @@ export async function pickClearCover(
 }
 
 export interface ClearCoverLeg {
-  /** Resolve the clear cover (spot checks start on the first call; later calls share it). Never rejects except on abort. */
-  pick: () => Promise<Capture | undefined>
+  /**
+   * Resolve the clear cover (spot checks start on the first call; later calls share it). Never rejects except on abort.
+   * `onLikely` (the first call's) hears the newest candidate before it is checked: these scenes are nearly cloud-free,
+   * so it is usually the cover, and its photo can download while the check runs.
+   */
+  pick: (onLikely?: (candidate: Capture) => void) => Promise<Capture | undefined>
   /** Whether pick() has been called (the spot checks are under way or done). */
   readonly started: boolean
 }
@@ -146,13 +155,15 @@ export function startClearCover(place: LatLon, windowStart: number, signal?: Abo
   const listed = scenes
   let picked: Promise<Capture | undefined> | undefined
   return {
-    pick: () =>
+    pick: (onLikely) =>
       (picked ??= listed.then((list) => {
         try {
           performance.mark('overflight:engine-cover-listed')
         } catch {
           /* no User Timing */
         }
+        const likely = coverCandidates(list, windowStart)[0]
+        if (likely && !signal?.aborted) onLikely?.(likely)
         return pickClearCover(list, place, windowStart, deps.spot, signal)
       })),
     get started() {

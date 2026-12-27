@@ -386,6 +386,7 @@ describe('computeReport', () => {
     const seen: { partial: boolean; cover?: string; pending: boolean }[] = []
     const report = await computeReport(waterloo, {
       now,
+      onCoverLikely: () => order.push('likely'),
       onCover: (c) => (covers.push(c.id), order.push('cover')),
       onPartial: (r) => {
         order.push('partial')
@@ -396,7 +397,7 @@ describe('computeReport', () => {
     // Every scene of the week is clouded over (91 %): the cover's spot checks start with the archive's answer,
     // before any pass is known, and the UI hears about it before the first report.
     expect(covers).toEqual(['OLD_6'])
-    expect(order).toEqual(['cover', 'partial'])
+    expect(order).toEqual(['likely', 'cover', 'partial'])
     expect(seen).toEqual([{ partial: true, cover: 'OLD_6', pending: false }])
     expect(report.clearCover?.id).toBe('OLD_6')
     expect(report.coverPending).toBe(false)

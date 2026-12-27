@@ -127,9 +127,15 @@ export interface ReportOptions {
   /**
    * Called as soon as the Sentinel-2/Landsat search answers (long before the partial report), with its scenes:
    * lets the UI start downloading the picture it will most likely lead with. Called first with Sentinel-2's scenes
-   * alone the moment that archive answers (a clear one leads whatever Landsat has), then once with them all.
+   * alone the moment that archive answers (a clear one leads whatever Landsat has), then once with them all
+   * (`all` true).
    */
-  onArchive?: (captures: Capture[]) => void
+  onArchive?: (captures: Capture[], all: boolean) => void
+  /**
+   * Called at most once, when the week shows no clear photo: the newest candidate for the clear cover, before its spot
+   * is checked. Usually the one `onCover` then names, so its photo can start a check earlier.
+   */
+  onCoverLikely?: (candidate: Capture) => void
   /**
    * Called at most once, as soon as the clear cover is found (the window's scenes show no clear photo; often
    * before the partial report): lets the UI download the photo that will lead the panel.
@@ -339,7 +345,7 @@ export async function computeReport(place: Place, opts: ReportOptions = {}): Pro
   let archiveMs = 0
   let archiveDone = false
   let archiveFailed = false
-  const onSentinel2 = opts.onArchive ? (caps: Capture[]) => !signal?.aborted && safely(opts.onArchive, caps) : undefined
+  const onSentinel2 = opts.onArchive ? (caps: Capture[]) => !signal?.aborted && safely((c: Capture[]) => opts.onArchive?.(c, false), caps) : undefined
   const archive = withTimeout((s) => searchCapturesDetailed(latLon, windowStart, windowEnd, s, onSentinel2), ARCHIVE_TIMEOUT_MS, signal)
     .then((r) => {
       notes.push(...r.degraded)
@@ -369,7 +375,7 @@ export async function computeReport(place: Place, opts: ReportOptions = {}): Pro
   )
   if (opts.onArchive)
     archive.then((caps) => {
-      if (caps.length && !signal?.aborted) safely(opts.onArchive, [...caps])
+      if (caps.length && !signal?.aborted) safely((c: Capture[]) => opts.onArchive?.(c, true), [...caps])
     }, noop)
   // The cloud class at the place for the best-look candidates starts as soon as the scenes are known.
   const spots = archive.then((caps) => checkSpots(caps, latLon, SPOT_BUDGET_MS, signal), noop)
@@ -388,7 +394,7 @@ export async function computeReport(place: Place, opts: ReportOptions = {}): Pro
   /** The cover's spot checks are done (`found` is their answer). */
   const cover = { done: false, found: undefined as Capture | undefined, told: false }
   const pickCover = () => {
-    const p = coverLeg.pick()
+    const p = coverLeg.pick((c) => safely(opts.onCoverLikely, c))
     if (!cover.done)
       p.then(
         (c) => {

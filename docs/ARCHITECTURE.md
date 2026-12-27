@@ -73,7 +73,9 @@ export function buildElementBuffer(cat: LoadedCatalog): ElementBuffer
 export function computeReport(place: Place, opts?: ReportOptions): Promise<EngineReport>
 // ReportOptions: days, now, signal, budgetMs, and the callbacks
 //   onProgress(e)    progress events (many per frame: the controller writes one per frame)
-//   onArchive(caps)  the Sentinel-2/Landsat scenes, as soon as the archive answers (the controller warms the likely hero)
+//   onArchive(caps, all)  the Sentinel-2/Landsat scenes, as soon as the archive answers: Sentinel-2's alone, then all
+//                    (the controller asks for the likely hero's photo, and with all of them the runner-up's)
+//   onCoverLikely(c) the clear cover's newest candidate, before its cloud check: its photo is asked for meanwhile
 //   onCover(c)       the clear cover (owner D), as soon as it is found; often before the partial report (R-M1)
 //   onPartial(r)     everything but the GIBS mosaic matches; sent once more with its clearCover if that is found
 //                    before the final report

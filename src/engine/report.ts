@@ -51,6 +51,7 @@
  */
 import { MS_PER_DAY } from '@/lib/geo'
 import { ensureTz, geoCapture, geoCaptureFromItem, latestGeoFrame, searchCapturesDetailed, searchRadar, sentinel2PlanCovers, spotCheck } from '@/imagery'
+import type { CaptureSearchResult } from '@/imagery/stac'
 import type { Capture, GeoWatcher, LatLon, MessageRef, Pass, Place, ProgressEvent, Report } from '@/types'
 import type enEngine from '@/i18n/en/engine'
 import { refMaker } from '@/i18n/messageRef'
@@ -112,6 +113,11 @@ export interface ReportOptions {
    * scan is built for that frame (not searched for), so the link opens on the picture that was shared.
    */
   geoItem?: { norad: number; collection: string; itemId: string }
+  /**
+   * The archive search of this very place and window, begun before the report was asked for (beginArchive). If it
+   * failed, the report searches for itself.
+   */
+  archive?: Promise<CaptureSearchResult>
   onProgress?: (e: ProgressEvent) => void
   /**
    * Called before the final result with a complete report that lacks only the GIBS weather-mosaic matches
@@ -152,7 +158,7 @@ export interface ReportOptions {
 export interface ReportTimings {
   catalogMs: number
   passesMs: number
-  /** STAC search, measured from its start (it overlaps the catalog and the pass search) */
+  /** STAC search, measured from the report's start (it overlaps the catalog and the pass search): short if begun before */
   archiveMs: number
   /** GIBS verification, from its first probe to its last answer (or the budget cut) */
   weatherMs: number
@@ -190,6 +196,8 @@ export interface EngineReport extends Report {
 export const REPORT_BUDGET_MS = 2_500
 /** However late the GIBS leg starts (slow device), give it at least this long before cutting it. */
 const MIN_WEATHER_MS = 1_200
+/** The report's window, in days. */
+const DEFAULT_DAYS = 7
 const ARCHIVE_TIMEOUT_MS = 20_000
 const STALE_CATALOG_MS = 3 * MS_PER_DAY
 /** Spot-cloud checks for the best-look candidates: how many, and how long the partial report waits for them. */
@@ -327,11 +335,36 @@ function passesForOrphanScenes(cat: LoadedCatalog, place: LatLon, scenes: Captur
   return out
 }
 
+/**
+ * The first step of a report on its own: the archive search of the 7 days before `now`, for a place that will probably
+ * be searched (app/likelySearch.ts). `onLead` hears the scenes to choose the lead photo from: Sentinel-2's alone, then
+ * all of them, or, when the week shows no clear photo, the last clear look's likeliest scene. No spot is checked and
+ * no pass computed. The promise goes to computeReport as `archive`, with the same `now`.
+ */
+export function beginArchive(place: LatLon, now: number, opts: { signal?: AbortSignal; onLead?: (captures: Capture[]) => void } = {}): Promise<CaptureSearchResult> {
+  const { signal } = opts
+  const latLon = { lat: place.lat, lon: place.lon }
+  const windowStart = now - DEFAULT_DAYS * MS_PER_DAY
+  const lead = (caps: Capture[]) => {
+    if (caps.length && !signal?.aborted) safely(opts.onLead, caps)
+  }
+  const found = withTimeout((s) => searchCapturesDetailed(latLon, windowStart, now, s, lead), ARCHIVE_TIMEOUT_MS, signal)
+  found
+    .then(async ({ captures }) => {
+      if (signal?.aborted) return
+      if (!scenesLackClearPhoto(captures)) return lead([...captures])
+      const cover = await startClearCover(latLon, windowStart, signal).likely()
+      if (cover) lead([cover])
+    })
+    .catch(noop)
+  return found
+}
+
 export async function computeReport(place: Place, opts: ReportOptions = {}): Promise<EngineReport> {
   const { signal } = opts
   const tStart = performance.now()
   const budgetMs = opts.budgetMs ?? REPORT_BUDGET_MS
-  const days = opts.days ?? 7
+  const days = opts.days ?? DEFAULT_DAYS
   const windowEnd = opts.now ?? Date.now()
   const windowStart = windowEnd - days * MS_PER_DAY
   const latLon = { lat: place.lat, lon: place.lon }
@@ -346,7 +379,8 @@ export async function computeReport(place: Place, opts: ReportOptions = {}): Pro
   let archiveDone = false
   let archiveFailed = false
   const onSentinel2 = opts.onArchive ? (caps: Capture[]) => !signal?.aborted && safely((c: Capture[]) => opts.onArchive?.(c, false), caps) : undefined
-  const archive = withTimeout((s) => searchCapturesDetailed(latLon, windowStart, windowEnd, s, onSentinel2), ARCHIVE_TIMEOUT_MS, signal)
+  const search = (s: AbortSignal) => searchCapturesDetailed(latLon, windowStart, windowEnd, s, onSentinel2)
+  const archive = withTimeout((s) => opts.archive?.catch(() => search(s)) ?? search(s), ARCHIVE_TIMEOUT_MS, signal)
     .then((r) => {
       notes.push(...r.degraded)
       return r.captures

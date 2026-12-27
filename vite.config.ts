@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { LOCALE_INFO } from './api/_lib/i18n/locales.ts'
 import { bootLocale, type BootData } from './src/i18n/boot.ts'
 import { BOOT_TEXT } from './src/i18n/bootText.ts'
+import { GLOBE_ELEMENTS } from './src/globe/elements.ts'
 import { PLACE_PREFIX } from './src/lib/placePage.ts'
 import { blockerNames } from './scripts/blockerNames.ts'
 
@@ -132,6 +133,34 @@ function overflightHtml(): Plugin {
   }
 }
 
+/**
+ * React Three Fiber's <Canvas> registers the whole three.js namespace as JSX elements (`extend(THREE)`), which keeps
+ * every class three has in the globe's chunk: half of its bytes, on the path to first light. The scene writes only the
+ * elements in GLOBE_ELEMENTS (src/globe/elements.ts; a test holds src/globe to that list), so the build registers those
+ * and the rest is shaken out. The dev server keeps the whole namespace. Fails the build if Fiber's line ever changes,
+ * rather than quietly shipping all of it again.
+ */
+function leanCanvas(): Plugin {
+  const WHOLE = 'extend(THREE)'
+  let done = false
+  return {
+    name: 'lean-canvas',
+    apply: 'build',
+    buildStart() {
+      done = false
+    },
+    transform(code, id) {
+      if (!/[\\/]@react-three[\\/]fiber[\\/]dist[\\/]react-three-fiber\.esm\.js$/.test(id)) return
+      if (code.split(WHOLE).length !== 2) this.error(`@react-three/fiber: expected one "${WHOLE}" in <Canvas> (leanCanvas in vite.config.ts)`)
+      done = true
+      return { code: code.replace(WHOLE, `extend({ ${GLOBE_ELEMENTS.map((n) => `${n}: THREE.${n}`).join(', ')} })`), map: null }
+    },
+    buildEnd(err) {
+      if (!err && !done) this.error('@react-three/fiber: <Canvas> was not found, so it registers all of three.js (leanCanvas in vite.config.ts)')
+    },
+  }
+}
+
 type OutputBundle = NonNullable<IndexHtmlTransformContext['bundle']>
 
 /**
@@ -218,7 +247,7 @@ function appVersion(): string {
 }
 
 export default defineConfig({
-  plugins: [react(), overflightHtml(), blockerNames()],
+  plugins: [react(), leanCanvas(), overflightHtml(), blockerNames()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // The workers' own bundles (the pixels worker, the engine pool) get the same name check.
   worker: { format: 'es', plugins: () => [blockerNames()] },

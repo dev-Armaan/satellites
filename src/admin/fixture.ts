@@ -211,7 +211,7 @@ export function mockStats(range: Range, now = Date.now()): AdminStats {
       partial: Math.round(searches * 0.21),
       archiveFailed: k(3),
       legs: Object.fromEntries(
-        ([['t_report', 900, 1900], ['t_camera', 800, 1300], ['t_settle', 300, 1200], ['t_hero', 100, 900], ['e_catalog', 0, 400], ['e_passes', 500, 1600], ['e_archive', 800, 1500], ['ahead', 1400, 3100]] as const).map(
+        ([['t_report', 900, 1900], ['t_camera', 800, 1300], ['t_settle', 300, 1200], ['t_hero', 100, 900], ['e_catalog', 0, 400], ['e_passes', 500, 1600], ['e_archive', 800, 1500], ['e_photo', 2100, 3400], ['ahead', 1400, 3100]] as const).map(
           ([key, p50, p90]) => [key, { n: Math.round(searches * (key === 'ahead' ? 0.03 : 0.24)), p50, p90 }],
         ),
       ),

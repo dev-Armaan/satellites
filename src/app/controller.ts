@@ -635,6 +635,7 @@ export async function runReport(place: Place, opts: RunOpts = {}) {
     // (4) The hero image, decoded, or at most HERO_RACE_MS more.
     await raceTimeout(heroP, HERO_RACE_MS)
     mark('hero-ready')
+    markLeadPhoto()
     if (inflight !== ctrl) return
     // A report that came in meanwhile lands with the first paint if its photo #1 is the same one or is decoded
     // too (a cover that arrived during the decode is never painted undecoded); otherwise it follows through the
@@ -950,13 +951,32 @@ async function preloadCover(r: Report): Promise<unknown> {
 
 /** Download and decode the photo that leads the panel (see heroUrl). Never rejects. */
 async function preloadHero(r: Report, opts: RunOpts): Promise<unknown> {
+  leadTimes = undefined
   try {
     const url = await heroUrl(r, opts)
-    const { loadPhoto } = await loadHeroTools()
-    return url ? await loadPhoto(url).catch(() => undefined) : undefined
+    const { loadPhoto, photoTimes } = await loadHeroTools()
+    if (!url) return undefined
+    const photo = loadPhoto(url).catch(() => undefined)
+    leadTimes = () => photoTimes(url)
+    return await photo
   } catch (err) {
     console.error(err)
     return undefined
+  }
+}
+
+/** The lead photo's times (ui/results/images.ts), once it is known which photo leads. */
+let leadTimes: (() => { asked: number; done?: number } | undefined) | undefined
+
+/** User Timing marks for the lead photo, set at its own times: how long the archive took over it (telemetry.ts e_photo). */
+function markLeadPhoto() {
+  const t = leadTimes?.()
+  if (!t) return
+  try {
+    performance.mark('overflight:photo-asked', { startTime: t.asked })
+    if (t.done !== undefined) performance.mark('overflight:photo-done', { startTime: t.done })
+  } catch {
+    /* no User Timing with a start time */
   }
 }
 

@@ -147,6 +147,7 @@ export const LEG_NAMES: readonly [key: string, name: string][] = [
   ['e_catalog', 'ENGINE · ORBIT CATALOG ARRIVES'],
   ['e_passes', 'ENGINE · PASS SEARCH'],
   ['e_archive', 'ENGINE · ARCHIVE ANSWERS'],
+  ['e_photo', 'LEAD PHOTO · ASKED FOR TO READY'],
   ['ahead', 'LINKS · SEARCH BEGUN BEFORE THE SCREEN'],
 ]
 

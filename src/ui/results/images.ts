@@ -16,6 +16,16 @@ const decoded = new Map<string, HTMLImageElement>()
 const inflight = new Map<string, Promise<HTMLImageElement>>()
 const MAX = 200
 
+/** When a photo was first asked for, and when that ended (decoded, or failed): performance.now() times. */
+export interface PhotoTimes {
+  asked: number
+  done?: number
+}
+const times = new Map<string, PhotoTimes>()
+
+/** `url`'s times, for the stats (the controller's lead photo); undefined if it was never asked for. */
+export const photoTimes = (url: string): PhotoTimes | undefined => times.get(url)
+
 /** The decoded element for `url`, if it has been loaded this session. */
 export function decodedPhoto(url: string | undefined): HTMLImageElement | undefined {
   return url ? decoded.get(url) : undefined
@@ -28,8 +38,12 @@ export function loadPhoto(url: string, signal?: AbortSignal): Promise<HTMLImageE
   let p = inflight.get(url)
   if (!p) {
     count(url, 'requested')
+    const t: PhotoTimes = { asked: performance.now() }
+    times.set(url, t)
+    if (times.size > MAX) times.delete(times.keys().next().value as string)
     p = preloadImage(url).then(
       (img) => {
+        t.done = performance.now()
         inflight.delete(url)
         if (!decoded.has(url)) {
           decoded.set(url, img)
@@ -39,6 +53,7 @@ export function loadPhoto(url: string, signal?: AbortSignal): Promise<HTMLImageE
         return img
       },
       (err) => {
+        t.done = performance.now()
         inflight.delete(url)
         throw err
       },

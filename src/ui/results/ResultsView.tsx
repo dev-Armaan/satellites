@@ -65,6 +65,8 @@ export interface ResultsViewProps {
   onRetry?: () => void
   /** Search another place inline from the results header */
   onSearch?: (place: Place) => void
+  /** The place that search's suggestion list would choose now */
+  onLikely?: (place: Place | undefined) => void
 }
 
 /** R3-5, phones: the clock not replaying this long (paused, scrubbed) once the camera is there raises the sheet. */
@@ -128,7 +130,7 @@ function predictSnaps(key: string, reportKey: string, vh: number, reduced: boole
 }
 
 
-export function ResultsView({ onBack, onRetry, onSearch }: ResultsViewProps) {
+export function ResultsView({ onBack, onRetry, onSearch, onLikely }: ResultsViewProps) {
   const phase = useApp((st) => st.phase)
   const place = useApp((st) => st.place)
   const shared = useApp((st) => st.shared)
@@ -692,6 +694,7 @@ export function ResultsView({ onBack, onRetry, onSearch }: ResultsViewProps) {
       onOpenSearch={openSearch}
       onCloseSearch={() => setSearching(false)}
       onSearch={onSearch}
+      onLikely={onLikely}
       onRetry={onRetry}
       onShareWeek={shareWeek}
     />

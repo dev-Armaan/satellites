@@ -23,7 +23,7 @@ import { Landing } from '@/ui/landing'
 import { prefersReducedMotion } from '@/ui/system'
 import { exitBootCurtain } from './bootCurtain'
 import { chunk, requestChunk, type Chunk } from './chunks'
-import { afterLandingEntrance, boot, failPanel, isShareUnresolved, loadEngine, noteGlobeCode, resetToLanding, retryReport, runReport, writeUrl } from './controller'
+import { afterLandingEntrance, boot, failPanel, isShareUnresolved, loadEngine, noteGlobeCode, resetToLanding, retryReport, runReport, suggestSearch, writeUrl } from './controller'
 import { ErrorNotice } from './ErrorNotice'
 import s from './App.module.css'
 
@@ -111,7 +111,7 @@ const searchFromPin = (p: Place) => void runReport(p)
 const searchFromPanel = (p: Place) => void runReport(p)
 const searchFromLanding = (p: Place) => void runReport(p)
 const ResultsSlot = memo(function ResultsSlot({ View }: { View: ComponentType<ResultsViewProps> }) {
-  return <View onBack={resetToLanding} onRetry={retryReport} onSearch={searchFromPanel} />
+  return <View onBack={resetToLanding} onRetry={retryReport} onSearch={searchFromPanel} onLikely={suggestSearch} />
 })
 const closeAbout = () => useApp.getState().setAboutOpen(false)
 /** The HUD's wordmark: back to the landing from a search (as "New search" / Esc do); on the landing it clears a pin. */
@@ -275,7 +275,7 @@ export default function Main() {
     <div className={s.root}>
       {GlobeCanvas ? <GlobeSlot View={GlobeCanvas} /> : null}
       <div className={s.layer}>
-        {(phase === 'idle' || phase === 'locating') && <Landing onSubmit={searchFromLanding} enterDelay={enterDelay.current} />}
+        {(phase === 'idle' || phase === 'locating') && <Landing onSubmit={searchFromLanding} onLikely={suggestSearch} enterDelay={enterDelay.current} />}
         {/* One persistent panel from computing through results (decision #10): the same instance survives the phase change. */}
         {panel && panelReady && ResultsView ? <ResultsSlot key="results" View={ResultsView} /> : null}
         {phase === 'error' && <ErrorNotice message={error} onRetry={retryReport} onBack={resetToLanding} />}

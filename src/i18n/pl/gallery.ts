@@ -43,7 +43,7 @@ const gallery: typeof en = {
     detailed: 'Sentinel-2 i\u00a0Landsat, 10–30\u00a0m na piksel',
     weather: 'Dzienne mozaiki pogodowe, od 250\u00a0m na piksel',
     // Radar is an image, never a photo: «obrazy radarowe».
-    radar: 'Obrazy radarowe z\u00a0satelity Sentinel-1, 20\u00a0m na piksel: przez chmury, w\u00a0dzień i\u00a0w\u00a0nocy',
+    radar: 'Obrazy radarowe, 20\u00a0m na piksel: przez chmury, w\u00a0dzień i\u00a0w\u00a0nocy',
   },
   // «z tygodnia» needs no agreement with the count, so one form serves every number.
   photosThisWeek: (n: number) => `${count(n)} z\u00a0tygodnia`,

@@ -114,6 +114,7 @@ describe('decal and scan geometry', () => {
     expect(decalSpecFor('landsat-c2-l2', true)).toEqual({ halfSizeKm: 45, px: 768 })
     expect(decalSpecFor('gibs-viirs-noaa20', false)?.halfSizeKm).toBe(300)
     expect(decalSpecFor('sentinel-1-rtc', false)).toEqual({ halfSizeKm: 40, px: 1024 })
+    expect(decalSpecFor('nisar-gcov', false)).toEqual({ halfSizeKm: 40, px: 1024 })
     for (const mobile of [false, true]) {
       expect(decalSpecFor('gibs-goes-east', mobile)).toEqual({ halfSizeKm: 400, px: 1024 })
       expect(decalSpecFor('eumetsat-meteosat-iodc', mobile)).toEqual({ halfSizeKm: 400, px: 1024 })
@@ -125,6 +126,7 @@ describe('decal and scan geometry', () => {
     expect(needsNoSun('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&LAYERS=Himawari_AHI_Band13_Clean_Infrared&TIME=x')).toBe(true)
     expect(needsNoSun('https://view.eumetsat.int/geoserver/ows?service=WMS&layers=msg_iodc%3Air108&time=x')).toBe(true)
     expect(needsNoSun('https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/1,2,3,4/1024x1024.jpg?collection=sentinel-1-rtc&item=x')).toBe(true)
+    expect(needsNoSun('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&LAYERS=NISAR_L2_Geocoded_Polarimetric_Covariance&TIME=2026-12-20#dual')).toBe(true)
     expect(needsNoSun('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&TIME=2026-11-10')).toBe(false)
     expect(needsNoSun('https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/1,2,3,4/1024x1024.jpg?collection=sentinel-2-l2a&item=x')).toBe(false)
   })
@@ -134,6 +136,7 @@ describe('decal and scan geometry', () => {
     expect(decalLitFor('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&LAYERS=GOES-West_ABI_GeoColor&TIME=x')).toBe(2)
     expect(decalLitFor('https://view.eumetsat.int/geoserver/ows?service=WMS&layers=mtg_fd%3Argb_geocolour&time=x')).toBe(2)
     expect(decalLitFor('https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/1,2,3,4/1024x1024.jpg?collection=sentinel-1-rtc&item=x')).toBe(1)
+    expect(decalLitFor('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&LAYERS=NISAR_L2_Geocoded_Polarimetric_Covariance&TIME=2026-12-20#dual')).toBe(1)
     expect(decalLitFor('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&TIME=2026-11-10')).toBe(0)
     expect(decalLitFor('https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/1,2,3,4/1024x1024.jpg?collection=sentinel-2-l2a&item=x')).toBe(0)
   })

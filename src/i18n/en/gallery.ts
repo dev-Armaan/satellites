@@ -44,7 +44,7 @@ export default ns('gallery', {
     all: 'Every photo, newest first after the closest look',
     detailed: 'Sentinel-2 and Landsat, 10–30 m per pixel',
     weather: 'Daily weather mosaics, 250 m per pixel and coarser',
-    radar: 'Sentinel-1 radar images, 20 m per pixel: through cloud, day or night',
+    radar: 'Radar images, 20 m per pixel: through cloud, day or night',
   },
   /**
    * The counter on the last clear look (a photo from before the window, so it has no number): how many of the

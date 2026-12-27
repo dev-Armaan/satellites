@@ -67,8 +67,8 @@ const passView: typeof en = {
     }同じような画像を撮り続けている。`,
   /** つなぎ合わせた (stitched): never 合成画像, which reads as a faked picture */
   mosaicNote: (gsdM: number) => `日別画像：NASAが1日分の観測幅をつなぎ合わせた1枚の画像。1ピクセル${f.int(gsdM)} m。粗いが実際の画像で、この通過の日のもの。`,
-  radarNote:
-    '写真ではなくレーダー画像。Sentinel-1はマイクロ波を出してその反射を記録するので、雲も暗さも妨げにならない。明るさは地面がマイクロ波を返す強さを表し、建物や凹凸のある地面は明るく、静かな水面は暗い。',
+  radarNote: (satellite: string) =>
+    `写真ではなくレーダー画像。${satellite}はマイクロ波を出してその反射を記録するので、雲も暗さも妨げにならない。明るさは地面がマイクロ波を返す強さを表し、建物や凹凸のある地面は明るく、静かな水面は暗い。`,
   noImage: {
     openArchive: (sat: string) => `この通過で撮られた、この地点の${sat}の画像はない。${PLAN}`,
     radarPrivate: `公開画像なし：このレーダー衛星の運用者のアーカイブは非公開。${PLAN}`,

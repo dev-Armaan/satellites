@@ -32,7 +32,7 @@ import { HttpError } from './net'
 import { panSharpen } from './panSharpen'
 import { panApiPath, parsePanSharpUrl } from './panUrl'
 import { isRadarUrl } from './radar'
-import { toneRadar } from './radarTone'
+import { toneRadarFor } from './radarTone'
 
 export interface Pixels {
   data: Uint8ClampedArray
@@ -332,7 +332,7 @@ export async function fetchTonedHere(url: string, signal?: AbortSignal, fmt: 'jp
     return { status: res.status, contentType }
   }
   const src = await res.blob()
-  if (!plan) return isRadarUrl(url) ? toneRadarBlob(src, res.status, fmt) : { status: res.status, contentType, blob: src }
+  if (!plan) return isRadarUrl(url) ? toneRadarBlob(url, src, res.status, fmt) : { status: res.status, contentType, blob: src }
   const bmp = await createImageBitmap(src, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
   const { width, height } = bmp
   const c = canvas2d(width, height)
@@ -364,8 +364,8 @@ export async function fetchTonedHere(url: string, signal?: AbortSignal, fmt: 'jp
   return { status: res.status, contentType: type, blob: await encode(c, type) }
 }
 
-/** A radar crop's encoded decibels, decoded, toned (radarTone.ts) and encoded again. An image with no data is a 404. */
-async function toneRadarBlob(src: Blob, status: number, fmt: 'jpeg' | 'png'): Promise<CheckedImage> {
+/** A radar crop's encoded values, decoded, toned (radarTone.ts) and encoded again. An image with no data is a 404. */
+async function toneRadarBlob(url: string, src: Blob, status: number, fmt: 'jpeg' | 'png'): Promise<CheckedImage> {
   const bmp = await createImageBitmap(src, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
   const { width, height } = bmp
   const c = canvas2d(width, height)
@@ -376,7 +376,7 @@ async function toneRadarBlob(src: Blob, status: number, fmt: 'jpeg' | 'png'): Pr
   c.ctx.drawImage(bmp, 0, 0)
   bmp.close()
   const img = c.ctx.getImageData(0, 0, width, height)
-  if (!toneRadar(img.data, width, height)) return { status: 404, contentType: '' }
+  if (!toneRadarFor(url, img.data, width, height)) return { status: 404, contentType: '' }
   c.ctx.putImageData(img, 0, 0)
   const type = fmt === 'png' ? 'image/png' : 'image/jpeg'
   return { status, contentType: type, blob: await encode(c, type) }

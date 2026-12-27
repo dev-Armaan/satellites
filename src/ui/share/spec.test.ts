@@ -191,5 +191,7 @@ describe('share card: a Sentinel-1 radar image', () => {
     const { creditFor, sensorName } = await import('../../../api/_lib/cardSpec')
     expect(sensorName({ collection: 'sentinel-1-rtc', platform: 'sentinel-1d' })).toBe('C-SAR')
     expect(creditFor({ collection: 'sentinel-1-rtc', datetime: Date.UTC(2026, 10, 10) })).toBe('Contains modified Copernicus Sentinel data 2026')
+    expect(sensorName({ collection: 'nisar-gcov', platform: 'nisar' })).toBe('L-SAR')
+    expect(creditFor({ collection: 'nisar-gcov' })).toBe('NISAR: NASA / ISRO, via NASA GIBS')
   })
 })

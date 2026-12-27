@@ -111,8 +111,8 @@ const passView: typeof en = {
     `Un’immagine a disco intero: tutto ciò che il satellite vede, in una sola immagine, qui a ${pixel} per pixel. Poco dettagliata, ma vera, e la più recente pubblicata. Per tutta la settimana il satellite ha ripreso un’immagine come questa ${cadence(cadenceMin)}.`,
   mosaicNote: (gsdM: number) =>
     `Un mosaico giornaliero: ogni giorno la NASA unisce le fasce di ripresa in un’unica immagine a ${f.int(gsdM)} m per pixel. Poco dettagliato, ma vero, e del giorno di questo passaggio.`,
-  radarNote:
-    'Un’immagine radar, non una foto: Sentinel-1 emette microonde e ne registra l’eco, così nuvole e buio non sono un ostacolo. La luminosità dice con quanta forza il suolo le rimanda indietro: edifici e terreno irregolare sono chiari, l’acqua calma è scura.',
+  radarNote: (satellite: string) =>
+    `Un’immagine radar, non una foto: ${satellite} emette microonde e ne registra l’eco, così nuvole e buio non sono un ostacolo. La luminosità dice con quanta forza il suolo le rimanda indietro: edifici e terreno irregolare sono chiari, l’acqua calma è scura.`,
   noImage: {
     // The pass first, as in *noScene*: no *immagine di X di questo passaggio* chain (§2).
     openArchive: (sat: string) => `Per questo passaggio, nessuna immagine di ${sat} mostra questo punto. ${PLAN}`,

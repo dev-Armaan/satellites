@@ -515,7 +515,7 @@ Source of truth: `src/i18n/<tr>/verdicts.ts` (read through `VERDICT_META`); the 
 | `checkingArchives` / `computingPasses` / `sheetLabel` | *Arşivler kontrol ediliyor* / *Geçişler hesaplanıyor* / *[PLACE] üzerindeki uydular* |
 | `shareWeekLabel` | *[PLACE] için bu haftayı paylaş* / *… o haftayı paylaş* |
 | `verdictGroup` | *Etikete göre geçişler. Her biri kendi listesine atlar.* |
-| `notes.counted` | `[strong('12'), ' ayrıntılı görüntü (Sentinel-2, Landsat, 10–30 m)', ' · ', strong('4'), ' günlük meteoroloji mozaiği (250–375 m)', ' · ', strong('3'), ' radar görüntüsü (Sentinel-1, 20 m)', ' · ', strong('4'), ' tam disk görüntüsü (yerdurağan meteoroloji uyduları, 2–5 km; her birinin en yenisi gösteriliyor)', '. ', checked]` (the noun right after each count, the source in the parentheses) |
+| `notes.counted` | `[strong('12'), ' ayrıntılı görüntü (Sentinel-2, Landsat, 10–30 m)', ' · ', strong('4'), ' günlük meteoroloji mozaiği (250–375 m)', ' · ', strong('3'), ' radar görüntüsü (20 m)', ' · ', strong('4'), ' tam disk görüntüsü (yerdurağan meteoroloji uyduları, 2–5 km; her birinin en yenisi gösteriliyor)', '. ', checked]` (the noun right after each count, the source in the parentheses) |
 | `notes.checked` | *250 görüntüleme ve insanlı uydunun 1.234 geçişi kontrol edildi.* |
 | `notes.passTimes` | *Geçiş saati, uydunun buraya en yakın olduğu an; kamuya açık yörünge elemanlarından hesaplandı (indirildi: 2026-11-08 03:31Z). Yerel saatler: America/Toronto.* |
 | computing stages (idle / done) | *Yörünge kataloğu / Katalog yüklendi · Yörünge hesabı · 7 gün / Yörüngeler hesaplandı · Sentinel-2 + Landsat arşivleri / Arşivler arandı · Sahne ve geçiş eşleştirmesi / Sahneler eşleştirildi* |

@@ -38,7 +38,7 @@ const gallery: typeof en = {
     all: 'Усі знімки: спершу кадр зблизька, далі найновіші',
     detailed: 'Sentinel-2 та Landsat, 10–30\u00a0м на піксель',
     weather: 'Добові мозаїки: від 250\u00a0м на піксель',
-    radar: 'Радарні знімки Sentinel-1, 20\u00a0м на піксель: крізь хмари, удень і вночі',
+    radar: 'Радарні знімки, 20\u00a0м на піксель: крізь хмари, удень і вночі',
   },
   photosThisWeek: (n: number) => `${count(n)} за 7\u00a0днів`,
   photosThatWeek: (n: number) => `${count(n)} за 7\u00a0днів`,

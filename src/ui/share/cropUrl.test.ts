@@ -46,6 +46,12 @@ describe('shareCropUrl', () => {
     expect(cardUrl(pcRadarItemToCandidate(item, { lat: 45.44, lon: 12.33 })!.capture)).toBe(url)
     expect(shareCropUrl({ ...radar, capture: { ...radar.capture!, itemId: 'S1D_not_an_rtc_id' } })).toBeUndefined()
   })
+  it('crops a NISAR image as the pass view does', () => {
+    const itemId = 'NISAR_L2_Geocoded_Polarimetric_Covariance@2026-12-20T00:25:10Z@dual'
+    const nisar: Share = { ...SHARE, lat: 43.46, lon: -80.52, capture: { collection: 'nisar-gcov', itemId, provider: 'gibs' } }
+    expect(shareCropUrl(nisar)).toMatch(/LAYERS=NISAR_L2_.*WIDTH=1000&HEIGHT=1000&TIME=2026-12-20#dual$/)
+    expect(shareCropUrl({ ...nisar, capture: { ...nisar.capture!, itemId: 'NISAR@2026-12-20' } })).toBeUndefined()
+  })
   it('builds GIBS frames and refuses what a URL cannot crop', () => {
     expect(shareCropUrl({ ...SHARE, capture: { collection: 'gibs-modis-aqua', itemId: 'MODIS_Aqua_CorrectedReflectance_TrueColor@2026-11-02' } }, 512)).toContain('TIME=2026-11-02')
     expect(shareCropUrl({ ...SHARE, capture: { collection: 'sentinel-2-l2a', itemId: 'S2C_T17TNJ_20261101T161421_L2A', provider: 'earth-search' } }, 512)).toBeUndefined()

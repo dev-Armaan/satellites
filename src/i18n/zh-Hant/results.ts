@@ -151,7 +151,7 @@ const results: typeof en = {
     counted: (o: { detailed: number; mosaics: number; radar: number; geo: number; passes: number; satellites: number }): Rich => {
       const out: Part[] = [strong(f.int(o.detailed)), ' 張精細影像（Sentinel-2、Landsat，10–30 m）']
       if (o.mosaics) out.push('· ', strong(f.int(o.mosaics)), ' 張每日氣象拼接影像（250–375 m）')
-      if (o.radar) out.push('· ', strong(f.int(o.radar)), ' 張雷達影像（Sentinel-1，20 m）')
+      if (o.radar) out.push('· ', strong(f.int(o.radar)), ' 張雷達影像（20 m）')
       if (o.geo) out.push('· ', strong(f.int(o.geo)), ' 張地球同步氣象衛星的全圓盤影像（2–5 km；各顯示最新一張）')
       out.push(`。${checkedZh(o.passes, o.satellites)}`)
       return out
@@ -366,6 +366,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${m} m`,
     landsat: (m: number) => `Landsat C2 L2 · ${m} m`,
     sentinel1: (m: number) => `Sentinel-1 雷達 · ${m} m`,
+    nisar: (m: number) => `NISAR 雷達 · ${m} m`,
     other: (m: number) => `${m} m`,
   },
   /** Whole numbers, never grouped */

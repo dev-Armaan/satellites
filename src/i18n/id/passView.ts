@@ -64,8 +64,8 @@ const passView: typeof en = {
     }.`,
   mosaicNote: (gsdM: number) =>
     `Mosaik harian: NASA menggabungkan sapuan setiap hari menjadi satu gambar pada ${f.int(gsdM)} m per piksel. Kasar, tetapi asli, dan dari hari yang sama dengan lintasan ini.`,
-  radarNote:
-    'Citra radar, bukan foto: Sentinel-1 memancarkan gelombang mikro dan merekam pantulannya, jadi awan dan gelap tidak menghalanginya. Kecerahannya menunjukkan seberapa kuat permukaan memantulkan gelombang itu: bangunan dan tanah kasar tampak terang, air yang tenang tampak gelap.',
+  radarNote: (satellite: string) =>
+    `Citra radar, bukan foto: ${satellite} memancarkan gelombang mikro dan merekam pantulannya, jadi awan dan gelap tidak menghalanginya. Kecerahannya menunjukkan seberapa kuat permukaan memantulkan gelombang itu: bangunan dan tanah kasar tampak terang, air yang tenang tampak gelap.`,
   noImage: {
     openArchive: (sat: string) => `Tidak ada citra ${sat} dari titik ini pada lintasan ini. Tampak atas lintasan.`,
     radarPrivate: 'Tidak ada citra publik: arsip operator radar ini bersifat privat. Tampak atas lintasan.',

@@ -82,7 +82,7 @@ export interface Headline {
   detailed: number
   /** Of which coarse daily weather mosaics */
   mosaics: number
-  /** Of which Sentinel-1 radar images */
+  /** Of which radar images (Sentinel-1, NISAR) */
   radarImages: number
   /** Why nothing photographed the place (absent when something did); `zeroSentence` words it */
   zeroKind?: ZeroKind

@@ -37,7 +37,7 @@ const gallery: typeof en = {
     all: 'Todas as imagens: a vista mais próxima, depois as mais recentes',
     detailed: 'Sentinel-2 e Landsat, 10–30 m por pixel',
     weather: 'Mosaicos meteorológicos diários e imagens de disco completo, pixels de 250 m ou maiores',
-    radar: 'Imagens de radar do Sentinel-1, 20 m por pixel: através das nuvens, de dia ou de noite',
+    radar: 'Imagens de radar, 20 m por pixel: através das nuvens, de dia ou de noite',
   },
   // One form for both windows: "na semana" is true of this week and of an older one, and fits the ~12-character box.
   photosThisWeek: (n: number) => `${f.int(n)} na semana`,

@@ -5,6 +5,7 @@
  *   searchCaptures   Sentinel-2 + Landsat scenes (Planetary Computer STAC; Earth Search fallback)
  *   searchClearScenes nearly cloud-free Sentinel-2 + Landsat scenes, newest first (the clear cover)
  *   searchRadar      Sentinel-1 radar images (Planetary Computer `sentinel-1-rtc`), one per overflight
+ *   searchNisar      NISAR radar images (NASA's catalogue, pictures from GIBS), one per overflight
  *   weatherCaptures  NASA GIBS daily VIIRS/MODIS mosaics for daytime weather-LEO passes (pixel-verified)
  *   geoImageUrl      GOES-East/West GeoColor or Himawari frame at a time (GIBS)
  *   latestGeoFrame   the newest frame of a geostationary watcher: GOES, Himawari (GIBS) and Meteosat (EUMETSAT)
@@ -46,6 +47,7 @@ export { gibsWmsUrl, gibsDomainsUrl, worldviewUrl, pcItemMapUrl } from './endpoi
 export { pcCropUrl, isTonedUrl } from './pcCrop'
 export { panSharpUrl, isPanSharpUrl } from './panUrl'
 export { radarCropUrl, isRadarUrl, radarPolOfItemId, RADAR_COLLECTION } from './radar'
+export { nisarCropUrl, searchNisar } from './nisar'
 export type { CropOpts } from './endpoints'
 
 export { fetchJson, withRetry, HttpError, TimeoutError, isAbortError } from './net'

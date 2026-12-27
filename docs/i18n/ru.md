@@ -1263,7 +1263,7 @@ Results
 | Weather satellites still swept it in infrared, 42 times. | Зато метеоспутники снимали это место в инфракрасном диапазоне: 42 раза. |
 | Sentinel-2 or Landsat crossed it 3 times in daylight, but no scene has been published yet. | Sentinel-2 или Landsat пролетали здесь днём 3 раза, но ни одного кадра ещё не опубликовано. |
 | No open imaging satellite crossed it in daylight. | Днём здесь не пролетал ни один спутник, который публикует свои снимки. |
-| 12 detailed images (…) · 3 daily weather mosaics (…) · 2 radar images (…) · 1,008 full-disc images (…). 1,204 passes from 412 imaging and crewed satellites checked. | 12 детальных снимков (Sentinel-2, Landsat, 10–30 м) · 3 суточные мозаики (250–375 м) · 2 радарных снимка (Sentinel-1, 20 м) · 1 008 снимков полного диска с геостационарных метеоспутников (2–5 км; показан самый свежий снимок каждого). Проверено 1 204 пролёта 412 съёмочных и пилотируемых спутников. |
+| 12 detailed images (…) · 3 daily weather mosaics (…) · 2 radar images (…) · 1,008 full-disc images (…). 1,204 passes from 412 imaging and crewed satellites checked. | 12 детальных снимков (Sentinel-2, Landsat, 10–30 м) · 3 суточные мозаики (250–375 м) · 2 радарных снимка (20 м) · 1 008 снимков полного диска с геостационарных метеоспутников (2–5 км; показан самый свежий снимок каждого). Проверено 1 204 пролёта 412 съёмочных и пилотируемых спутников. |
 | Photos · All · Detailed · Weather · Radar | Снимки · Все · Детальные · Погода · Радар |
 | Closest look · Last clear look · Clouded over · Daily mosaic | Самый близкий кадр · Последний ясный кадр · Под облаками · Суточная мозаика |
 | This week's passes saw mostly cloud · Here's the last clear look | Снимки недели: в основном облака · Вот последний ясный кадр |

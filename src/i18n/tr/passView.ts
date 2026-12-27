@@ -95,8 +95,8 @@ const passView: typeof en = {
     `Tam disk görüntüsü: uydunun görebildiği her şeyin tek bir görüntüsü; burada piksel başına ${pixel}. Kaba ama gerçek ve yayımlanan en yenisi; uydu bütün hafta ${cadence(cadenceMin)} buna benzer bir görüntü aldı.`,
   mosaicNote: (gsdM: number) =>
     `Günlük mozaik: NASA her günün tarama şeritlerini piksel başına ${f.int(gsdM)} m çözünürlüklü tek bir görüntüde birleştirir. Kaba ama gerçek ve bu geçişin gününden.`,
-  radarNote:
-    'Fotoğraf değil, radar görüntüsü: Sentinel-1 mikrodalga gönderir ve yankısını kaydeder; bulut ve karanlık onu durdurmaz. Parlaklık, yerin dalgaları ne kadar güçlü geri yansıttığını gösterir: Binalar ve engebeli arazi parlak, durgun su karanlık görünür.',
+  radarNote: (satellite: string) =>
+    `Fotoğraf değil, radar görüntüsü: ${satellite} mikrodalga gönderir ve yankısını kaydeder; bulut ve karanlık onu durdurmaz. Parlaklık, yerin dalgaları ne kadar güçlü geri yansıttığını gösterir: Binalar ve engebeli arazi parlak, durgun su karanlık görünür.`,
   noImage: {
     // The satellite's name before the fixed noun `görüntüsü`, so it takes no suffix.
     openArchive: (sat: string) => `Bu geçişten bu noktanın ${sat} görüntüsü yok. ${PLAN}`,

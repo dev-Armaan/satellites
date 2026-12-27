@@ -99,7 +99,7 @@ const about: typeof en = {
       /** Radar is never *photo*; one colon per sentence (§2.2) */
       radar: {
         term: 'Radar',
-        text: 'Sentinel-1 n’a pas besoin du soleil. Son radar émet des micro-ondes et enregistre leur écho\u00a0: il voit à travers les nuages et la nuit, en pointant vers un côté de sa trace au sol. Ses images sont publiques, elles aussi\u00a0: nous les montrons en gris. Les sols rugueux et les bâtiments y sont clairs, l’eau calme y est sombre.',
+        text: 'Sentinel-1 et NISAR n’ont pas besoin du soleil. Leur radar émet des micro-ondes et enregistre leur écho\u00a0: il voit à travers les nuages et la nuit, en pointant vers un côté de la trace au sol. Leurs images sont publiques, elles aussi\u00a0: nous les montrons en gris. Les sols rugueux et les bâtiments y sont clairs, l’eau calme y est sombre.',
       },
       weather: {
         term: 'Satellites météo',

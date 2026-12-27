@@ -22,10 +22,18 @@
  */
 import type { LatLon } from '@/types'
 
+/** How a layer's tiles are cut and stored. */
+export interface TileSet {
+  matrixSet: string
+  maxZoom: number
+  ext: 'jpg' | 'png'
+}
+
 export const GIBS_TILES = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best'
 /** The matrix set of the daily true-colour layers (VIIRS and MODIS, 250 m): zoom 0–9. */
-const DAILY_MATRIX_SET = 'GoogleMapsCompatible_Level9'
-const MAX_ZOOM = 9
+const DAILY_TILES: TileSet = { matrixSet: 'GoogleMapsCompatible_Level9', maxZoom: 9, ext: 'jpg' }
+/** NISAR's daily radar layer (./nisar.ts), 15 m: finer tiles, and PNG, black where nothing was imaged. */
+export const NISAR_TILES: TileSet = { matrixSet: 'GoogleMapsCompatible_Level13', maxZoom: 13, ext: 'png' }
 export const TILE_PX = 256
 /** Past this latitude the place's tile is the mercator grid's last row or off it. */
 export const TILE_MAX_LAT = 85
@@ -47,10 +55,10 @@ export const isGibsTileUrl = (url: string) => url.startsWith(GIBS_TILES)
  * place as its fragment. `maxPixelKm` picks the zoom (the coarsest whose pixel is no larger).
  * Undefined beyond the mercator grid (|lat| > 85°).
  */
-export function gibsProbeTileUrl(layer: string, date: string, place: LatLon, halfSizeKm: number, maxPixelKm: number): string | undefined {
+export function gibsProbeTileUrl(layer: string, date: string, place: LatLon, halfSizeKm: number, maxPixelKm: number, tiles = DAILY_TILES): string | undefined {
   if (!(Math.abs(place.lat) <= TILE_MAX_LAT) || !Number.isFinite(place.lon)) return undefined
   const cos = Math.cos(place.lat * DEG)
-  const z = Math.max(0, Math.min(MAX_ZOOM, Math.ceil(Math.log2((EQUATOR_M * cos) / (TILE_PX * maxPixelKm * 1000)))))
+  const z = Math.max(0, Math.min(tiles.maxZoom, Math.ceil(Math.log2((EQUATOR_M * cos) / (TILE_PX * maxPixelKm * 1000)))))
   const n = 2 ** z
   const fx = ((((place.lon + 180) % 360) + 360) % 360) / 360 * n
   const fy = ((1 - Math.asinh(Math.tan(place.lat * DEG)) / Math.PI) / 2) * n
@@ -64,7 +72,7 @@ export function gibsProbeTileUrl(layer: string, date: string, place: LatLon, hal
   const y0 = Math.max(0, Math.floor(py - half))
   const x1 = Math.min(TILE_PX, Math.ceil(px + half))
   const y1 = Math.min(TILE_PX, Math.ceil(py + half))
-  return `${GIBS_TILES}/${encodeURIComponent(layer)}/default/${date}/${DAILY_MATRIX_SET}/${z}/${row}/${col}.jpg#win=${x0},${y0},${x1 - x0},${y1 - y0}`
+  return `${GIBS_TILES}/${encodeURIComponent(layer)}/default/${date}/${tiles.matrixSet}/${z}/${row}/${col}.${tiles.ext}#win=${x0},${y0},${x1 - x0},${y1 - y0}`
 }
 
 /** The window a probe tile's URL names, if it names one. */

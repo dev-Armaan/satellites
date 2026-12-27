@@ -35,7 +35,7 @@ const gallery: typeof en = {
     all: '所有影像，最清晰的一張在前，其餘由新到舊',
     detailed: 'Sentinel-2 和 Landsat，每像素 10–30 m',
     weather: '每日氣象拼接影像，每像素 250 m 或更粗',
-    radar: 'Sentinel-1 雷達影像，每像素 20 m：可穿透雲層，日夜皆可',
+    radar: '雷達影像，每像素 20 m：可穿透雲層，日夜皆可',
   },
   photosThisWeek: (n: number) => `這星期 ${f.int(n)} 張`,
   photosThatWeek: (n: number) => `那個星期 ${f.int(n)} 張`,

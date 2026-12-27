@@ -905,6 +905,10 @@ describe('Sentinel-1 radar images: real images, never photographs', () => {
     expect(cropSpec('sentinel-1-rtc')).toEqual({ halfSizeKm: 10, px: 1000 })
     expect(cardUrl(r)).toContain('/1000x1000.jpg?')
     expect(hiResUrl(r)).toBeUndefined()
+    const n = radar('N', { collection: 'nisar-gcov', provider: 'gibs', platform: 'nisar' })
+    expect(productLabel(n)).toBe('NISAR radar · 20 m')
+    expect(cropSpec('nisar-gcov')).toEqual({ halfSizeKm: 10, px: 1000 })
+    expect(orderPhotos({ captures: [n], passes: [pass({ norad: 65053, captureId: 'N' })] })).toMatchObject({ photos: [{ key: 'N', kind: 'radar' }] })
   })
 
   it('never leads: the cover is a photo, radar images sit in the newest-first order, and have their own filter', () => {

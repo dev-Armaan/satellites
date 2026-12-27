@@ -84,8 +84,8 @@ const passView: typeof en = {
     `Een beeld van de hele schijf: één opname van alles wat de satelliet kan zien, hier met ${pixel} per pixel. Grof, maar echt, en het nieuwste dat gepubliceerd is; de satelliet maakte de hele week ${cadence(cadenceMin)} zo’n beeld.`,
   mosaicNote: (gsdM: number) =>
     `Een dagmozaïek: NASA voegt de stroken van elke dag samen tot één beeld met ${f.int(gsdM)} m per pixel. Grof, maar echt, en van de dag van deze overvlucht.`,
-  radarNote:
-    'Een radarbeeld, geen foto: Sentinel-1 zendt microgolven uit en registreert hun echo, dus wolken en duisternis houden de radar niet tegen. De helderheid is hoe sterk de grond ze terugkaatst: gebouwen en ruwe grond zijn licht, kalm water is donker.',
+  radarNote: (satellite: string) =>
+    `Een radarbeeld, geen foto: ${satellite} zendt microgolven uit en registreert hun echo, dus wolken en duisternis houden de radar niet tegen. De helderheid is hoe sterk de grond ze terugkaatst: gebouwen en ruwe grond zijn licht, kalm water is donker.`,
   noImage: {
     openArchive: (sat: string) => `Geen beeld van ${sat} van deze plek bij deze overvlucht. Bovenaanzicht van de overvlucht.`,
     radarPrivate: 'Geen openbaar beeld: het archief van deze radarexploitant is privé. Bovenaanzicht van de overvlucht.',

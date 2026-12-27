@@ -99,8 +99,8 @@ const passView: typeof en = {
   mosaicNote: (gsdM: number) =>
     `Une mosaïque quotidienne\u00a0: la NASA assemble les fauchées de chaque jour en une image à ${f.int(gsdM)}\u00a0m par pixel. Peu détaillée, mais réelle, et du jour de ce passage.`,
   // One colon per sentence (fr.md §2.2): English's first colon becomes a full stop.
-  radarNote:
-    'Une image radar, pas une photo. Sentinel-1 émet des micro-ondes et enregistre leur écho\u00a0: ni les nuages ni la nuit ne l’arrêtent. Plus le sol renvoie fortement ces ondes, plus l’image est claire\u00a0: les bâtiments et les sols rugueux sont lumineux, l’eau calme est sombre.',
+  radarNote: (satellite: string) =>
+    `Une image radar, pas une photo. ${satellite} émet des micro-ondes et enregistre leur écho\u00a0: ni les nuages ni la nuit ne l’arrêtent. Plus le sol renvoie fortement ces ondes, plus l’image est claire\u00a0: les bâtiments et les sols rugueux sont lumineux, l’eau calme est sombre.`,
   noImage: {
     openArchive: (sat: string) => `Aucune image prise par ${sat} à cet endroit lors de ce passage. Vue en plan du passage.`,
     radarPrivate: 'Aucune image publique\u00a0: les archives de cet opérateur radar sont privées. Vue en plan du passage.',

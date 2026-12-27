@@ -102,7 +102,7 @@ const about: typeof en = {
       },
       radar: {
         term: 'Radar',
-        text: 'A Sentinel-1 radarjának nem kell napfény. Mikrohullámokat bocsát ki, és a visszhangjukat rögzíti, így átlát a felhőn, és éjjel is lát; a nyomvonalától oldalra néz. A felvételei is nyilvánosak, ezért megmutatjuk őket, szürkében: ami világos, az egyenetlen talaj és épület; ami sötét, az nyugodt víz.',
+        text: 'A Sentinel-1 és a NISAR radarjának nem kell napfény. Mikrohullámokat bocsát ki, és a visszhangjukat rögzíti, így átlát a felhőn, és éjjel is lát; a műhold nyomvonalától oldalra néz. A felvételeik is nyilvánosak, ezért megmutatjuk őket, szürkében: ami világos, az egyenetlen talaj és épület; ami sötét, az nyugodt víz.',
       },
       weather: {
         term: 'Időjárási műholdak',

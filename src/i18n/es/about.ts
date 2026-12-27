@@ -91,7 +91,7 @@ const about: typeof en = {
       /** Radar is never *foto* (es.md §4) */
       radar: {
         term: 'Radar',
-        text: 'Sentinel-1 no necesita la luz del sol. Emite microondas y registra el eco, así que ve a través de las nubes y de noche. Mira hacia un lado de su traza. Sus imágenes también son públicas y las mostramos en gris: lo claro es terreno rugoso y edificios; lo oscuro, agua en calma.',
+        text: 'Sentinel-1 y NISAR no necesitan la luz del sol. Emiten microondas y registran el eco, así que ven a través de las nubes y de noche. Miran hacia un lado de su traza. Sus imágenes también son públicas y las mostramos en gris: lo claro es terreno rugoso y edificios; lo oscuro, agua en calma.',
       },
       /** "frame" is *imagen* (es.md §4) */
       weather: {

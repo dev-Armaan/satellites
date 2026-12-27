@@ -191,7 +191,7 @@ const results: typeof en = {
         other: 'mosaici meteo giornalieri',
       })
       if (o.mosaics) out.push(' · ', strong(f.int(o.mosaics)), ` ${mosaics} (250–375 m)`)
-      if (o.radar) out.push(' · ', strong(f.int(o.radar)), ` ${images(o.radar, ' radar')} (Sentinel-1, 20 m)`)
+      if (o.radar) out.push(' · ', strong(f.int(o.radar)), ` ${images(o.radar, ' radar')} (20 m)`)
       const geo = ` ${images(o.geo, ' a disco intero')} dei satelliti meteo geostazionari (2–5 km; di ognuno mostriamo la più recente)`
       if (o.geo) out.push(' · ', strong(f.int(o.geo)), geo)
       out.push(`. ${checkedIt(o.passes, o.satellites)}`)
@@ -377,6 +377,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${m} m`,
     landsat: (m: number) => `Landsat C2 L2 · ${m} m`,
     sentinel1: (m: number) => `Radar Sentinel-1 · ${m} m`,
+    nisar: (m: number) => `Radar NISAR · ${m} m`,
     other: (m: number) => `${m} m`,
   },
   pixel: { m: (m: number) => `${m} m`, km: (km: number) => `${km} km` },

@@ -959,7 +959,7 @@ it falls back to numeric patterns (`2026/11/1至2026/11/8`, HK `1/11/2026 至 8/
 | — | Never: neither `——` nor an em dash (the owner's copy has none). Use ： or ，. |
 | – | Only between two numbers: `10–30 m`, `2015–2026`. In words: 至 (`30° 至 45°`). Never `～`. |
 | ／ | Full-width slash for alternatives in Chinese text (`上一張／下一張`). The section notch keeps its half-width slash with spaces: `02 / 過境`. |
-| · | U+00B7 with a space on each side, the design's separator, from the brand faces. No leading space after `）` or `」`: `（Sentinel-1，20 m）· 2 張`. Never `‧`, `・` or `•`. |
+| · | U+00B7 with a space on each side, the design's separator, from the brand faces. No leading space after `）` or `」`: `（20 m）· 2 張`. Never `‧`, `・` or `•`. |
 | ！ | Never. |
 | Apostrophe | None in Chinese: "NASA's" is `NASA 的`. |
 | Half-width , . : ; ? inside Chinese text | Never (a common IME slip). Exception: the coordinate examples the search field parses (`43.47, −80.54`, `緯度, 經度`). |
@@ -1384,7 +1384,7 @@ HK overlay forms in brackets where they differ.
 |---|---|
 | Shared with you · Sentinel-2C watched Waterloo | 有人分享給你 · Sentinel-2C 注視過 Waterloo |
 | Search another place (now Waterloo) / Recent | 搜尋其他地點（目前：Waterloo） / 最近搜尋 |
-| 12 detailed images (Sentinel-2, Landsat, 10–30 m) · 3 daily weather mosaics (250–375 m) · 2 radar images (Sentinel-1, 20 m). 1,234 passes from 412 imaging and crewed satellites checked. | 12 張精細影像（Sentinel-2、Landsat，10–30 m）· 3 張每日氣象拼接影像（250–375 m）· 2 張雷達影像（Sentinel-1，20 m）。已檢查 412 顆成像與載人衛星的 1,234 次過境。 |
+| 12 detailed images (Sentinel-2, Landsat, 10–30 m) · 3 daily weather mosaics (250–375 m) · 2 radar images (20 m). 1,234 passes from 412 imaging and crewed satellites checked. | 12 張精細影像（Sentinel-2、Landsat，10–30 m）· 3 張每日氣象拼接影像（250–375 m）· 2 張雷達影像（20 m）。已檢查 412 顆成像與載人衛星的 1,234 次過境。 |
 | … full-disc images from geostationary weather satellites (2–5 km; the newest of each is shown) | …張地球同步氣象衛星的全圓盤影像（2–5 km；各顯示最新一張） |
 | No operational geostationary weather imager sees this place above 5° elevation. | 沒有運作中的地球同步氣象衛星能以 5° 以上的仰角看到這個地點。 |
 | No satellite we track crossed this place in the window. That is rare; the notes above say if a data source was down. | 這段期間沒有我們追蹤的衛星飛越這個地點。這很少見；上方的說明會指出是否有資料來源中斷。 |

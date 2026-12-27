@@ -182,6 +182,7 @@ const COLLECTIONS: readonly CaptureCollection[] = [
   'sentinel-1-rtc',
   'eumetsat-meteosat-0deg',
   'eumetsat-meteosat-iodc',
+  'nisar-gcov',
 ]
 
 /** "Waterloo" stays; "123 King St" or "43.4723°N 80.5449°W" fall back to the city in the sublabel. */
@@ -223,6 +224,7 @@ const PLATFORM_NAMES: Record<string, string> = {
   'goes-east': 'GOES-East',
   'goes-west': 'GOES-West',
   himawari: 'Himawari',
+  nisar: 'NISAR',
 }
 
 /** "sentinel-2c" → "Sentinel-2C", "landsat-9" → "Landsat 9" (for cards when no name was given). */

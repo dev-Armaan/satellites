@@ -35,7 +35,7 @@ const gallery: typeof en = {
     all: 'Toutes les images, la vue rapprochée d’abord, puis les plus récentes',
     detailed: 'Photos Sentinel-2 et Landsat, de 10 à 30\u00a0m par pixel',
     weather: 'Mosaïques météo quotidiennes, de 250\u00a0m par pixel ou plus',
-    radar: 'Images radar Sentinel-1, 20\u00a0m par pixel\u00a0: à travers les nuages, de jour comme de nuit',
+    radar: 'Images radar, 20\u00a0m par pixel\u00a0: à travers les nuages, de jour comme de nuit',
   },
   // One form for this week and an older one (fr.md §3.9): the box is about 12 characters, this is 13 at "27".
   photosThisWeek: (n: number) => `${f.int(n)} en 7\u00a0jours`,

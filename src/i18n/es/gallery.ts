@@ -31,7 +31,7 @@ const gallery: typeof en = {
     all: 'Todas las imágenes, de la más reciente a la más antigua, tras la vista más cercana',
     detailed: 'Sentinel-2 y Landsat, 10–30 m por píxel',
     weather: 'Mosaicos meteorológicos diarios, 250 m por píxel o más',
-    radar: 'Imágenes de radar de Sentinel-1, 20 m por píxel: a través de las nubes, de día o de noche',
+    radar: 'Imágenes de radar, 20 m por píxel: a través de las nubes, de día o de noche',
   },
   photosThisWeek: (n: number) => `${f.int(n)} esta semana`,
   photosThatWeek: (n: number) => `${f.int(n)} esa semana`,

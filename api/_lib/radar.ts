@@ -27,6 +27,9 @@
  * keys out), ice (the design's one colour for radar) faintly in the mid-tones, a cool off-white at the top, never pure
  * white. Radar has no colour; the tint only says "this is not a photograph", and the brightness is the backscatter,
  * as measured. No data stays (0, 0, 0), as in every photo.
+ *
+ * NISAR's images (NASA / ISRO, L-band) are the second half of this file: another archive, another encoding, the same
+ * ramp.
  */
 import { boxAround, nativeBox, placeGrid } from './toneRender.js'
 
@@ -93,8 +96,56 @@ export function radarCropUrlAt(
 
 const RADAR_URL = /^https:\/\/planetarycomputer\.microsoft\.com\/api\/data\/v1\/item\/bbox\/[^?]+\.(png|jpg)\?collection=sentinel-1-rtc&.*expression=/
 
-/** A radar crop built here: toned (toneRadar) before anything shows it. */
-export const isRadarUrl = (url: string) => RADAR_URL.test(url)
+/** A radar crop built here, Sentinel-1's or NISAR's: toned (toneRadarFor) before anything shows it. */
+export const isRadarUrl = (url: string) => RADAR_URL.test(url) || isNisarUrl(url)
+
+// ── NISAR ───────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * NISAR (NASA / ISRO, L-band) is not on Planetary Computer: its files are gigabytes behind a login. NASA GIBS draws
+ * its pictures of the day (the GCOV browse images) as one global daily layer, which is what is shown here. Like every
+ * GIBS picture it is cut in lon/lat, not on the place's grid.
+ *
+ * What the picture holds (measured on 2026-12-20 to 26, a dozen cities): 8 bits a channel, already on a decibel-like
+ * scale, ~15 m pixels, black where nothing was imaged. A scene taken in two polarisations is a false-colour composite
+ * with the co-polarised echo (HH or VV, what Sentinel-1's VV is here) in RED and the cross-polarised one in green; a
+ * scene in one polarisation is grey. So red is read for the first and the brightness for the second, and which it is
+ * travels with the item id and, on the URL, as a fragment (never sent, so the URL stays the request's own).
+ *
+ * Shown at 20 m a pixel, as Sentinel-1 is. JPEG: as detailed as the PNG in the red channel, at a tenth of its 3 MB.
+ */
+export const NISAR_COLLECTION = 'nisar-gcov'
+export const NISAR_LAYER = 'NISAR_L2_Geocoded_Polarimetric_Covariance'
+export const NISAR_GSD_M = 20
+export type NisarChannels = 'dual' | 'single'
+
+/** NISAR_L2_Geocoded_Polarimetric_Covariance@2026-12-20T15:31:12Z@dual: the layer, when the pass was, its channels. */
+export const nisarItemId = (ms: number, channels: NisarChannels) => `${NISAR_LAYER}@${new Date(ms).toISOString().slice(0, 19)}Z@${channels}`
+
+export function parseNisarItemId(itemId: string): { date: string; channels: NisarChannels } | null {
+  const m = /^NISAR_L2_Geocoded_Polarimetric_Covariance@(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}Z@(dual|single)$/.exec(itemId)
+  return m && { date: m[1], channels: m[2] as NisarChannels }
+}
+
+/** A square NISAR crop centred on a place, or null for an item id that is not one. The app and the server share it. */
+export function nisarCropUrlAt(itemId: string, lat: number, lon: number, halfSizeKm: number, px: number): string | null {
+  const item = parseNisarItemId(itemId)
+  if (!item) return null
+  const [w, s, e, n] = boxAround(lat, lon, halfSizeKm)
+  const la = (v: number) => Math.max(-90, Math.min(90, v)).toFixed(5)
+  return (
+    `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=${NISAR_LAYER}&STYLES=` +
+    `&FORMAT=image%2Fjpeg&CRS=EPSG:4326&BBOX=${la(s)},${w.toFixed(5)},${la(n)},${e.toFixed(5)}&WIDTH=${px}&HEIGHT=${px}&TIME=${item.date}#${item.channels}`
+  )
+}
+
+const NISAR_URL = /^https:\/\/gibs\.earthdata\.nasa\.gov\/wms\/.*[?&]LAYERS=NISAR_L2_Geocoded_Polarimetric_Covariance&.*#(dual|single)$/
+export const isNisarUrl = (url: string) => NISAR_URL.test(url)
+
+/** Every channel at or below this is no data (black, plus a JPEG's ringing at a swath's edge). */
+const NISAR_DATA_MAX_BLACK = 6
+/** The least the stretch spans, of 255: a uniform scene (open sea) stays calm. */
+const NISAR_MIN_SPAN = 90
 
 // ── The tone ────────────────────────────────────────────────────────────────────────────────
 
@@ -130,11 +181,11 @@ function rampAt(t: number): Rgb {
   return STOPS[STOPS.length - 1][1]
 }
 
-/** The encoded value at a share `q` of the data, from its histogram. */
-function quantile(hist: Uint32Array, total: number, q: number): number {
+/** The encoded value at a share `q` of the data (values from `from` up), from its histogram. */
+function quantile(hist: Uint32Array, total: number, q: number, from = DATA_MIN): number {
   const want = q * total
   let seen = 0
-  for (let v = DATA_MIN; v < 256; v++) {
+  for (let v = from; v < 256; v++) {
     seen += hist[v]
     if (seen >= want) return v
   }
@@ -192,4 +243,51 @@ export function toneRadar(rgba: Uint8ClampedArray | Uint8Array, width: number, h
     if (v >= DATA_MIN) data++
   }
   return stretch ? data / n : 0
+}
+
+/**
+ * Tone a decoded NISAR crop in place, as toneRadar does Sentinel-1's: the same percentiles and the same ramp. No gamma:
+ * NASA's scale already keeps the dark ground dark. Returns the share of pixels that hold data.
+ */
+export function toneNisar(rgba: Uint8ClampedArray | Uint8Array, width: number, height: number, channels: NisarChannels): number {
+  const n = width * height
+  if (rgba.length < n * 4) throw new Error('size')
+  const value = (o: number) => (channels === 'dual' ? rgba[o] : Math.round(0.299 * rgba[o] + 0.587 * rgba[o + 1] + 0.114 * rgba[o + 2]))
+  const isData = (o: number) => Math.max(rgba[o], rgba[o + 1], rgba[o + 2]) > NISAR_DATA_MAX_BLACK
+  const hist = new Uint32Array(256)
+  let data = 0
+  for (let o = 0; o < n * 4; o += 4)
+    if (isData(o)) {
+      hist[value(o)]++
+      data++
+    }
+  let lo = quantile(hist, data, LOW_PCT, 0)
+  let hi = quantile(hist, data, HIGH_PCT, 0)
+  if (hi - lo < NISAR_MIN_SPAN) {
+    const mid = quantile(hist, data, 0.5, 0)
+    lo = Math.min(lo, mid - NISAR_MIN_SPAN / 2)
+    hi = Math.max(hi, mid + NISAR_MIN_SPAN / 2)
+  }
+  const lut = new Uint8Array(256 * 3)
+  for (let v = 0; v < 256; v++) {
+    const c = rampAt(Math.min(1, Math.max(0, (v - lo) / (hi - lo))))
+    // Never (0, 0, 0): that is the mark of no data.
+    for (let k = 0; k < 3; k++) lut[v * 3 + k] = Math.max(1, Math.round(c[k]))
+  }
+  for (let o = 0; o < n * 4; o += 4) {
+    if (isData(o)) {
+      const v = value(o) * 3
+      rgba[o] = lut[v]
+      rgba[o + 1] = lut[v + 1]
+      rgba[o + 2] = lut[v + 2]
+    } else rgba[o] = rgba[o + 1] = rgba[o + 2] = 0
+    rgba[o + 3] = 255
+  }
+  return n ? data / n : 0
+}
+
+/** The tone a radar crop's URL calls for (isRadarUrl): Sentinel-1's or NISAR's. */
+export function toneRadarFor(url: string, rgba: Uint8ClampedArray | Uint8Array, width: number, height: number): number {
+  const nisar = NISAR_URL.exec(url)
+  return nisar ? toneNisar(rgba, width, height, nisar[1] as NisarChannels) : toneRadar(rgba, width, height)
 }

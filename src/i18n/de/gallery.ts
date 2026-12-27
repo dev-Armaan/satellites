@@ -37,7 +37,7 @@ const gallery: typeof en = {
     all: 'Alle Bilder: erst der Blick aus nächster Nähe, dann die neuesten',
     detailed: 'Sentinel-2 und Landsat, 10–30\u00a0m pro Pixel',
     weather: 'Tägliche Wettermosaike, 250\u00a0m pro Pixel und gröber',
-    radar: 'Radarbilder von Sentinel-1, 20\u00a0m pro Pixel: durch Wolken, bei Tag und Nacht',
+    radar: 'Radarbilder, 20\u00a0m pro Pixel: durch Wolken, bei Tag und Nacht',
   },
   // One form for this week and an older one (de.md §3.9): the photos of the window that follow the last clear look.
   photosThisWeek: (n: number) => f.plural(n, { one: `${f.int(n)} neueres`, other: `${f.int(n)} neuere` }),

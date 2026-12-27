@@ -57,7 +57,7 @@ const gallery: typeof en = {
     all: 'Minden felvétel: elöl a legközelebbi, utána a legújabbtól visszafelé',
     detailed: 'Sentinel-2 és Landsat, képpontonként 10–30\u00a0m',
     weather: 'Napi időjárási mozaikok, képpontonként 250\u00a0m vagy durvább',
-    radar: 'Sentinel-1 radarfelvételek, képpontonként 20\u00a0m: felhőn át, éjjel-nappal',
+    radar: 'Radarfelvételek, képpontonként 20\u00a0m: felhőn át, éjjel-nappal',
   },
   photosThisWeek: (n: number) => `${f.int(n)} a héten`,
   photosThatWeek: (n: number) => `${f.int(n)} a hétről`,

@@ -20,8 +20,8 @@ export function captureFor(report: Pick<Report, 'captures'>, pass: Pick<Pass, 'c
 export const isDailyMosaic = (c: Pick<Capture, 'provider' | 'collection'>) =>
   c.provider === 'gibs' && /^gibs-(viirs|modis)-/.test(c.collection)
 
-/** A Sentinel-1 radar image (backscatter, not light: day or night, through cloud). */
-export const isRadar = (c: Pick<Capture, 'collection'>) => c.collection === 'sentinel-1-rtc'
+/** A radar image, Sentinel-1's or NISAR's (backscatter, not light: day or night, through cloud). */
+export const isRadar = (c: Pick<Capture, 'collection'>) => c.collection === 'sentinel-1-rtc' || c.collection === 'nisar-gcov'
 
 /** "Detailed" = per-scene archive photos (Sentinel-2, Landsat), as opposed to weather mosaics and radar images. */
 /** A geostationary imager's full-disc frame (GOES, Himawari, Meteosat): 2–5 km, the newest one of each watcher. */
@@ -47,7 +47,7 @@ export const DETAILED_PX = 1000
  * Crop size per collection, chosen so the picture reads at its native scale:
  *  - Sentinel-2 (10 m): 10 km square = 1000 native pixels at 1000 px
  *  - Landsat (30 m): 15 km square (500 native pixels, an exact 2× on their own grid, still crisp)
- *  - Sentinel-1 radar (20 m): 20 km square, 1000 px of its own resolution (imagery/radar.ts)
+ *  - radar (20 m): 20 km square, 1000 px of Sentinel-1's own resolution (imagery/radar.ts, imagery/nisar.ts)
  *  - VIIRS / MODIS daily mosaics: 240 km square, enough to see the weather system over the place
  *  - geostationary frames: 800 km square
  * `px` defaults to the collection's own size (DETAILED_PX for Sentinel-2 / Landsat, CROP_PX otherwise).
@@ -59,6 +59,7 @@ export function cropSpec(collection: CaptureCollection, px?: number): CropSpec {
     case 'landsat-c2-l2':
       return { halfSizeKm: 7.5, px: px ?? DETAILED_PX }
     case 'sentinel-1-rtc':
+    case 'nisar-gcov':
       return { halfSizeKm: 10, px: px ?? DETAILED_PX }
     case 'gibs-goes-east':
     case 'gibs-goes-west':
@@ -112,6 +113,8 @@ export function sensorName(c: Pick<Capture, 'collection' | 'platform'>): string 
       return 'SEVIRI'
     case 'sentinel-1-rtc':
       return 'C-SAR'
+    case 'nisar-gcov':
+      return 'L-SAR'
   }
 }
 
@@ -129,6 +132,8 @@ export function productLabel(c: Pick<Capture, 'collection' | 'provider' | 'gsdM'
       return m.landsat(metres)
     case 'sentinel-1-rtc':
       return m.sentinel1(metres)
+    case 'nisar-gcov':
+      return m.nisar(metres)
     default:
       return m.other(metres)
   }

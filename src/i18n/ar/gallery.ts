@@ -44,7 +44,7 @@ const gallery: typeof en = {
     all: 'كل الصور، الأحدث أولًا بعد أقرب نظرة',
     detailed: 'صور Sentinel-2 وLandsat، من 10 إلى 30\u00a0مترًا لكل بكسل',
     weather: 'فسيفساء الطقس اليومية، 250\u00a0مترًا لكل بكسل فأكثر',
-    radar: 'صور رادار Sentinel-1، بدقة 20\u00a0مترًا لكل بكسل: عبر السحب، ليلًا ونهارًا',
+    radar: 'صور رادار، بدقة 20\u00a0مترًا لكل بكسل: عبر السحب، ليلًا ونهارًا',
   },
   // A label and its value: the number needs no agreement, and the box has no room for a counted noun.
   photosThisWeek: (n: number) => `هذا الأسبوع: ${f.int(n)}`,

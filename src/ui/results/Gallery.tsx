@@ -785,6 +785,7 @@ function cloudedWords(p: Photo, cover: boolean): string {
 export function credit(c: Photo['capture']): string {
   if (c.collection === 'sentinel-2-l2a' || c.collection === 'sentinel-1-rtc') return `Contains modified Copernicus Sentinel data ${new Date(c.datetime || Date.now()).getUTCFullYear()}`
   if (c.collection === 'landsat-c2-l2') return 'Landsat: USGS / NASA'
+  if (c.collection === 'nisar-gcov') return 'NISAR: NASA / ISRO, via NASA GIBS'
   // The attribution EUMETSAT's data policy asks for (article 6.3).
   if (c.provider === 'eumetsat') return `Contains modified EUMETSAT Meteosat data ${new Date(c.datetime || Date.now()).getUTCFullYear()}`
   if (c.collection === 'gibs-himawari') return 'Himawari: JMA, via NASA GIBS'

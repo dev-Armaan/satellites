@@ -101,8 +101,8 @@ const passView: typeof en = {
   // «NASA łączy»: the present tense, so NASA (feminine) agrees with nothing.
   mosaicNote: (gsdM: number) =>
     `Dzienna mozaika: NASA co dzień łączy pasy obrazowania w\u00a0jedno zdjęcie, ${f.int(gsdM)}\u00a0m na piksel. Mało szczegółowa, ale prawdziwa, z\u00a0dnia tego przelotu.`,
-  radarNote:
-    'Obraz radarowy, nie zdjęcie: Sentinel-1 wysyła mikrofale i\u00a0rejestruje ich echo, więc chmury i\u00a0ciemność mu nie przeszkadzają. Jasność to siła odbicia: budynki i\u00a0nierówny teren są jasne, spokojna woda ciemna.',
+  radarNote: (satellite: string) =>
+    `Obraz radarowy, nie zdjęcie: ${satellite} wysyła mikrofale i\u00a0rejestruje ich echo, więc chmury i\u00a0ciemność mu nie przeszkadzają. Jasność to siła odbicia: budynki i\u00a0nierówny teren są jasne, spokojna woda ciemna.`,
   // The notes above and these footnotes alike: a one-letter word stays with the next one (§6.3).
   noImage: {
     openArchive: (sat: string) => `Ten przelot satelity ${sat} nie dał obrazu tego punktu. Widok przelotu z\u00a0góry.`,

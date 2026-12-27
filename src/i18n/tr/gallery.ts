@@ -48,7 +48,7 @@ const gallery: typeof en = {
     // `ve üzeri`: the idiom for "this figure and beyond"; a larger pixel is the coarser direction. `meteoroloji
     // mozaikleri`, as the results' footnote counts them (*meteoroloji mozaiği*), never *hava durumu* ("forecast").
     weather: 'Günlük meteoroloji mozaikleri, piksel başına 250 m ve üzeri',
-    radar: 'Sentinel-1 radar görüntüleri, piksel başına 20 m: bulutun içinden, gece gündüz',
+    radar: 'Radar görüntüleri, piksel başına 20 m: bulutun içinden, gece gündüz',
   },
   // The number last, so it never takes a suffix.
   photosThisWeek: (n: number) => `bu hafta ${f.int(n)}`,

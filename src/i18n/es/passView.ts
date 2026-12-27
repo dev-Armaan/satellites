@@ -79,8 +79,8 @@ const passView: typeof en = {
     } durante toda la semana.`,
   mosaicNote: (gsdM: number) =>
     `Un mosaico diario: la NASA une las franjas de cada día en una sola imagen, a ${f.int(gsdM)} m por píxel. Poco detallado, pero real, y del mismo día que esta pasada.`,
-  radarNote:
-    'Una imagen de radar, no una foto: Sentinel-1 emite microondas y registra su eco, así que ni las nubes ni la oscuridad lo detienen. El brillo indica con qué fuerza el suelo devuelve las microondas: los edificios y el terreno irregular se ven claros, el agua en calma se ve oscura.',
+  radarNote: (satellite: string) =>
+    `Una imagen de radar, no una foto: ${satellite} emite microondas y registra su eco, así que ni las nubes ni la oscuridad lo detienen. El brillo indica con qué fuerza el suelo devuelve las microondas: los edificios y el terreno irregular se ven claros, el agua en calma se ve oscura.`,
   noImage: {
     openArchive: (sat: string) => `No hay ninguna imagen de este lugar tomada por ${sat} en esta pasada. Vista cenital de la pasada.`,
     radarPrivate: 'Sin imagen pública: el archivo de este operador de radar es privado. Vista cenital de la pasada.',

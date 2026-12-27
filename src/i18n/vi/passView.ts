@@ -78,8 +78,8 @@ const passView: typeof en = {
     } lại ghi một ảnh như vậy.`,
   mosaicNote: (gsdM: number) =>
     `Ảnh ghép hằng ngày: NASA ghép các dải quét trong ngày thành một bức ảnh, mỗi điểm ảnh rộng ${f.int(gsdM)}\u00a0m. Ảnh thô nhưng là ảnh thật, và là ảnh của đúng ngày có lượt bay này.`,
-  radarNote:
-    'Ảnh radar, không phải ảnh chụp: Sentinel-1 phát sóng vi ba và ghi lại sóng phản xạ, nên mây và bóng tối không cản được. Độ sáng cho biết mặt đất phản xạ sóng mạnh đến đâu: nhà cửa và địa hình gồ ghề thì sáng, mặt nước lặng thì tối.',
+  radarNote: (satellite: string) =>
+    `Ảnh radar, không phải ảnh chụp: ${satellite} phát sóng vi ba và ghi lại sóng phản xạ, nên mây và bóng tối không cản được. Độ sáng cho biết mặt đất phản xạ sóng mạnh đến đâu: nhà cửa và địa hình gồ ghề thì sáng, mặt nước lặng thì tối.`,
   /** "Private" archives are *không mở cho công chúng*: *không công khai* after *Không có ảnh công khai* read the word twice */
   noImage: {
     openArchive: (sat: string) => `Không có ảnh ${sat} nào của điểm này từ lượt bay này. ${PLAN}`,

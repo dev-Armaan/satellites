@@ -30,7 +30,7 @@ const gallery: typeof en = {
     all: 'Semua citra: yang paling rinci, lalu yang terbaru',
     detailed: 'Sentinel-2 dan Landsat, 10–30 m per piksel',
     weather: 'Mosaik cuaca harian, 250 m per piksel atau lebih kasar',
-    radar: 'Citra radar Sentinel-1, 20 m per piksel: menembus awan, siang atau malam',
+    radar: 'Citra radar, 20 m per piksel: menembus awan, siang atau malam',
   },
   photosThisWeek: (n: number) => `Pekan ini: ${f.int(n)}`,
   photosThatWeek: (n: number) => `Pekan itu: ${f.int(n)}`,

@@ -151,7 +151,7 @@ const results: typeof en = {
       ]
       if (o.mosaics)
         out.push(' · ', strong(f.int(o.mosaics)), ` ${pl(o.mosaics, 'mosaico meteorológico diário', 'mosaicos meteorológicos diários')} (250–375 m)`)
-      if (o.radar) out.push(' · ', strong(f.int(o.radar)), ` ${pl(o.radar, 'imagem de radar', 'imagens de radar')} (Sentinel-1, 20 m)`)
+      if (o.radar) out.push(' · ', strong(f.int(o.radar)), ` ${pl(o.radar, 'imagem de radar', 'imagens de radar')} (20 m)`)
       if (o.geo)
         out.push(
           ' · ',
@@ -333,6 +333,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${m} m`,
     landsat: (m: number) => `Landsat C2 L2 · ${m} m`,
     sentinel1: (m: number) => `Radar do Sentinel-1 · ${m} m`,
+    nisar: (m: number) => `Radar do NISAR · ${m} m`,
     other: (m: number) => `${m} m`,
   },
   pixel: { m: (m: number) => `${m} m`, km: (km: number) => `${km} km` },

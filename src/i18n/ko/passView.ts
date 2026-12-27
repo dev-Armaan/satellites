@@ -73,8 +73,8 @@ const passView: typeof en = {
   /** 이어 붙인 (stitched): never 모자이크 */
   mosaicNote: (gsdM: number) =>
     `일일 합성 이미지: NASA가 하루 동안의 관측 폭을 한 장으로 이어 붙인 이미지다. 픽셀당 ${f.int(gsdM)} m. 거칠지만 실제 이미지이고, 이번 통과가 있던 날의 것이다.`,
-  radarNote:
-    '레이더 이미지이지 사진이 아니다. Sentinel-1은 마이크로파를 쏘고 그 반사파를 기록하므로, 구름과 어둠에 막히지 않는다. 밝기는 지면이 전파를 얼마나 강하게 되돌려 보내는지를 나타낸다. 건물과 거친 지면은 밝고, 잔잔한 물은 어둡다.',
+  radarNote: (satellite: string) =>
+    `레이더 이미지이지 사진이 아니다. ${satellite}${satellite === 'NISAR' ? '는' : '은'} 마이크로파를 쏘고 그 반사파를 기록하므로, 구름과 어둠에 막히지 않는다. 밝기는 지면이 전파를 얼마나 강하게 되돌려 보내는지를 나타낸다. 건물과 거친 지면은 밝고, 잔잔한 물은 어둡다.`,
   noImage: {
     /** Only Sentinel-1 has an open archive (profiles.ts), so the satellite is a radar: 담다, never 찍다 (§2.3) */
     openArchive: (sat: string) => `${sat} 위성이 이번 통과에서 이 지점을 담은 이미지는 없다. ${PLAN}`,

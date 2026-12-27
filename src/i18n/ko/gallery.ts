@@ -35,7 +35,7 @@ const gallery: typeof en = {
     all: '모든 이미지. 가장 자세한 모습 다음은 최신순',
     detailed: 'Sentinel-2와 Landsat, 픽셀당 10~30 m',
     weather: '일일 기상 합성 이미지, 픽셀당 250 m 이상',
-    radar: 'Sentinel-1 레이더 이미지, 픽셀당 20 m. 구름을 뚫고, 밤낮없이',
+    radar: '레이더 이미지, 픽셀당 20 m. 구름을 뚫고, 밤낮없이',
   },
   /** 지난 일주일 / 그 일주일: a rolling week, never 이번 주 (the calendar week) */
   photosThisWeek: (n: number) => `지난 일주일 ${f.int(n)}장`,

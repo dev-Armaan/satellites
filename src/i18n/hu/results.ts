@@ -179,7 +179,7 @@ const results: typeof en = {
         `${o.detailed ? '\u00a0' : ' '}részletes fotó (Sentinel-2, Landsat, 10–30\u00a0m)`,
       ]
       if (o.mosaics) out.push(' · ', strong(f.int(o.mosaics)), '\u00a0időjárási mozaik (napi, 250–375\u00a0m)')
-      if (o.radar) out.push(' · ', strong(f.int(o.radar)), '\u00a0radarfelvétel (Sentinel-1, 20\u00a0m)')
+      if (o.radar) out.push(' · ', strong(f.int(o.radar)), '\u00a0radarfelvétel (20\u00a0m)')
       // «műholdaktól», the source; «műholdakról» would also read "about satellites".
       const geo = '\u00a0teljes korongos felvétel geostacionárius időjárási műholdaktól (2–5\u00a0km; mindegyiktől a legfrissebbet mutatjuk)'
       if (o.geo) out.push(' · ', strong(f.int(o.geo)), geo)
@@ -410,6 +410,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${m}\u00a0m`,
     landsat: (m: number) => `Landsat C2 L2 · ${m}\u00a0m`,
     sentinel1: (m: number) => `Sentinel-1 radar · ${m}\u00a0m`,
+    nisar: (m: number) => `NISAR radar · ${m}\u00a0m`,
     other: (m: number) => `${m}\u00a0m`,
   },
   pixel: { m: (m: number) => `${m}\u00a0m`, km: (km: number) => `${km}\u00a0km` },

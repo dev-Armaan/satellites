@@ -72,7 +72,7 @@ const about: typeof en = {
       },
       radar: {
         term: 'Radar',
-        text: 'Sentinel-1 không cần Mặt Trời. Vệ tinh phát sóng vi ba và ghi lại sóng phản xạ, nhìn chếch sang một bên đường bay, nên thấy được xuyên mây và cả vào ban đêm. Ảnh của Sentinel-1 cũng công khai, nên chúng tôi hiển thị chúng dưới dạng ảnh xám: chỗ sáng là đất gồ ghề và nhà cửa, chỗ tối là mặt nước lặng.',
+        text: 'Sentinel-1 và NISAR không cần Mặt Trời. Các vệ tinh này phát sóng vi ba và ghi lại sóng phản xạ, nhìn chếch sang một bên đường bay, nên thấy được xuyên mây và cả vào ban đêm. Ảnh của chúng cũng công khai, nên chúng tôi hiển thị chúng dưới dạng ảnh xám: chỗ sáng là đất gồ ghề và nhà cửa, chỗ tối là mặt nước lặng.',
       },
       weather: {
         term: 'Vệ tinh khí tượng',

@@ -16,7 +16,7 @@
  *   last the geostationary frames (GOES, Himawari, Meteosat: the newest full-disc frame of each watcher, 2–5 km),
  *   under the Weather filter with the mosaics.
  *
- * Weather mosaics (250–375 m daily) are photos too. Sentinel-1's radar images are in the same order (newest first)
+ * Weather mosaics (250–375 m daily) are photos too. Radar images (Sentinel-1, NISAR) are in the same order (newest first)
  * but never lead: a radar image is not a photograph, and the cover is what the results wait for. A week with only
  * radar images lists them with no cover. The gallery filter narrows the same order to Detailed (10–30 m), Weather
  * (250 m+) or Radar.
@@ -37,7 +37,7 @@ export interface Photo {
   /** The pass that took it; undefined for the clear cover from before the window */
   pass?: Pass
   /**
-   * Sentinel-2 / Landsat (10–30 m) vs a daily weather mosaic (250–375 m) vs a Sentinel-1 radar image (20 m) vs a
+   * Sentinel-2 / Landsat (10–30 m) vs a daily weather mosaic (250–375 m) vs a radar image (20 m) vs a
    * geostationary imager's newest full-disc frame (2–5 km)
    */
   kind: 'detailed' | 'mosaic' | 'radar' | 'geo'

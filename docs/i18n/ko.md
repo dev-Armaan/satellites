@@ -576,7 +576,7 @@ numbers with `fmt('ko')`. "(same)" means the English stays as it is.
 | why.none | 이미지를 공개하는 관측 위성은 낮에 이곳 상공을 지나가지 않았다. |
 | verdictGroup | 분류별 통과. 누르면 해당 목록으로 이동한다. |
 | verdictReadout | [N]회: [TITLE] |
-| notes.counted | **[N]**장 상세 이미지(Sentinel-2, Landsat, 10~30 m) · **[N]**장 일일 기상 합성 이미지(250~375 m) · **[N]**장 레이더 이미지(Sentinel-1, 20 m) · **[N]**장 정지궤도 기상위성의 지구 전면 이미지(2~5 km, 위성마다 가장 최신 이미지를 보여 준다). 관측 위성과 유인 위성 [S]기의 통과 [P]회를 확인했다. Write it noun first: 상세 이미지 **29**장(…) · 일일 기상 합성 이미지 **12**장(…) …; the strong part is the number alone, the counter text after it. |
+| notes.counted | **[N]**장 상세 이미지(Sentinel-2, Landsat, 10~30 m) · **[N]**장 일일 기상 합성 이미지(250~375 m) · **[N]**장 레이더 이미지(20 m) · **[N]**장 정지궤도 기상위성의 지구 전면 이미지(2~5 km, 위성마다 가장 최신 이미지를 보여 준다). 관측 위성과 유인 위성 [S]기의 통과 [P]회를 확인했다. Write it noun first: 상세 이미지 **29**장(…) · 일일 기상 합성 이미지 **12**장(…) …; the strong part is the number alone, the counter text after it. |
 | notes.checked | 관측 위성과 유인 위성 [S]기의 통과 [P]회를 확인했다. |
 | notes.passTimes | 통과 시각은 각 위성이 [PLACE]에 가장 가까웠던 때로, 공개 궤도 요소로 계산했다(받은 시각 [STAMP]). 현지 시각은 [ZONE] 기준이다. (no stamp: …계산했다.) |
 | sheetLabel / computingPasses | [PLACE] 상공의 위성 / 통과 계산 중 |

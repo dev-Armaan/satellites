@@ -100,7 +100,7 @@ const about: typeof en = {
       /** Radar is never *foto* (it.md §4): *immagini*, shown in grey; *chiari* / *scuri* are tones here, not a sky state */
       radar: {
         term: 'Radar',
-        text: 'Sentinel-1 non ha bisogno del sole. Emette microonde e ne registra l’eco: così vede attraverso le nuvole e di notte, guardando di lato rispetto alla sua traccia al suolo. Anche le sue immagini sono pubbliche, quindi le mostriamo, in grigio: i toni chiari sono terreno accidentato ed edifici, quelli scuri acqua calma.',
+        text: 'Sentinel-1 e NISAR non hanno bisogno del sole. Emettono microonde e ne registrano l’eco: così vedono attraverso le nuvole e di notte, guardando di lato rispetto alla loro traccia al suolo. Anche le loro immagini sono pubbliche, quindi le mostriamo, in grigio: i toni chiari sono terreno accidentato ed edifici, quelli scuri acqua calma.',
       },
       weather: {
         term: 'Satelliti meteo',

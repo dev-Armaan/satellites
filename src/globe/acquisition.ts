@@ -105,8 +105,8 @@ export function decalSpecFor(collection: CaptureCollection, mobile: boolean): { 
   const px = mobile ? 768 : 1024
   if (collection === 'sentinel-2-l2a') return { halfSizeKm: 40, px }
   if (collection === 'landsat-c2-l2') return { halfSizeKm: 45, px }
-  // Sentinel-1 radar: the same strip as Sentinel-2's (its scenes are ~250 × 170 km).
-  if (collection === 'sentinel-1-rtc') return { halfSizeKm: 40, px }
+  // Radar: the same strip as Sentinel-2's (Sentinel-1's scenes are ~250 × 170 km, NISAR's 240 km wide).
+  if (collection === 'sentinel-1-rtc' || collection === 'nisar-gcov') return { halfSizeKm: 40, px }
   if (isDaily(collection)) return { halfSizeKm: 300, px }
   // A geostationary frame: the gallery card itself (the same 800 km square at the same size, so one download serves
   // both), painted where the scan line crosses the place.
@@ -115,13 +115,13 @@ export function decalSpecFor(collection: CaptureCollection, mobile: boolean): { 
 }
 
 /**
- * Images that need no sunlight, so the globe shows them on the night side too: a Sentinel-1 radar crop
- * (imagery/radar.ts), and a geostationary imager's frame (GOES and Himawari from NASA GIBS, the Meteosats from
+ * Images that need no sunlight, so the globe shows them on the night side too: a radar crop
+ * (imagery/radar.ts, imagery/nisar.ts), and a geostationary imager's frame (GOES and Himawari from NASA GIBS, the Meteosats from
  * EUMETSAT), which is taken round the clock: at night it is city lights and cloud, or infrared. Drawn only by the day
  * term it painted nothing after dark (seen at 23:21 in Oregon: the scan ran and the ground stayed as it was).
  */
 export const needsNoSun = (url: string) =>
-  /[?&]collection=sentinel-1-rtc&/.test(url) || url.startsWith('https://view.eumetsat.int/geoserver/') || /[?&]LAYERS=(GOES-(East|West)_ABI_|Himawari_AHI_)/.test(url)
+  /[?&]collection=sentinel-1-rtc&/.test(url) || url.startsWith('https://view.eumetsat.int/geoserver/') || /[?&]LAYERS=(GOES-(East|West)_ABI_|Himawari_AHI_|NISAR_L2_)/.test(url)
 
 /** A geostationary frame's URL (NASA GIBS or EUMETSAT). */
 const isGeoFrameUrl = (url: string) => url.startsWith('https://view.eumetsat.int/geoserver/') || /[?&]LAYERS=(GOES-(East|West)_ABI_|Himawari_AHI_)/.test(url)

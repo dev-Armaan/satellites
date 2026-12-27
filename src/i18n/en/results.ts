@@ -174,7 +174,7 @@ export default ns('results', {
       const out: Part[] = [strong(en.int(o.detailed)), ` detailed ${images(o.detailed)} (Sentinel-2, Landsat, 10–30 m)`]
       const mosaics = en.plural(o.mosaics, { one: 'mosaic', other: 'mosaics' })
       if (o.mosaics) out.push(' · ', strong(en.int(o.mosaics)), ` daily weather ${mosaics} (250–375 m)`)
-      if (o.radar) out.push(' · ', strong(en.int(o.radar)), ` radar ${images(o.radar)} (Sentinel-1, 20 m)`)
+      if (o.radar) out.push(' · ', strong(en.int(o.radar)), ` radar ${images(o.radar)} (20 m)`)
       const geo = ` full-disc ${images(o.geo)} from geostationary weather satellites (2–5 km; the newest of each is shown)`
       if (o.geo) out.push(' · ', strong(en.int(o.geo)), geo)
       out.push(`. ${checkedEn(o.passes, o.satellites)}`)
@@ -507,6 +507,7 @@ export default ns('results', {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${m} m`,
     landsat: (m: number) => `Landsat C2 L2 · ${m} m`,
     sentinel1: (m: number) => `Sentinel-1 radar · ${m} m`,
+    nisar: (m: number) => `NISAR radar · ${m} m`,
     other: (m: number) => `${m} m`,
   },
   /** A picture's ground pixel alone ("10 m", "2 km"): whole numbers, never grouped */

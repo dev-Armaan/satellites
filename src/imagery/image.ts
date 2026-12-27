@@ -72,8 +72,11 @@ const EMPTY_NO_DATA = 0.98
 const isGibsUrl = (url: string) => url.startsWith(GIBS_WMS)
 /** A Meteosat picture: a small one cut from the site's cache of frames, or a large one from EUMETSAT's map service. */
 const isEumetsatUrl = (url: string) => url.startsWith(EUMETSAT_WMS) || url.startsWith(`${GEO_CUT}?`)
-/** Weather imagery (NASA GIBS, EUMETSAT): shown from bytes the pixels worker has checked for "no data". */
-const isCheckedUrl = (url: string) => isGibsUrl(url) || isEumetsatUrl(url)
+/**
+ * Weather imagery (NASA GIBS, EUMETSAT): shown from bytes the pixels worker has checked for "no data". GIBS serves
+ * NISAR's radar images too, and those are toned instead (loadToned; one with no data is a 404 there).
+ */
+const isCheckedUrl = (url: string) => (isGibsUrl(url) || isEumetsatUrl(url)) && !isRadarUrl(url)
 
 /**
  * A NASA GIBS photo or a EUMETSAT frame for display (I-1): fetched and checked for "no data" in the pixels worker (its 32 px decode),

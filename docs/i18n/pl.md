@@ -815,7 +815,7 @@ the season and nothing else (§8).
 | `results.sheetLabel(place)` / `shareWeekLabel` | *[PLACE]: satelity nad tym miejscem* / *Udostępnij ten tydzień: [PLACE]* (*tamten tydzień* for an older week) |
 | `results.head.newSearch` / `cancel` / `close` / `change` | *Szukaj* / *Anuluj* / *Zamknij* / *Zmień* (the three share one box: keep them about as long as the English) |
 | `results.footer.checkPlace` / `clearest` | `[strong('Sprawdź '), 'swoje miejsce']` / `[strong('Zobacz '), 'najczystsze ujęcie']` (each reads alone without its strong part) |
-| `results.notes.counted` | *[12] dokładnych obrazów (Sentinel-2, Landsat, 10–30 m) · [3] dzienne mozaiki pogodowe (250–375 m) · [2] obrazy radarowe (Sentinel-1, 20 m) · [1700] obrazów pełnej tarczy z geostacjonarnych satelitów pogodowych (2–5 km; pokazujemy najnowszy z każdego). Sprawdzono [812] przelotów ([412] satelitów obserwacyjnych i stacji załogowych).* |
+| `results.notes.counted` | *[12] dokładnych obrazów (Sentinel-2, Landsat, 10–30 m) · [3] dzienne mozaiki pogodowe (250–375 m) · [2] obrazy radarowe (20 m) · [1700] obrazów pełnej tarczy z geostacjonarnych satelitów pogodowych (2–5 km; pokazujemy najnowszy z każdego). Sprawdzono [812] przelotów ([412] satelitów obserwacyjnych i stacji załogowych).* |
 | `results.notes.passTimes` | *Czas przelotu to chwila, w której satelita był najbliżej tego miejsca, liczona z publicznych elementów orbitalnych (pobranych 2026-11-08 03:31Z). Czas lokalny: America/Toronto.* |
 | `results.geo.none` | *Żaden działający geostacjonarny satelita pogodowy nie widzi tego miejsca wyżej niż 5° nad horyzontem.* |
 | `results.geo.facts` | *0.0°E · elewacja 23,4° · co 10 min* |

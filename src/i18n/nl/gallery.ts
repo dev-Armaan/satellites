@@ -41,7 +41,7 @@ const gallery: typeof en = {
     all: 'Alle beelden: eerst het scherpste, dan de nieuwste',
     detailed: 'Sentinel-2 en Landsat, 10–30 m per pixel',
     weather: 'Dagelijkse weermozaïeken, 250 m per pixel en grover',
-    radar: 'Radarbeelden van Sentinel-1, 20 m per pixel: door wolken heen, dag en nacht',
+    radar: 'Radarbeelden, 20 m per pixel: door wolken heen, dag en nacht',
   },
   photosThisWeek: (n: number) => `${f.int(n)} deze week`,
   photosThatWeek: (n: number) => `${f.int(n)} die week`,

@@ -278,7 +278,7 @@ Each reason is a whole sentence in the catalog. Summary.tsx capitalises its firs
 **The footnote under the summary** (`notes.counted`, each count bold, ranges are ground resolution):
 
 > **12** detaillierte Bilder (Sentinel-2, Landsat, 10–30 m) · **3** tägliche Wettermosaike (250–375 m) · **1** Radarbild
-> (Sentinel-1, 20 m) · **1.008** Vollscheibenbilder geostationärer Wettersatelliten (2–5 km; von jedem wird das neueste
+> (20 m) · **1.008** Vollscheibenbilder geostationärer Wettersatelliten (2–5 km; von jedem wird das neueste
 > gezeigt). 1.234 Überflüge von 250 Erdbeobachtungssatelliten und Raumstationen geprüft.
 
 `one` forms: *1 detailliertes Bild*, *1 tägliches Wettermosaik*, *1 Vollscheibenbild*, *1 Überflug von 1 …*.

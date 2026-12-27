@@ -98,7 +98,7 @@ const about: typeof en = {
        */
       radar: {
         term: 'Radar',
-        text: 'Sentinel-1 braucht kein Sonnenlicht. Das Radar an Bord sendet Mikrowellen aus und zeichnet ihr Echo auf. So sieht es durch Wolken und bei Nacht und blickt dabei seitlich neben die Bodenspur. Auch diese Bilder sind öffentlich, und wir zeigen sie in Graustufen: Gebäude und rauer Boden sind hell, ruhiges Wasser ist dunkel.',
+        text: 'Sentinel-1 und NISAR brauchen kein Sonnenlicht. Das Radar an Bord sendet Mikrowellen aus und zeichnet ihr Echo auf. So sieht es durch Wolken und bei Nacht und blickt dabei seitlich neben die Bodenspur. Auch diese Bilder sind öffentlich, und wir zeigen sie in Graustufen: Gebäude und rauer Boden sind hell, ruhiges Wasser ist dunkel.',
       },
       weather: {
         term: 'Wettersatelliten',

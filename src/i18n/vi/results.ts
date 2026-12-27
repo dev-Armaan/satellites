@@ -124,7 +124,7 @@ const results: typeof en = {
     counted: (o: { detailed: number; mosaics: number; radar: number; geo: number; passes: number; satellites: number }): Rich => {
       const out: Part[] = [strong(f.int(o.detailed)), ' ảnh chi tiết (Sentinel-2, Landsat, 10–30 m)']
       if (o.mosaics) out.push(' · ', strong(f.int(o.mosaics)), ' ảnh ghép thời tiết hằng ngày (250–375 m)')
-      if (o.radar) out.push(' · ', strong(f.int(o.radar)), ' ảnh radar (Sentinel-1, 20 m)')
+      if (o.radar) out.push(' · ', strong(f.int(o.radar)), ' ảnh radar (20 m)')
       if (o.geo) {
         out.push(' · ', strong(f.int(o.geo)), ' ảnh toàn đĩa từ vệ tinh khí tượng địa tĩnh (2–5 km; hiển thị ảnh mới nhất của mỗi vệ tinh)')
       }
@@ -326,6 +326,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${px(m)} m`,
     landsat: (m: number) => `Landsat C2 L2 · ${px(m)} m`,
     sentinel1: (m: number) => `Radar Sentinel-1 · ${px(m)} m`,
+    nisar: (m: number) => `Radar NISAR · ${px(m)} m`,
     other: (m: number) => `${px(m)} m`,
   },
   pixel: { m: (m: number) => `${px(m)} m`, km: (km: number) => `${px(km)} km` },

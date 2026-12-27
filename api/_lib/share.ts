@@ -48,6 +48,8 @@ export const CAPTURE_COLLECTIONS = [
   // The Meteosats' frames, from EUMETSAT (migration 0014 lets create_share keep them)
   'eumetsat-meteosat-0deg',
   'eumetsat-meteosat-iodc',
+  // NISAR radar (migration 0042 lets create_share keep it)
+  'nisar-gcov',
 ] as const
 export type CaptureCollection = (typeof CAPTURE_COLLECTIONS)[number]
 

@@ -1,5 +1,5 @@
 /**
- * Sentinel-1 radar images in the app: the crop URL for a capture at a place (api/_lib/radar.ts builds it, shared with
+ * Sentinel-1 radar images in the app (NISAR's are ./nisar.ts): the crop URL for a capture at a place (api/_lib/radar.ts builds it, shared with
  * the server's share cards; see there for why the crop, the encoding and the tone are what they are). Never put this
  * URL straight into an <img>: the pixels worker tones it first (pixels.ts, through radarTone.ts).
  */

@@ -93,7 +93,7 @@ const about: typeof en = {
       /** Radar is never a `foto`; `de satelliet` and `de radar` instead of a pronoun (§5) */
       radar: {
         term: 'Radar',
-        text: 'Sentinel-1 heeft de zon niet nodig. De satelliet zendt microgolven uit en registreert de echo, dus de radar kijkt door wolken heen en ook ’s nachts, schuin opzij van het grondspoor. Ook deze beelden zijn openbaar, dus we tonen ze, in grijs: licht is ruwe grond en gebouwen, donker is kalm water.',
+        text: 'Sentinel-1 en NISAR hebben de zon niet nodig. De satellieten zenden microgolven uit en registreren de echo, dus de radar kijkt door wolken heen en ook ’s nachts, schuin opzij van het grondspoor. Ook deze beelden zijn openbaar, dus we tonen ze, in grijs: licht is ruwe grond en gebouwen, donker is kalm water.',
       },
       /** "frame" is a full-disc `beeld` here, not a time-lapse `frame` (§4.1) */
       weather: {

@@ -139,7 +139,7 @@ const results: typeof en = {
       const mosaics = f.plural(o.mosaics, { one: 'dagelijks weermozaïek', other: 'dagelijkse weermozaïeken' })
       if (o.mosaics) out.push(' · ', strong(f.int(o.mosaics)), ` ${mosaics} (250–375 m)`)
       const radar = f.plural(o.radar, { one: 'radarbeeld', other: 'radarbeelden' })
-      if (o.radar) out.push(' · ', strong(f.int(o.radar)), ` ${radar} (Sentinel-1, 20 m)`)
+      if (o.radar) out.push(' · ', strong(f.int(o.radar)), ` ${radar} (20 m)`)
       const geo = ` ${images(o.geo)} van de hele aardschijf, gemaakt door geostationaire weersatellieten (2–5 km; van elke satelliet wordt het nieuwste getoond)`
       if (o.geo) out.push(' · ', strong(f.int(o.geo)), geo)
       out.push(`. ${checked(o.passes, o.satellites)}`)
@@ -310,6 +310,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${m} m`,
     landsat: (m: number) => `Landsat C2 L2 · ${m} m`,
     sentinel1: (m: number) => `Sentinel-1 · radar · ${m} m`,
+    nisar: (m: number) => `NISAR · radar · ${m} m`,
     other: (m: number) => `${m} m`,
   },
   pixel: { m: (m: number) => `${m} m`, km: (km: number) => `${km} km` },

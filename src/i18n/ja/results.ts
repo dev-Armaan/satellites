@@ -118,7 +118,7 @@ const results: typeof en = {
     counted: (o: { detailed: number; mosaics: number; radar: number; geo: number; passes: number; satellites: number }): Rich => {
       const out: Part[] = ['詳細画像', strong(f.int(o.detailed)), '枚（Sentinel-2、Landsat、10〜30 m）']
       if (o.mosaics) out.push(' · 気象衛星の日別画像', strong(f.int(o.mosaics)), '枚（250〜375 m）')
-      if (o.radar) out.push(' · レーダー画像', strong(f.int(o.radar)), '枚（Sentinel-1、20 m）')
+      if (o.radar) out.push(' · レーダー画像', strong(f.int(o.radar)), '枚（20 m）')
       if (o.geo) out.push(' · 静止気象衛星の全球画像', strong(f.int(o.geo)), '枚（2〜5 km、表示は各衛星の最新の1枚）')
       out.push(`。${checkedJa(o.passes, o.satellites)}`)
       return out
@@ -317,6 +317,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${m} m`,
     landsat: (m: number) => `Landsat C2 L2 · ${m} m`,
     sentinel1: (m: number) => `Sentinel-1レーダー · ${m} m`,
+    nisar: (m: number) => `NISARレーダー · ${m} m`,
     other: (m: number) => `${m} m`,
   },
   pixel: { m: (m: number) => `${m} m`, km: (km: number) => `${km} km` },

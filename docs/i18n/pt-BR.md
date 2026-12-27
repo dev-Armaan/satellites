@@ -313,7 +313,7 @@ Static text may give known names an article (*o Sentinel-2*, *o Landsat*); slots
 **Footnotes** (`results.notes`; counts are strong parts):
 
 > **31** imagens detalhadas (Sentinel-2, Landsat, 10–30 m) · **12** mosaicos meteorológicos diários (250–375 m) ·
-> **4** imagens de radar (Sentinel-1, 20 m) · **1.715** imagens de disco completo de satélites meteorológicos
+> **4** imagens de radar (20 m) · **1.715** imagens de disco completo de satélites meteorológicos
 > geoestacionários (2–5 km; a mais recente de cada um aparece aqui). Verificamos 412 passagens de 38 satélites de
 > observação e estações tripuladas.
 

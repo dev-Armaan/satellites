@@ -85,7 +85,7 @@ const about: typeof en = {
       /** Radar is never *foto* (id.md §4.1) */
       radar: {
         term: 'Radar',
-        text: 'Sentinel-1 tidak butuh matahari. Satelit ini memancarkan gelombang mikro dan merekam pantulannya, jadi bisa menembus awan dan tetap melihat pada malam hari. Radarnya menghadap ke satu sisi jejak permukaannya. Citranya juga dipublikasikan, jadi kami menampilkannya dalam warna abu-abu: terang berarti tanah kasar dan bangunan, gelap berarti air yang tenang.',
+        text: 'Sentinel-1 dan NISAR tidak butuh matahari. Satelit-satelit ini memancarkan gelombang mikro dan merekam pantulannya, jadi bisa menembus awan dan tetap melihat pada malam hari. Radarnya menghadap ke satu sisi jejak permukaannya. Citranya juga dipublikasikan, jadi kami menampilkannya dalam warna abu-abu: terang berarti tanah kasar dan bangunan, gelap berarti air yang tenang.',
       },
       weather: {
         term: 'Satelit cuaca',

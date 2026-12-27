@@ -181,7 +181,7 @@ const results: typeof en = {
           ' (250–375 m)',
         )
       if (o.radar)
-        out.push(' · ', strong(f.int(o.radar)), f.plural(o.radar, { one: ' Radarbild', other: ' Radarbilder' }), ' (Sentinel-1, 20 m)')
+        out.push(' · ', strong(f.int(o.radar)), f.plural(o.radar, { one: ' Radarbild', other: ' Radarbilder' }), ' (20 m)')
       if (o.geo)
         out.push(
           ' · ',
@@ -380,6 +380,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${size(m)} m`,
     landsat: (m: number) => `Landsat C2 L2 · ${size(m)} m`,
     sentinel1: (m: number) => `Sentinel-1-Radar · ${size(m)} m`,
+    nisar: (m: number) => `NISAR-Radar · ${size(m)} m`,
     other: (m: number) => `${size(m)} m`,
   },
   pixel: { m: (m: number) => `${size(m)} m`, km: (km: number) => `${size(km)} km` },

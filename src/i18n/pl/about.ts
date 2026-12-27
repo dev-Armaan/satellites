@@ -86,7 +86,7 @@ const about: typeof en = {
       },
       radar: {
         term: 'Radar',
-        text: 'Satelita Sentinel-1 nie potrzebuje słońca. Wysyła mikrofale i\u00a0rejestruje ich echo, dzięki czemu widzi przez chmury i\u00a0w\u00a0nocy, patrząc w\u00a0bok od śladu orbity. Jego obrazy też są publiczne, więc je pokazujemy, w\u00a0odcieniach szarości: nierówny teren i\u00a0budynki są jasne, spokojna woda ciemna.',
+        text: 'Satelity Sentinel-1 i\u00a0NISAR nie potrzebują słońca. Wysyłają mikrofale i\u00a0rejestrują ich echo, dzięki czemu widzą przez chmury i\u00a0w\u00a0nocy, patrząc w\u00a0bok od śladu orbity. Ich obrazy też są publiczne, więc je pokazujemy, w\u00a0odcieniach szarości: nierówny teren i\u00a0budynki są jasne, spokojna woda ciemna.',
       },
       weather: {
         term: 'Satelity pogodowe',

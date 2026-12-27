@@ -164,7 +164,7 @@ const results: typeof en = {
         ? ['ภาพถ่ายละเอียด ', strong(f.int(o.detailed)), '\u00a0ภาพ (Sentinel-2, Landsat, 10–30\u00a0m)']
         : [strong('ไม่มี'), 'ภาพถ่ายละเอียด (Sentinel-2, Landsat, 10–30\u00a0m)']
       if (o.mosaics) out.push(' · โมเสกรายวันจากดาวเทียมอุตุนิยมวิทยา ', strong(f.int(o.mosaics)), '\u00a0ภาพ (250–375\u00a0m)')
-      if (o.radar) out.push(' · ภาพเรดาร์ ', strong(f.int(o.radar)), '\u00a0ภาพ (Sentinel-1, 20\u00a0m)')
+      if (o.radar) out.push(' · ภาพเรดาร์ ', strong(f.int(o.radar)), '\u00a0ภาพ (20\u00a0m)')
       if (o.geo) {
         out.push(
           ' · ภาพโลกเต็มดวงจากดาวเทียมอุตุนิยมวิทยาค้างฟ้า ',
@@ -380,6 +380,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${m}\u00a0m`,
     landsat: (m: number) => `Landsat C2 L2 · ${m}\u00a0m`,
     sentinel1: (m: number) => `เรดาร์ Sentinel-1 · ${m}\u00a0m`,
+    nisar: (m: number) => `เรดาร์ NISAR · ${m}\u00a0m`,
     other: (m: number) => `${m}\u00a0m`,
   },
   pixel: { m: (m: number) => `${m}\u00a0m`, km: (km: number) => `${km}\u00a0km` },

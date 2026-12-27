@@ -1153,7 +1153,7 @@ programme in a blurb (§8).
 | Weather satellites still swept it in infrared, 42 times. | 气象卫星仍用红外扫过这里 42 次。 |
 | Sentinel-2 or Landsat crossed it 3 times in daylight, but no scene has been published yet. | Sentinel-2 或 Landsat 白天经过这里 3 次，但还没有公开任何图像。 |
 | No open imaging satellite crossed it in daylight. | 白天没有开放数据的成像卫星经过这里。 |
-| 12 detailed images (Sentinel-2, Landsat, 10–30 m) · 3 daily weather mosaics (250–375 m) · 2 radar images (Sentinel-1, 20 m) · 1,008 full-disc images from geostationary weather satellites (2–5 km; the newest of each is shown). 1,204 passes from 412 imaging and crewed satellites checked. | 12 张精细图像（Sentinel-2、Landsat，10–30 m）· 3 张每日气象拼接图（250–375 m）· 2 张雷达图像（Sentinel-1，20 m）· 1,008 张静止气象卫星全圆盘图像（2–5 km；每颗只显示最新一张）。已核查 412 颗成像卫星和载人航天器的 1,204 次过境。 |
+| 12 detailed images (Sentinel-2, Landsat, 10–30 m) · 3 daily weather mosaics (250–375 m) · 2 radar images (20 m) · 1,008 full-disc images from geostationary weather satellites (2–5 km; the newest of each is shown). 1,204 passes from 412 imaging and crewed satellites checked. | 12 张精细图像（Sentinel-2、Landsat，10–30 m）· 3 张每日气象拼接图（250–375 m）· 2 张雷达图像（20 m）· 1,008 张静止气象卫星全圆盘图像（2–5 km；每颗只显示最新一张）。已核查 412 颗成像卫星和载人航天器的 1,204 次过境。 |
 | Photos · All · Detailed · Weather · Radar | 图像 · 全部 · 精细 · 气象 · 雷达 |
 | Closest look · Last clear look · Clouded over · Daily mosaic | 最清晰画面 · 最近一次无云画面 · 云层遮挡 · 每日拼接图 |
 | This week's passes saw mostly cloud · Here's the last clear look | 这一周的过境大多只看到了云 · 这是最近一次无云画面 |

@@ -201,6 +201,7 @@ export interface TrackPoint {
  *  - STAC (Planetary Computer / Earth Search): per-scene, 10–30 m
  *  - NASA GIBS: daily VIIRS/MODIS true-colour mosaics (250–375 m) and 10-min geostationary GeoColor (1–2 km)
  *  - Sentinel-1 radar (Planetary Computer `sentinel-1-rtc`): per-scene backscatter, shown at 20 m; not a photograph
+ *  - NISAR radar (NASA GIBS's daily layer of its GCOV images, `nisar-gcov`): the same, in L-band
  */
 export type CaptureCollection =
   | 'sentinel-2-l2a'
@@ -216,6 +217,7 @@ export type CaptureCollection =
   | 'eumetsat-meteosat-0deg'
   | 'eumetsat-meteosat-iodc'
   | 'sentinel-1-rtc'
+  | 'nisar-gcov'
 
 /**
  * Where a geostationary watcher's newest frame comes from (src/imagery/geoFrames.ts: NASA GIBS or EUMETSAT). The

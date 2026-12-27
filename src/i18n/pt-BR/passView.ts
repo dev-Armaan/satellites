@@ -91,8 +91,8 @@ const passView: typeof en = {
     }, a semana inteira.`,
   mosaicNote: (gsdM: number) =>
     `Um mosaico diário: a NASA junta as faixas de cada dia em uma só imagem, a ${f.int(gsdM)} m por pixel. Pouco detalhado, mas real, e do dia desta passagem.`,
-  radarNote:
-    'Uma imagem de radar, não uma fotografia: o Sentinel-1 emite micro-ondas e capta o eco, por isso nuvens e escuridão não atrapalham. O brilho mostra quanto o solo devolve o sinal: prédios e terreno irregular aparecem claros, água calma aparece escura.',
+  radarNote: (satellite: string) =>
+    `Uma imagem de radar, não uma fotografia: o ${satellite} emite micro-ondas e capta o eco, por isso nuvens e escuridão não atrapalham. O brilho mostra quanto o solo devolve o sinal: prédios e terreno irregular aparecem claros, água calma aparece escura.`,
   noImage: {
     openArchive: (sat: string) => `O satélite ${sat} não tem imagem deste ponto nesta passagem. Vista de cima da passagem.`,
     radarPrivate: 'Sem imagem pública: o arquivo deste operador de radar é privado. Vista de cima da passagem.',

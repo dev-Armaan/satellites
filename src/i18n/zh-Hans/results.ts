@@ -123,7 +123,7 @@ const results: typeof en = {
         ? [strong(f.int(o.detailed)), `${NB}张精细图像（Sentinel-2、Landsat，10–30${NB}m）`]
         : [`没有精细图像（Sentinel-2、Landsat，10–30${NB}m）`]
       if (o.mosaics) out.push('· ', strong(f.int(o.mosaics)), `${NB}张每日气象拼接图（250–375${NB}m）`)
-      if (o.radar) out.push('· ', strong(f.int(o.radar)), `${NB}张雷达图像（Sentinel-1，20${NB}m）`)
+      if (o.radar) out.push('· ', strong(f.int(o.radar)), `${NB}张雷达图像（20${NB}m）`)
       if (o.geo) out.push('· ', strong(f.int(o.geo)), `${NB}张静止气象卫星全圆盘图像（2–5${NB}km；每颗只显示最新一张）`)
       out.push(`。${checked(o.passes, o.satellites)}`)
       return out
@@ -314,6 +314,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${m} m`,
     landsat: (m: number) => `Landsat C2 L2 · ${m} m`,
     sentinel1: (m: number) => `Sentinel-1 雷达 · ${m} m`,
+    nisar: (m: number) => `NISAR 雷达 · ${m} m`,
     other: (m: number) => `${m} m`,
   },
   pixel: { m: (m: number) => `${m} m`, km: (km: number) => `${km} km` },

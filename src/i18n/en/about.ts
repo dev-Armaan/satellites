@@ -106,7 +106,7 @@ export default ns('about', {
       daylight: { term: 'Daylight', text: 'Regular cameras need the sun. A pass in the dark never counts as a photo.' },
       radar: {
         term: 'Radar',
-        text: 'Sentinel-1 doesn’t need the sun. It sends out microwaves and records the echo, so it sees through cloud and at night, looking off to one side of its track. Its images are public too, so we show them, in grey: bright is rough ground and buildings, dark is calm water.',
+        text: 'Sentinel-1 and NISAR don’t need the sun. They send out microwaves and record the echo, so they see through cloud and at night, looking off to one side of their track. Their images are public too, so we show them, in grey: bright is rough ground and buildings, dark is calm water.',
       },
       weather: {
         term: 'Weather satellites',

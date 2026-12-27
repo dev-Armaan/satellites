@@ -33,7 +33,7 @@ const gallery: typeof en = {
     all: 'Mọi ảnh: chi tiết nhất trước, rồi đến mới nhất',
     detailed: 'Sentinel-2 và Landsat, điểm ảnh 10–30 m',
     weather: 'Ảnh ghép thời tiết hằng ngày, điểm ảnh từ 250 m trở lên',
-    radar: 'Ảnh radar Sentinel-1, điểm ảnh 20 m: xuyên mây, cả ngày lẫn đêm',
+    radar: 'Ảnh radar, điểm ảnh 20 m: xuyên mây, cả ngày lẫn đêm',
   },
   photosThisWeek: (n: number) => `Tuần này: ${f.int(n)}`,
   photosThatWeek: (n: number) => `Tuần đó: ${f.int(n)}`,

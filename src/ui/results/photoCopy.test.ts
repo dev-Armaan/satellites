@@ -145,7 +145,7 @@ describe('pass copy (English baseline)', () => {
     expect(m.fullDiscNote('2 km', 1)).toContain('it has taken one like it every minute all week.')
     expect(m.mosaicNote(250)).toBe('A daily mosaic: NASA stitches each day’s swaths into one picture at 250 m per pixel. Coarse, but real, and from this pass’s day.')
     expect(m.noImage.openArchive('Landsat 9')).toBe('No Landsat 9 image of this spot from this pass. Plan view of the pass.')
-    expect(m.radarNote).toBe(
+    expect(m.radarNote('Sentinel-1')).toBe(
       'A radar image, not a photograph: Sentinel-1 sends out microwaves and records their echo, so cloud and darkness don’t stop it. Brightness is how strongly the ground sends them back: buildings and rough ground are bright, calm water is dark.',
     )
     expect(m.links.viewSource('Planetary Computer')).toBe('View source · Planetary Computer')

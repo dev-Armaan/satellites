@@ -125,7 +125,7 @@ function PassBody({ model, pass, entering }: { model: ResultsModel; pass: Pass; 
         {capture && !isDailyMosaic(capture) && !isRadar(capture) && !isGeoFrame(capture) ? <SpotLine state={cloud} /> : null}
         {capture && isGeoFrame(capture) ? <p className={r.footnote}>{m.fullDiscNote(pixelLabel(capture), meta.profile?.cadenceMin)}</p> : null}
         {capture && isDailyMosaic(capture) ? <p className={r.footnote}>{m.mosaicNote(capture.gsdM)}</p> : null}
-        {capture && isRadar(capture) ? <p className={r.footnote}>{m.radarNote}</p> : null}
+        {capture && isRadar(capture) ? <p className={r.footnote}>{m.radarNote(capture.collection === 'nisar-gcov' ? 'NISAR' : 'Sentinel-1')}</p> : null}
         {blurb ? <p className={r.blurb}>{blurb}</p> : null}
         {capture ? <Links capture={capture} pass={pass} meta={meta} placeLabel={place.canonicalLabel ?? place.label} /> : null}
       </section>

@@ -23,7 +23,7 @@
  * its headline by phrase at its own leading (HEAD_THAI), and breaks its other lines between Thai words (wrap).
  */
 import { isolateIslands, outsideIsolates } from './bidi'
-import { geoCaptureFromItem, gibsWmsUrl, pcCropUrl, radarCropUrl, radarPolOfItemId } from '@/imagery'
+import { geoCaptureFromItem, gibsWmsUrl, nisarCropUrl, pcCropUrl, radarCropUrl, radarPolOfItemId } from '@/imagery'
 import { bboxAround } from '@/lib/geo'
 import type { Capture, Pass, Report } from '@/types'
 import {
@@ -119,6 +119,7 @@ export function cropUrlFor(capture: Pick<Capture, 'provider' | 'collection' | 'i
     const pol = radarPolOfItemId(capture.itemId)
     return pol ? radarCropUrl(capture.itemId, pol, { lat, lon }, opts).replace(/\.png\?/, '.jpg?') : undefined
   }
+  if (capture.collection === 'nisar-gcov') return nisarCropUrl(capture.itemId, { lat, lon }, opts)
   // A geostationary frame, from NASA GIBS or EUMETSAT: the layer and the time are its item id.
   const geo = geoCaptureFromItem(capture.collection, capture.itemId, { lat, lon })
   if (geo) return geo.cropUrl(opts)

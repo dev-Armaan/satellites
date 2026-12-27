@@ -814,6 +814,7 @@ export function localStamp(ms: number, timeZone = 'UTC', locale: Locale = DEFAUL
 const NATIVE_GSD_M: Record<string, number> = {
   'sentinel-2-l2a': 10,
   'landsat-c2-l2': 30,
+  'nisar-gcov': 20,
   'gibs-viirs-noaa20': 375,
   'gibs-viirs-noaa21': 375,
   'gibs-viirs-snpp': 375,
@@ -863,6 +864,7 @@ export function sensorName(c: Pick<CardCaptureInput, 'collection' | 'platform'>)
   if (k === 'eumetsat-meteosat-0deg') return 'FCI'
   if (k === 'eumetsat-meteosat-iodc') return 'SEVIRI'
   if (k === 'sentinel-1-rtc') return 'C-SAR'
+  if (k === 'nisar-gcov') return 'L-SAR'
   return 'ABI'
 }
 
@@ -876,6 +878,7 @@ export function creditFor(c: Pick<CardCaptureInput, 'collection' | 'datetime'>, 
     return `Contains modified Copernicus Sentinel data ${t !== undefined ? new Date(t).getUTCFullYear() : new Date().getUTCFullYear()}`
   }
   if (c.collection === 'landsat-c2-l2') return 'Landsat: USGS / NASA'
+  if (c.collection === 'nisar-gcov') return 'NISAR: NASA / ISRO, via NASA GIBS'
   // The attribution EUMETSAT's data policy asks for (article 6.3).
   if (c.collection.startsWith('eumetsat-')) {
     const t = c.datetime ?? fallbackMs

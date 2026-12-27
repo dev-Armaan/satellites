@@ -10,7 +10,7 @@
 import { decode as decodeJpeg, encode as encodeJpeg } from 'jpeg-js'
 import type { ShareCapture } from './share.js'
 import { maskFromResponse, pcCropUrlAt, toneCrop, tonePlanForUrl, type ToneMask } from './tone.js'
-import { isRadarUrl, radarCropUrlAt, radarPolOfItemId, toneRadar } from './radar.js'
+import { isRadarUrl, NISAR_COLLECTION, NISAR_GSD_M, nisarCropUrlAt, radarCropUrlAt, radarPolOfItemId, toneRadarFor } from './radar.js'
 import { frameRedrawFor } from './infrared.js'
 import { GEO_HALF_KM, isGeoCollection } from './cardSpec.js'
 import { CACHE_LAYERS } from './geoGrid.js'
@@ -73,6 +73,7 @@ const NATIVE_GSD_M: Record<ShareCapture['collection'], number> = {
   'gibs-himawari': 1000,
   // Sentinel-1 radar: its resolution (20 × 22 m), the app's 20 m a pixel
   'sentinel-1-rtc': 20,
+  [NISAR_COLLECTION]: NISAR_GSD_M,
   // The Meteosats on EUMETSAT's map grid (measured: 1.6 km and 4.6 km)
   'eumetsat-meteosat-0deg': 2000,
   'eumetsat-meteosat-iodc': 5000,
@@ -133,6 +134,11 @@ export function cropPlan(capture: ShareCapture, lat: number, lon: number, px: nu
     if (!pol) return null
     // 630 px of 20 m (12.6 km): the app's card is cut at the same scale from its 20 m picture.
     return { url: radarCropUrlAt(capture.itemId, pol, lat, lon, halfSizeKm, px, 'jpg'), halfSizeKm, metresPerPx, source: 'SENTINEL-1 RADAR' }
+  }
+
+  if (capture.collection === NISAR_COLLECTION) {
+    const url = nisarCropUrlAt(capture.itemId, lat, lon, halfSizeKm, px)
+    return url ? { url, halfSizeKm, metresPerPx, source: 'NISAR RADAR' } : null
   }
 
   // A geostationary frame: "<layer>@<ISO time>", the app's own 800 km square (cardSpec cardCrop), from NASA GIBS or
@@ -250,13 +256,13 @@ export async function fetchCropPicture(url: string, timeoutMs: number): Promise<
   }
 }
 
-/** A radar crop toned as the app tones it (./radar.ts toneRadar), as a JPEG data URI; null without data. */
+/** A radar crop toned as the app tones it (./radar.ts toneRadarFor), as a JPEG data URI; null without data. */
 async function fetchRadarPicture(url: string, timeoutMs: number): Promise<CropPicture | null> {
   const img = await fetchBytes(url, timeoutMs, ['image/jpeg', 'image/jpg', 'image/png'])
   if (!img || img.byteLength < 1024 || img.byteLength > 8_000_000) return null
   try {
     const raw = decodeJpeg(img, { useTArray: true, formatAsRGBA: true, maxMemoryUsageInMB: 256 })
-    if (!toneRadar(raw.data, raw.width, raw.height)) return null
+    if (!toneRadarFor(url, raw.data, raw.width, raw.height)) return null
     const out = encodeJpeg({ data: raw.data, width: raw.width, height: raw.height }, 95)
     return { dataUri: `data:image/jpeg;base64,${Buffer.from(out.data).toString('base64')}`, complete: true }
   } catch {

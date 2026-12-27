@@ -172,7 +172,7 @@ const results: typeof en = {
       }
       if (o.radar) {
         const radar = f.plural(o.radar, { one: 'радарный снимок', few: 'радарных снимка', many: 'радарных снимков', other: 'радарного снимка' })
-        out.push(' · ', strong(int(o.radar)), `\u00a0${radar} (Sentinel-1, 20\u00a0м)`)
+        out.push(' · ', strong(int(o.radar)), `\u00a0${radar} (20\u00a0м)`)
       }
       if (o.geo) {
         out.push(
@@ -358,6 +358,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `Sentinel-2 L2A · ${m}\u00a0м`,
     landsat: (m: number) => `Landsat C2 L2 · ${m}\u00a0м`,
     sentinel1: (m: number) => `Радар Sentinel-1 · ${m}\u00a0м`,
+    nisar: (m: number) => `Радар NISAR · ${m}\u00a0м`,
     other: (m: number) => `${m}\u00a0м`,
   },
   pixel: { m: (m: number) => `${m}\u00a0м`, km: (km: number) => `${km}\u00a0км` },

@@ -120,8 +120,8 @@ export default ns('passView', {
   mosaicNote: (gsdM: number) =>
     `A daily mosaic: NASA stitches each day’s swaths into one picture at ${en.int(gsdM)} m per pixel. Coarse, but real, and from this pass’s day.`,
   /** Under a radar image */
-  radarNote:
-    'A radar image, not a photograph: Sentinel-1 sends out microwaves and records their echo, so cloud and darkness don’t stop it. Brightness is how strongly the ground sends them back: buildings and rough ground are bright, calm water is dark.',
+  radarNote: (satellite: string) =>
+    `A radar image, not a photograph: ${satellite} sends out microwaves and records their echo, so cloud and darkness don’t stop it. Brightness is how strongly the ground sends them back: buildings and rough ground are bright, calm water is dark.`,
   /** Why a pass shows its plan view instead of a picture (a footnote under it; the plan view is the drawing above) */
   noImage: {
     /** A camera with an open archive that has no image of the place from this pass */

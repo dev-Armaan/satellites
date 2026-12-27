@@ -70,8 +70,8 @@ const passView: typeof en = {
     `這是一張全圓盤影像：衛星看得到的整個地球圓面拍成一張，這裡每像素 ${pixel}。雖然粗略，但是真實的，也是最新公開的一張；它整個星期${every(cadenceMin)}拍一張這樣的影像。`,
   mosaicNote: (gsdM: number) =>
     `這是每日拼接影像：NASA 把每天的掃描帶拼成一張，每像素 ${f.int(gsdM)} m。雖然粗略，但是真實的，也來自這次過境的那一天。`,
-  radarNote:
-    '這是雷達影像，不是照片：Sentinel-1 發出微波並記錄回波，所以不受雲層和黑暗影響。亮度代表地面反射回來的強弱：建築物和粗糙地面較亮，平靜的水面較暗。',
+  radarNote: (satellite: string) =>
+    `這是雷達影像，不是照片：${satellite} 發出微波並記錄回波，所以不受雲層和黑暗影響。亮度代表地面反射回來的強弱：建築物和粗糙地面較亮，平靜的水面較暗。`,
   noImage: {
     openArchive: (sat: string) => `${withName('', keepName(sat), '這次過境沒有這個地點的影像。')}${PLAN}`,
     radarPrivate: `沒有公開影像：這家雷達營運商的影像庫不公開。${PLAN}`,

@@ -621,6 +621,31 @@ describe('a shared Sentinel-1 radar image (migration 0012)', () => {
   })
 })
 
+describe('a shared NISAR radar image (migration 0042)', () => {
+  const ID = 'NISAR_L2_Geocoded_Polarimetric_Covariance@2026-12-20T00:25:10Z@dual'
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('is kept by a share, planned at 20 m from the day’s picture, and toned from its red channel', async () => {
+    const cap = shareFromRpc({ ...ROW, capture: { collection: 'nisar-gcov', itemId: ID, provider: 'gibs', gsdM: 20 } })!.capture!
+    expect(cap.collection).toBe('nisar-gcov')
+    const plan = cropPlan(cap, 43.46, -80.52, 630)!
+    expect(plan).toMatchObject({ metresPerPx: 20, source: 'NISAR RADAR' })
+    expect(plan.url).toMatch(/LAYERS=NISAR_L2_Geocoded_Polarimetric_Covariance&.*WIDTH=630&HEIGHT=630&TIME=2026-12-20#dual$/)
+    expect(cropPlan({ ...cap, itemId: ID.replace('@dual', '') }, 43.46, -80.52, 630)).toBeNull()
+
+    // Red rises left to right, green falls: only red may show.
+    const W = 128
+    const px = new Uint8Array(W * W * 4)
+    for (let i = 0; i < W * W; i++) px.set([20 + (i % W) * 1.6 + ((i * 7919) % 9), 200 - (i % W), 40, 255], i * 4)
+    const jpg = Buffer.from(encodeJpeg({ data: px, width: W, height: W }, 95).data)
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(jpg, { headers: { 'content-type': 'image/jpeg' } })))
+    const pic = (await fetchCropPicture(plan.url, 5_000))!
+    const out = decodeJpeg(Buffer.from(pic.dataUri.split(',')[1], 'base64'), { useTArray: true, formatAsRGBA: true })
+    expect(out.data[(64 * W + 2) * 4]).toBeLessThan(50)
+    expect(out.data[(64 * W + W - 3) * 4]).toBeGreaterThan(190)
+  })
+})
+
 describe('a shared geostationary image (migration 0014 for the Meteosats)', () => {
   afterEach(() => vi.unstubAllGlobals())
   const AT = '2026-11-11T06:50:00Z'

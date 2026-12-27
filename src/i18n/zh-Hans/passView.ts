@@ -69,8 +69,8 @@ const passView: typeof en = {
     `这是一张全圆盘图像：这颗卫星能看到的一切都在这一张画面里，这里每像素 ${pixel}。画面虽然粗糙，但是真实的，也是已发布的最新一张；这一周它${every(cadenceMin)}获取一张这样的图像。`,
   mosaicNote: (gsdM: number) =>
     `这是一张每日拼接图：NASA 把每天的成像带拼成一张画面，每像素 ${f.int(gsdM)}${NB}m。画面虽然粗糙，但是真实的，而且来自这次过境的当天。`,
-  radarNote:
-    '这是雷达图像，不是照片：Sentinel-1 发射微波并记录回波，所以云层和黑夜都挡不住它。亮度表示地面反射微波的强弱：建筑和粗糙的地面较亮，平静的水面较暗。',
+  radarNote: (satellite: string) =>
+    `这是雷达图像，不是照片：${satellite} 发射微波并记录回波，所以云层和黑夜都挡不住它。亮度表示地面反射微波的强弱：建筑和粗糙的地面较亮，平静的水面较暗。`,
   noImage: {
     openArchive: (sat: string) => `${withName('', sat, '这次过境没有此处的图像。')}${PLAN}`,
     radarPrivate: `没有公开图像：这家雷达运营方的图像库不公开。${PLAN}`,

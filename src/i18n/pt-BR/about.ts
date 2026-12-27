@@ -103,7 +103,7 @@ const about: typeof en = {
        */
       radar: {
         term: 'Radar',
-        text: 'O Sentinel-1 não precisa do sol. Emite micro-ondas e capta o eco. Assim, vê através das nuvens e de noite, olhando para um dos lados da trajetória. As imagens dele também são públicas, por isso as mostramos, em tons de cinza: terreno irregular e prédios aparecem claros, água calma aparece escura.',
+        text: 'O Sentinel-1 e o NISAR não precisam do sol. Emitem micro-ondas e captam o eco. Assim, veem através das nuvens e de noite, olhando para um dos lados da trajetória. As imagens deles também são públicas, por isso as mostramos, em tons de cinza: terreno irregular e prédios aparecem claros, água calma aparece escura.',
       },
       /** "frame" is *imagem* here (a full-disc picture, not a time-lapse *quadro*) */
       weather: {

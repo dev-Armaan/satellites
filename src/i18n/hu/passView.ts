@@ -114,8 +114,8 @@ const passView: typeof en = {
   mosaicNote: (gsdM: number) =>
     `Napi mozaik: a NASA minden nap egyetlen képpé illeszti össze az aznapi pásztázási sávokat; egy képpont ${f.int(gsdM)}\u00a0m. Durva felbontású, de valódi, és az áthaladás napján készült.`,
   // *világos / sötét* for how a picture looks; *fotó* is right here: it is the contrast with a photograph.
-  radarNote:
-    'Radarfelvétel, nem fotó: a Sentinel-1 mikrohullámokat bocsát ki, és a visszhangjukat rögzíti, ezért sem a felhő, sem a sötétség nem állja útját. A világosság azt jelzi, milyen erősen veri vissza őket a felszín: az épületek és az egyenetlen terep világosak, a nyugodt víz sötét.',
+  radarNote: (satellite: string) =>
+    `Radarfelvétel, nem fotó: a ${satellite} mikrohullámokat bocsát ki, és a visszhangjukat rögzíti, ezért sem a felhő, sem a sötétség nem állja útját. A világosság azt jelzi, milyen erősen veri vissza őket a felszín: az épületek és az egyenetlen terep világosak, a nyugodt víz sötét.`,
   noImage: {
     // The name stays bare before our noun *archívumában*, with its article from az().
     openArchive: (sat: string) => `Ebből az áthaladásból ${az(sat)} ${sat} archívumában nincs felvétel erről a pontról. ${PLAN}`,

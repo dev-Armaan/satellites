@@ -255,7 +255,7 @@ const results: typeof en = {
     counted: (o: { detailed: number; mosaics: number; radar: number; geo: number; passes: number; satellites: number }): Rich => {
       const out: Part[] = [strong(int(o.detailed)), `${nb}${unit(o.detailed, DETAILED)} (${ltr('Sentinel-2، Landsat')}، 10–30${nb}م)`]
       if (o.mosaics) out.push(' · ', strong(int(o.mosaics)), `${nb}${unit(o.mosaics, MOSAICS)} (250–375${nb}م)`)
-      if (o.radar) out.push(' · ', strong(int(o.radar)), `${nb}${unit(o.radar, RADAR_IMAGES)} (${ltr('Sentinel-1')}، 20${nb}م)`)
+      if (o.radar) out.push(' · ', strong(int(o.radar)), `${nb}${unit(o.radar, RADAR_IMAGES)} (20${nb}م)`)
       if (o.geo) {
         out.push(
           ' · ',
@@ -437,6 +437,7 @@ const results: typeof en = {
     sentinel2: (m: number) => `${ltr('Sentinel-2 L2A')} · ${m}${nb}م`,
     landsat: (m: number) => `${ltr('Landsat C2 L2')} · ${m}${nb}م`,
     sentinel1: (m: number) => `رادار ${ltr('Sentinel-1')} · ${m}${nb}م`,
+    nisar: (m: number) => `رادار ${ltr('NISAR')} · ${m}${nb}م`,
     other: (m: number) => `${m}${nb}م`,
   },
   pixel: { m: (m: number) => `${m}${nb}م`, km: (km: number) => `${km}${nb}كم` },

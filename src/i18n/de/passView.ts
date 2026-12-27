@@ -90,8 +90,8 @@ const passView: typeof en = {
     }.`,
   mosaicNote: (gsdM: number) =>
     `Ein Tagesmosaik: Die NASA setzt die Streifen jedes Tages zu einem Bild mit ${f.int(gsdM)}\u00a0m pro Pixel zusammen. Grob, aber echt, und vom Tag dieses Überflugs.`,
-  radarNote:
-    'Ein Radarbild, kein Foto: Sentinel-1 sendet Mikrowellen aus und zeichnet ihr Echo auf, darum stören Wolken und Dunkelheit das Radar nicht. Die Helligkeit zeigt, wie stark der Boden sie zurückwirft: Gebäude und rauer Boden sind hell, ruhiges Wasser ist dunkel.',
+  radarNote: (satellite: string) =>
+    `Ein Radarbild, kein Foto: ${satellite} sendet Mikrowellen aus und zeichnet ihr Echo auf, darum stören Wolken und Dunkelheit das Radar nicht. Die Helligkeit zeigt, wie stark der Boden sie zurückwirft: Gebäude und rauer Boden sind hell, ruhiges Wasser ist dunkel.`,
   noImage: {
     // A colon frame: no case and no pronoun for the satellite's name (de.md §5.2).
     openArchive: (sat: string) => `${sat}: kein Bild dieses Ortes von diesem Überflug. Draufsicht des Überflugs.`,

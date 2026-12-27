@@ -77,6 +77,12 @@ const sats: typeof en = {
     spot7: 'Jumeau de SPOT 6, exploité par l’Azerbaïdjan sous le nom d’Azersky.',
     kompsat3: 'Imageur sud-coréen aux pixels panchromatiques de 70\u00a0cm.',
     kompsat3a: 'Imageur sud-coréen aux pixels panchromatiques de 55\u00a0cm, avec un canal infrarouge.',
+    kompsat7: 'Imageur sud-coréen aux pixels panchromatiques de 30\u00a0cm.',
+    spaceEyeT: 'Imageur sud-coréen aux pixels panchromatiques de 25\u00a0cm.',
+    satellogic: 'Un imageur NewSat de Satellogic, aux pixels d’environ 1\u00a0m, voire plus fins.',
+    grus: 'Imageur commercial japonais aux pixels d’environ 2,5\u00a0m, voire plus fins.',
+    cartosat: 'Imageur gouvernemental indien aux pixels panchromatiques submétriques.',
+    iride: 'Petit satellite imageur du programme italien d’observation de la Terre IRIDE.',
     jilin1: 'Membre de la constellation commerciale chinoise Jilin-1, aux imageurs de résolution submétrique.',
     superview: 'Imageur commercial chinois aux pixels d’environ 50\u00a0cm, voire plus fins.',
     gaofenWideField:

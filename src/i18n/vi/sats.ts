@@ -68,6 +68,12 @@ const sats: typeof en = {
     spot7: 'Vệ tinh song sinh của SPOT 6, do Azerbaijan vận hành với tên Azersky.',
     kompsat3: 'Máy chụp của Hàn Quốc với điểm ảnh toàn sắc 70 cm.',
     kompsat3a: 'Máy chụp của Hàn Quốc với điểm ảnh toàn sắc 55 cm và một kênh hồng ngoại.',
+    kompsat7: 'Máy chụp của Hàn Quốc với điểm ảnh toàn sắc 30 cm.',
+    spaceEyeT: 'Máy chụp của Hàn Quốc với điểm ảnh toàn sắc 25 cm.',
+    satellogic: 'Máy chụp NewSat của Satellogic, điểm ảnh khoảng 1 m hoặc nét hơn.',
+    grus: 'Máy chụp thương mại của Nhật Bản, điểm ảnh khoảng 2,5 m hoặc nét hơn.',
+    cartosat: 'Máy chụp của chính phủ Ấn Độ với điểm ảnh toàn sắc dưới 1 m.',
+    iride: 'Vệ tinh chụp ảnh cỡ nhỏ thuộc chương trình quan sát Trái Đất IRIDE của Ý.',
     /** "Sub-metre imagers" is their pixel, not their size: *máy chụp có điểm ảnh dưới 1 m* */
     jilin1: 'Thuộc chòm vệ tinh thương mại Jilin-1 của Trung Quốc, với máy chụp có điểm ảnh dưới 1 m.',
     superview: 'Máy chụp thương mại của Trung Quốc, điểm ảnh khoảng 50 cm hoặc nét hơn.',

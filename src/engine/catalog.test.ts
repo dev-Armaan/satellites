@@ -154,6 +154,9 @@ describe('profiles', () => {
     expect(displayNameFor('CAPELLA-14 (ACADIA-4)', p)).toBe('Capella-14')
     expect(displayNameFor('LEGION 3', resolveProfile(60452, 'LEGION 3'))).toBe('WorldView Legion 3')
     expect(displayNameFor('COSMO-SKYMED 2', resolveProfile(0, 'COSMO-SKYMED 2'))).toBe('COSMO-SkyMed 2')
+    expect(displayNameFor('NUSAT-42 (M WONENBURGER)', resolveProfile(0, 'NUSAT-42 (M WONENBURGER)'))).toBe('NuSat-42')
+    expect(displayNameFor('IRIDE-MS1-EAGLET 2-1', resolveProfile(0, 'IRIDE-MS1-EAGLET 2-1'))).toBe('IRIDE-MS1-Eaglet 2-1')
+    expect(displayNameFor('GRUS-3ALPHA', resolveProfile(0, 'GRUS-3ALPHA'))).toBe('GRUS-3ALPHA')
     expect(displayNameFor('STARLINK-1234')).toBe('STARLINK-1234')
   })
 

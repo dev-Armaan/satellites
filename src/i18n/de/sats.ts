@@ -81,6 +81,12 @@ const sats: typeof en = {
     spot7: 'Zwilling von SPOT 6, den Aserbaidschan als Azersky betreibt.',
     kompsat3: 'Südkoreanische Kamera mit 70 cm pro Pixel im panchromatischen Kanal.',
     kompsat3a: 'Südkoreanische Kamera mit einem Infrarotkanal und 55 cm pro Pixel im panchromatischen Kanal.',
+    kompsat7: 'Südkoreanische Kamera mit 30 cm pro Pixel im panchromatischen Kanal.',
+    spaceEyeT: 'Südkoreanische Kamera mit 25 cm pro Pixel im panchromatischen Kanal.',
+    satellogic: 'NewSat-Kamera von Satellogic mit etwa 1 m pro Pixel oder besser.',
+    grus: 'Kommerzielle japanische Kamera mit etwa 2,5 m pro Pixel oder besser.',
+    cartosat: 'Staatliche indische Kamera mit weniger als 1 m pro Pixel im panchromatischen Kanal.',
+    iride: 'Kleiner Aufnahmesatellit des italienischen Erdbeobachtungsprogramms IRIDE.',
     jilin1: 'Teil der kommerziellen chinesischen Satellitenkonstellation Jilin-1, mit Kameras für weniger als 1 m pro Pixel.',
     superview: 'Kommerzielle chinesische Kamera mit etwa 50 cm pro Pixel oder besser.',
     gaofenWideField:

@@ -47,6 +47,7 @@ export function SearchBox({
   onBeforeFocus,
   onListChange,
   onQueryChange,
+  onLikely,
   liftedBy,
   placeholder,
 }: {
@@ -71,6 +72,8 @@ export function SearchBox({
   onListChange?: (open: boolean) => void
   /** The text in the field changed (typed, cleared, or set by a choice). */
   onQueryChange?: (query: string) => void
+  /** The place Enter would choose now (the highlighted suggestion, else the first); undefined when no list is up. */
+  onLikely?: (place: Place | undefined) => void
   /**
    * How far (px) the caller has moved the field up with a transform that is still playing when the
    * list opens (wide layouts lift it as the list appears): the list is capped to where it will sit.
@@ -252,14 +255,16 @@ export function SearchBox({
 
   // Report the list's visibility (with options) to the caller, which may move the field for it.
   const listOpen = showList && places.length > 0
-  const cb = useRef({ onListChange, onQueryChange, liftedBy, onFocusChange })
-  cb.current = { onListChange, onQueryChange, liftedBy, onFocusChange }
+  const cb = useRef({ onListChange, onQueryChange, onLikely, liftedBy, onFocusChange })
+  cb.current = { onListChange, onQueryChange, onLikely, liftedBy, onFocusChange }
   const reportedOpen = useRef(false)
   useLayoutEffect(() => {
     if (listOpen === reportedOpen.current) return
     reportedOpen.current = listOpen
     cb.current.onListChange?.(listOpen)
   }, [listOpen])
+  const likely = listOpen ? places[enterTarget(active, places.length)] : undefined
+  useEffect(() => cb.current.onLikely?.(likely), [likely])
   const firstQuery = useRef(true)
   useEffect(() => {
     if (firstQuery.current) {

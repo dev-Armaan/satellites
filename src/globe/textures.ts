@@ -3,7 +3,7 @@
  *
  *   1k set (day, night, clouds, data; ~0.2 MB) → first frame → globeReady
  *   → phones:   the 2k day + night maps, built together and swapped in ONE frame (one sharpening at most); their
- *               download starts when this module evaluates, on every page. That is the final set on phones (G-M1):
+ *               download starts as soon as the 1k set is down (firstMapsDown), on every page. That is the final set on phones (G-M1):
  *               never a 4k map; the cloud map stays 1k unless the camera rests zoomed in close enough for its texels
  *               to show (then one 2k cloud step); the elevation / ocean mask stays 1k.
  *   → desktops: day 4k first, then night / clouds / data 4k at landing idle; day 8k (capable desktops) once the first
@@ -11,7 +11,7 @@
  *
  * The FIRST day step (on phones: the whole first batch) sets the zoom floor a regional view needs (decision 6), so it
  * is on the critical path of the first flight: it skips the idle wait, and on a deep link or share link (?q= / ?s=)
- * its download starts when this module evaluates (one request, one decode, handed to the upgrade through
+ * its download starts when this module evaluates, or on a slow line right behind the 1k set (one request, one decode, handed to the upgrade through
  * decodedMap). A desktop deep link to a place that is in darkness right now adds the first NIGHT step to that
  * critical path (on the night side the floor is the coarser of the two maps: CameraDirector). Once the critical steps
  * are on the GPU, store.dayMapSharp turns true (once per page; at first light if the plan has none).
@@ -473,10 +473,12 @@ async function decodeBlob(blob: Blob): Promise<DecodedMap> {
   }
 }
 
-async function fetchDecode(url: string, signal?: AbortSignal): Promise<DecodedMap> {
+async function fetchDecode(url: string, signal?: AbortSignal, onDown?: () => void): Promise<DecodedMap> {
   const res = await fetch(url, { signal })
   if (!res.ok) throw new Error(`Texture ${url}: HTTP ${res.status}`)
-  return decodeBlob(await res.blob())
+  const blob = await res.blob()
+  onDown?.()
+  return decodeBlob(blob)
 }
 
 /** An archive whose pictures are asked for once and never again, whatever the answer (CLAUDE.md: EUMETSAT's map service). */
@@ -505,11 +507,48 @@ export function decodeImageBlob(blob: Blob): Promise<DecodedMap> {
 /** Maps whose download + decode started early (a deep link; every phone page), by URL. Each is handed over once. */
 const decoded = new Map<string, Promise<DecodedMap>>()
 
-/** Start the download + decode of a map now (idempotent); the upgrade picks it up instead of fetching again. */
-export function prefetchMap(map: EarthMap, res: Exclude<TextureLevel, '1k'>): void {
+/** Early downloads whose bytes are not all in yet (earlyMapsDown). */
+const downloading = new Set<string>()
+/**
+ * Every map asked for early has been downloaded (what is left is this device's own work: decode and upload). Phones
+ * hold first light a moment for the sharper maps only then: on a slow link they are seconds away, not a moment.
+ */
+export const earlyMapsDown = () => downloading.size === 0
+
+/**
+ * This module running this soon after navigation means a line fast enough to carry the 1k set and a link's sharp maps
+ * together. A link waits for both before it flies (controller.ts SHARP_MAP_WAIT_MS), so there the sharp ones do not
+ * queue: at 9 Mbit/s queueing cost a laptop's link 0.5 s and the sharp map it was waiting for.
+ */
+const FAST_LINE_MS = 2000
+
+/**
+ * Resolves once the 1k set has been downloaded, or failed (index.html preloads it: these elements only listen in). First
+ * light needs all four and nothing sharper, but a fetch() outranks an image: asked for together, the 2k maps came down
+ * first and held the globe back 1.4 s at 1.6 Mbit/s (2026-12-27).
+ */
+let firstMaps: Promise<unknown> | undefined
+const firstMapsDown = () =>
+  (firstMaps ??= Promise.all(
+    MAPS.map(
+      (m) =>
+        new Promise<void>((done) => {
+          const img = new Image()
+          img.onload = img.onerror = () => done()
+          img.src = textureUrl(m, '1k')
+        }),
+    ),
+  ))
+
+/**
+ * Start the download + decode of a map as soon as the first set is down, or `now` (idempotent); the upgrade picks it up
+ * instead of fetching again.
+ */
+export function prefetchMap(map: EarthMap, res: Exclude<TextureLevel, '1k'>, now = false): void {
   const url = textureUrl(map, res)
   if (decoded.has(url)) return
-  const p = fetchDecode(url)
+  downloading.add(url)
+  const p = (now ? Promise.resolve() : firstMapsDown()).then(() => fetchDecode(url, undefined, () => downloading.delete(url)))
   p.catch(() => undefined) // a failed prefetch is retried by whoever takes it
   decoded.set(url, p)
 }
@@ -570,13 +609,13 @@ const PAGE_PLACE = typeof location !== 'undefined' ? bootPlace() : undefined
 const DEEP_LINK = typeof location !== 'undefined' ? (deepLinkPlace(location.search) ?? PAGE_PLACE) : undefined
 const DEEP_DARK = !!DEEP_LINK && inDarkAt(DEEP_LINK, Date.now())
 
-// A deep link or share link goes from boot straight to a regional view: fetch the maps it needs now, while the boot
+// A deep link or share link goes from boot straight to a regional view: fetch the maps it needs while the boot
 // runs (the provisional tier: the GL context does not exist yet; dropUnplanned undoes a wrong guess). Phones always
 // do: their whole upgrade is this one batch, and the earlier it lands the likelier it lands under the boot curtain.
 if (typeof location !== 'undefined' && bitmapsSupported()) {
   const mobile = detectMobile()
   const linked = /[?&](q|s)=/.test(location.search) || /^\/s\//.test(location.pathname) || !!PAGE_PLACE
-  if (mobile || linked) for (const st of criticalSteps(upgradePlan(provisionalTier(mobile)), DEEP_DARK)) prefetchMap(st.map, st.res)
+  if (mobile || linked) for (const st of criticalSteps(upgradePlan(provisionalTier(mobile)), DEEP_DARK)) prefetchMap(st.map, st.res, linked && performance.now() < FAST_LINE_MS)
 }
 
 // ───────────────────────────── upload ─────────────────────────────

@@ -179,17 +179,21 @@ export function GlobeOverlay({ runtime }: { runtime: GlobeRuntime }) {
   )
 }
 
-/** True once the time-zone table is in (it normally is long before a pass opens); re-renders when it lands. */
+/**
+ * True once the time-zone table is in (it normally is long before a pass opens); re-renders when it lands. Asked for once
+ * the globe is up: before, its 27 kB went ahead of the maps first light waits for.
+ */
 function useTzReady(): boolean {
   const [ready, setReady] = useState(tzReady)
+  const lit = useApp((st) => st.globeReady)
   useEffect(() => {
-    if (ready) return
+    if (ready || !lit) return
     let alive = true
     void ensureTz().then(() => alive && setReady(tzReady()))
     return () => {
       alive = false
     }
-  }, [ready])
+  }, [ready, lit])
   return ready
 }
 

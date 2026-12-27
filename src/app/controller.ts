@@ -20,9 +20,11 @@
  *    what shrinks. Not from the first moment of boot: the search is about 1 MB of answers and pictures, and on a
  *    slow connection that competed with the globe's code for the line. Measured at 1.6 Mbit/s (2026-11-27): first
  *    light 7.3 s → 10.2 s, and the results no sooner, because there the orbit catalog's download is what they wait for.
+ *  - A typed search starts while the suggestions are still up (suggestSearch, src/app/likelySearch.ts): the scene list and
+ *    the likely lead photo of the place Enter would choose. runReport takes them over if that place is searched.
  *  - Share links get at least 2.5 s after first light (a slow globe chunk must not eat their budget), and a
  *    share that answers later still opens if the landing is untouched (R2K1). Deep and share links wait up to
- *    1.2 s after first light for the sharp day map, so their flight is planned once, at the sharp range (R2K2).
+ *    1.5 s after first light for the sharp day map, so their flight is planned once, at the sharp range (R2K2).
  *  - Results land in rhythm with the camera: no sooner than 1.8 s after the search, and ~1 s before the
  *    camera arrives, so the headline has settled just before the reticle locks.
  *  - R-M1, one coherent arrival: the first paint waits up to 1.5 s more for the settled report (the final one,
@@ -37,7 +39,7 @@
 import { timelapseParam, useTimelapseUi } from '@/state/timelapse'
 import { useApp } from '@/state/store'
 import type { Capture, Place, ProgressEvent, Report } from '@/types'
-import type { EngineReport } from '@/engine/report'
+import type { EngineReport, ReportOptions } from '@/engine/report'
 import { isCatalogLoadError, loadCatalog, loadCatalogNames } from '@/engine/catalog'
 import enApp from '@/i18n/en/app'
 import enPlaces from '@/i18n/en/places'
@@ -51,6 +53,7 @@ import { addressOf, bootPlace, homePath, pagePlace } from '@/lib/placePage'
 import { installHeadSync } from './head'
 import { engineRun, type EngineRun } from './engineRun'
 import { createLateShareGate } from './lateShare'
+import { likelySearch } from './likelySearch'
 import { linkPlaceIn, passLinkOpts, sharedGeoItem, pickPreselect, readUrlTarget, type RunOpts } from './links'
 import { CATALOG_FAULT, COMPUTE_FAULT, PROGRESS_CATALOG, PROGRESS_DONE } from './messageRefs'
 import { isSettled, raceTimeout, settleWaitMs, sleep } from './timing'
@@ -80,8 +83,11 @@ const SHARE_CAP_MS = 4000
 const SHARE_MIN_AFTER_LIGHT_MS = 2500
 /** A share that answers after the landing appeared still opens, if the landing is untouched, until this long after boot. */
 const LATE_SHARE_MS = 15_000
-/** Deep and share links wait at most this long (from first light) for the sharp day map before flying (R2K2). */
-const SHARP_MAP_WAIT_MS = 1200
+/**
+ * Deep and share links wait at most this long (from first light) for the sharp day map before flying (R2K2). 1200 until
+ * first light came sooner (2026-12-27) and the map, landing when it always had, began to miss it.
+ */
+const SHARP_MAP_WAIT_MS = 1500
 /**
  * The loading screen (index.html's wordmark) stays at least until this long after navigation start, so a fast,
  * cached boot reads as the logo settling into place, not a flash. Measured from performance.timeOrigin.
@@ -453,9 +459,10 @@ async function warmPair(place: Place, signal: AbortSignal) {
  * Start the engine on `place` (a run nobody need be listening to yet: src/app/engineRun.ts). `now` is the window's
  * end, fixed here so the readout's window and the report's are one. `after`: what to wait for first (a search from
  * the landing starts in the task after the next frame, R2K3 below). The lead photo is the engine's own business
- * with the photo cache, whoever is listening: its crop goes out the moment its scene is known.
+ * with the photo cache, whoever is listening: its crop goes out the moment its scene is known. `archive`: the scene
+ * search, when it was begun with the suggestions (`likely` below).
  */
-function startEngine(place: Place, opts: RunOpts, ctrl: AbortController, now: number, after?: () => Promise<void>): EngineRun<EngineReport> {
+function startEngine(place: Place, opts: RunOpts, ctrl: AbortController, now: number, after?: () => Promise<void>, archive?: ReportOptions['archive']): EngineRun<EngineReport> {
   mark('engine-run')
   let pairBegun = false
   const stopped = () => {
@@ -469,6 +476,7 @@ function startEngine(place: Place, opts: RunOpts, ctrl: AbortController, now: nu
     return computeReport(place, {
       now,
       geoItem: opts.geoItem,
+      archive,
       signal: ctrl.signal,
       onProgress: cb.onProgress,
       // The archive answers ~2 s before the partial report: start the likely hero's crop now (Planetary
@@ -533,7 +541,29 @@ function dropAhead() {
   ahead = null
 }
 
+/**
+ * The place the suggestion list would search now (undefined: none). Its scene list and lead photo are asked for ahead of
+ * the press (src/app/likelySearch.ts says why, and what keeps it small); never where data is to be saved.
+ */
+const likely = likelySearch<Place, NonNullable<ReportOptions['archive']>>((place, now, signal) => {
+  void loadHeroTools().catch(() => undefined)
+  const archive = loadEngine().then(({ beginArchive }) => {
+    signal.throwIfAborted()
+    // One photo, the likeliest: the runner-up's waits for the search itself (startEngine's onArchive).
+    return beginArchive(place, now, { signal, onLead: (caps) => void warmLikelyHero(caps, {}, false) })
+  })
+  // Nobody may ever ask for it.
+  archive.catch(() => undefined)
+  return archive
+}, () => !frugal())
+export const suggestSearch = (place: Place | undefined) => likely.suggest(place)
+
 export async function runReport(place: Place, opts: RunOpts = {}) {
+  // Taken in the press's own task: the list closes right after it. A link's window or pass is not what was begun.
+  const plain = opts.now === undefined && !opts.geoItem && !leadsWithPass(opts)
+  const guess = likely.take(place)
+  const guessed = plain ? guess : undefined
+  if (!plain) guess?.ctrl.abort()
   // The place's name is on screen from the first frame of the search: in the visitor's language, never before it
   // (src/imagery/exonyms.ts). Its table is in by now (the search, the pin and the link wait for it), unless a language's
   // table is still on its way: then the search waits for it, rather than show a name that changes. A link's place is
@@ -547,8 +577,9 @@ export async function runReport(place: Place, opts: RunOpts = {}) {
   void loadHeroTools().catch(() => undefined)
   // This very search, begun under the loading screen (a link): taken over as it stands. Any other is stopped.
   const begun = takeAhead(place, opts)
+  if (begun) guessed?.ctrl.abort()
   inflight?.abort()
-  const ctrl = begun?.ctrl ?? new AbortController()
+  const ctrl = begun?.ctrl ?? guessed?.ctrl ?? new AbortController()
   inflight = ctrl
   lastRun = { place, opts }
   const s = useApp.getState()
@@ -557,7 +588,7 @@ export async function runReport(place: Place, opts: RunOpts = {}) {
   s.selectPass(undefined)
   s.setReport(undefined)
   s.setPlace(place)
-  const end = begun?.now ?? opts.now ?? Date.now()
+  const end = begun?.now ?? opts.now ?? guessed?.now ?? Date.now()
   s.setPendingWindow([end - 7 * DAY, end])
   // What a search begun ahead has said so far, with its times: the readout shows how long each step really took.
   const said = begun?.run.history() ?? []
@@ -715,7 +746,7 @@ export async function runReport(place: Place, opts: RunOpts = {}) {
     // queued from the frame's first rAF callback, ahead of the panel's mount (Main sets panelReady from a later
     // one), so the archive requests never wait on the panel. A search begun ahead (a link's) is long past that
     // start: it is listened to from here, and hands over the partial report it has, if the final one is not in yet.
-    const run = begun?.run ?? startEngine(place, opts, ctrl, end, afterNextFrame)
+    const run = begun?.run ?? startEngine(place, opts, ctrl, end, afterNextFrame, guessed?.archive)
     run.attach({
       onProgress: progress.write,
       onPartial: (r) => {

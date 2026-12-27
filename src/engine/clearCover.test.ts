@@ -152,6 +152,14 @@ describe('startClearCover', () => {
     expect(order.slice(0, 2)).toEqual([scenes[0].id, 'check'])
   })
 
+  it('says which candidate is likeliest without checking any spot', async () => {
+    const deps: ClearCoverDeps = { search: async () => scenes, spot: vi.fn(async (): Promise<SpotCloud> => 'clear') }
+    const leg = startClearCover(WATERLOO, WINDOW_START, undefined, deps)
+    expect((await leg.likely())?.id).toBe(scenes[0].id)
+    expect(deps.spot).not.toHaveBeenCalled()
+    expect(leg.started).toBe(false)
+  })
+
   it('a failed listing resolves to no cover', async () => {
     const deps: ClearCoverDeps = { search: vi.fn(async () => Promise.reject(new Error('down'))), spot: vi.fn(async (): Promise<SpotCloud> => 'clear') }
     await expect(startClearCover(WATERLOO, WINDOW_START, undefined, deps).pick()).resolves.toBeUndefined()

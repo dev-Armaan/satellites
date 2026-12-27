@@ -27,7 +27,7 @@ import { getRow, getSatInfo } from './catalog'
 import { scanAngleAt, scanAngleOf, scanSeatOf } from './geostationary'
 import { satrecFor } from './sgp4'
 import { findPassesForSat, passTargetFor } from './passes'
-import { computeReport, OCEAN_NOTE } from './report'
+import { beginArchive, computeReport, OCEAN_NOTE } from './report'
 import { _resetClearCoverCache } from './clearCover'
 import { loadTestCatalog, TOKYO, WATERLOO } from './testing'
 
@@ -73,6 +73,49 @@ beforeEach(() => {
   imagery.searchClearScenes.mockReset().mockResolvedValue([])
   imagery.searchRadar.mockReset().mockResolvedValue([])
   _resetClearCoverCache()
+})
+
+describe('a search begun before the report (beginArchive)', () => {
+  const recent = (over: Partial<Capture> = {}) => capture({ id: 'S2_NOW', platform: 'sentinel-2c', collection: 'sentinel-2-l2a', datetime: now - 86_400_000, cloudCoverPct: 5, ...over })
+
+  it('is the report\'s own: same window, one search', async () => {
+    const scene = recent()
+    imagery.searchCapturesDetailed.mockResolvedValue({ captures: [scene], degraded: [] })
+    imagery.weatherCaptures.mockResolvedValue([])
+    const onLead = vi.fn()
+    const archive = beginArchive(waterloo, now, { onLead })
+    await archive
+    expect(onLead).toHaveBeenCalledWith([scene])
+    expect(imagery.spotCheck).not.toHaveBeenCalled()
+    expect(imagery.searchClearScenes).not.toHaveBeenCalled()
+    const onArchive = vi.fn()
+    const report = await computeReport(waterloo, { now, archive, onArchive })
+    expect(imagery.searchCapturesDetailed).toHaveBeenCalledTimes(1)
+    expect(imagery.searchCapturesDetailed.mock.calls[0].slice(1, 3)).toEqual([report.windowStart, report.windowEnd])
+    expect(onArchive).toHaveBeenCalledWith([scene], true)
+    expect(report.captures.map((c) => c.id)).toContain('S2_NOW')
+  })
+
+  it('names the last clear look in a clouded week, and lists those scenes once', async () => {
+    const old = recent({ id: 'S2_OLD', datetime: now - 20 * 86_400_000 })
+    imagery.searchCapturesDetailed.mockResolvedValue({ captures: [recent({ cloudCoverPct: 98 })], degraded: [] })
+    imagery.searchClearScenes.mockResolvedValue([old])
+    imagery.weatherCaptures.mockResolvedValue([])
+    const onLead = vi.fn()
+    const archive = beginArchive(waterloo, now, { onLead })
+    await vi.waitFor(() => expect(onLead).toHaveBeenCalledWith([old]))
+    await computeReport(waterloo, { now, archive })
+    expect(imagery.searchClearScenes).toHaveBeenCalledTimes(1)
+  })
+
+  it('that failed leaves the report to search for itself', async () => {
+    imagery.searchCapturesDetailed.mockRejectedValueOnce(new Error('down')).mockResolvedValue({ captures: [recent()], degraded: [] })
+    imagery.weatherCaptures.mockResolvedValue([])
+    const archive = beginArchive(waterloo, now)
+    const report = await computeReport(waterloo, { now, archive })
+    expect(report.archiveFailed).toBe(false)
+    expect(report.captures.map((c) => c.id)).toContain('S2_NOW')
+  })
 })
 
 describe('computeReport', () => {

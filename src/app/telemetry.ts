@@ -83,7 +83,8 @@ const LEGS_SAMPLE = 0.25
  * The first three `e_` are the engine's own clocks, each from its start: the orbit catalog's arrival (0 once it is loaded),
  * the pass search, the archive's answer. `e_photo`: the lead photo's own clock, from asking the archive for it to having
  * it decoded, or to the moment the results stopped waiting for it (`t_hero` is only the end of that wait, the part
- * nothing else covers). Left out for a photo an earlier search had fetched. `ahead`: how long before the search was on screen its engine had started
+ * nothing else covers). Left out for a photo asked for before the search began: an earlier search's, or one begun with the
+ * suggestions (likelySearch.ts). `ahead`: how long before the search was on screen its engine had started
  * (a link's). A leg whose mark is missing is left out; nothing here names a place.
  *
  * `markAt(name)`: when the controller last set its mark `overflight:<name>`. `t0`: when this search began on screen.

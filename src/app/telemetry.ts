@@ -231,7 +231,11 @@ export function initTelemetry({ useApp, getSatInfo, canonicalPlace, cityLevelLab
     const m = scrubMessage(msg)
     if (m) track('error', { where, msg: m })
   }
-  addEventListener('error', (e) => onError('window', e.message || (e.error as Error | undefined)?.message))
+  addEventListener('error', (e) => {
+    // Chrome says only "Uncaught " for a DOMException handed to reportError (AppBoundary): the error says the rest.
+    const err = e.error as Partial<Error> | null | undefined
+    onError('window', /^Uncaught\s*$/.test(e.message) && err?.message ? `Uncaught ${err.name}: ${err.message}` : e.message || err?.message)
+  })
   addEventListener('unhandledrejection', (e) => {
     const r = e.reason as unknown
     onError('promise', r instanceof Error ? `${r.name}: ${r.message}` : r)

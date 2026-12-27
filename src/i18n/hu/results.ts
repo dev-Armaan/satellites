@@ -297,9 +297,8 @@ const results: typeof en = {
     ],
     percent: (pct: number) => f.pct(pct),
     // Two sentences where English has a semicolon: the clauses share no subject (§2.2).
-    slow: 'A Planetary Computer és a NASA minden felvételt kérésre állít elő. Ez a lépés eltarthat néhány másodpercig.',
-    verySlow:
-      'A képarchívumok lassan válaszolnak. Ha nem válaszolnak, az áthaladásokat akkor is megmutatjuk a pályageometria alapján, és ezt jelezzük.',
+    slow: 'Még töltődik. Az űr elég messze van.',
+    verySlow: 'A műholdképek nem sietik el a dolgot.',
     // The place before a colon; the satellite keeps its name bare before our possessed noun («a Sentinel-2C
     // felvétele»), never «felvétel Waterlooról» (§5.1, §5.2).
     sharedAlt: (sat: string | undefined, place: string) => `${place}: ${theSat(sat)} felvétele, megosztva veled.`,

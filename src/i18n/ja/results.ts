@@ -213,9 +213,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time} UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: 'Planetary ComputerとNASAは画像をその都度生成するため、この段階には数秒かかることがある。',
-    /** 軌道計算のみ, the engine footnotes' words for "from orbital geometry only" (./engine.ts note.archiveSlow) */
-    verySlow: '画像アーカイブの応答が遅れている。応答がなければ、通過は軌道計算のみで示し、そのことを注記する。',
+    slow: 'まだ読み込んでいる。宇宙はけっこう遠い。',
+    verySlow: '衛星写真はずいぶんのんびりしている。',
     /** "共有された、Sentinel-2CによるWaterlooの画像。" (no name: ある衛星) */
     sharedAlt: (sat: string | undefined, place: string) => `共有された、${sat ?? 'ある衛星'}による${place}の画像。`,
     /** "**共有リンク** · Sentinel-2CがWaterlooを見ていた · 11/1(日) 16:14" (the same word as the pass header's tag) */

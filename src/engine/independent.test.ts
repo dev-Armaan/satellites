@@ -32,6 +32,9 @@ import { findPassesForSat, passTargetFor } from './passes'
 import { catalogFile, loadTestCatalog, WATERLOO } from './testing'
 import { satrecFor } from './sgp4'
 
+/** The brute force is seconds of arithmetic: over vitest's 5 s when several suites share the machine. */
+const SLOW = { timeout: 30_000 }
+
 const DAY = 86_400_000
 const R_SPHERE = 6371
 
@@ -210,7 +213,7 @@ const CASES: Case[] = [
 
 describe('independent brute force (satellite.js + WGS-84 vectors, 1 s)', () => {
   for (const c of CASES) {
-    it(c.name, () => {
+    it(c.name, SLOW, () => {
       const t0 = tEnd - c.days * DAY
       const ref = referenceEvents(referenceSatrec(c.norad), WATERLOO, t0, tEnd, c.key, c.max)
       const engine = enginePasses(c.norad, WATERLOO, t0, tEnd)

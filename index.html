@@ -38,12 +38,8 @@
     <link rel="preconnect" href="https://planetarycomputer.microsoft.com" crossorigin />
     <link rel="preconnect" href="https://photon.komoot.io" crossorigin />
     <link rel="preconnect" href="https://gibs.earthdata.nasa.gov" crossorigin />
-    <!-- First light: the globe's 1k set (image elements, same origin, no crossorigin, as textures.ts loads them). -->
-    <link rel="preload" href="/textures/earth-day-1k.webp" as="image" type="image/webp" />
-    <link rel="preload" href="/textures/earth-night-1k.webp" as="image" type="image/webp" />
-    <link rel="preload" href="/textures/earth-clouds-1k.webp" as="image" type="image/webp" />
-    <link rel="preload" href="/textures/earth-data-1k.webp" as="image" type="image/webp" />
-    <!-- The catalog no longer gates the landing: fetched early, but behind the shell and the textures. -->
+    <!-- The globe's code, its stylesheet and its first maps are preloaded by the build, in that order (vite.config.ts). -->
+    <!-- The catalog no longer gates the landing: fetched early, but behind the shell and the globe. -->
     <link rel="preload" href="/data/catalog.json" as="fetch" type="application/json" crossorigin fetchpriority="low" />
     <!--
       The loading screen: the Watched wordmark, centred on ink, painted the moment the HTML arrives (no JS, no

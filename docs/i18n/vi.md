@@ -543,7 +543,7 @@ The ladder reads image > swept over > maybe > passed, in titles and lanes alike.
 | Orbital elements are 3 days old, so pass times may be off by a few minutes. | *Tham số quỹ đạo có từ 3 ngày trước, nên giờ bay qua có thể lệch vài phút.* (*đã cũ 3 ngày* copies "3 days old") |
 | Sentinel-2 listed via Earth Search (Planetary Computer search unavailable). | *Sentinel-2 được liệt kê qua Earth Search (không tìm kiếm được trên Planetary Computer).* |
 | No operational geostationary weather imager sees this place above 5° elevation. | *Từ nơi này, không vệ tinh khí tượng địa tĩnh nào đang hoạt động nằm cao hơn 5° trên đường chân trời.* |
-| The image archives are slow to answer. If they don’t, the passes will still be shown from orbital geometry, and we’ll say so. | *Các kho lưu trữ ảnh đang phản hồi chậm. Nếu không có phản hồi, các lượt bay vẫn sẽ được tính theo hình học quỹ đạo, và chúng tôi sẽ ghi rõ điều đó.* |
+| The satellite photos are taking their sweet time. | *Ảnh vệ tinh đang rất thong thả.* |
 | Check your place / New search / Share this week at Waterloo | *Xem nơi bạn ở* (never *nơi của bạn*) / *Tìm kiếm mới* / *Chia sẻ tóm tắt tuần này về Waterloo* (a summary is *về* a place) |
 | No public image (geostationary cell, 64 px, ~9 capitals a line) | *Không ảnh công khai*, with a no-break space in *công khai* (sets KHÔNG ẢNH / CÔNG KHAI on laptops and phones; *Không có ảnh công khai* split *công / khai*) |
 | Play replay / Pause replay / In view 37 s | *Phát* / *Tạm dừng* (never the footer's *Phát lại lượt bay*: two buttons, two names) / `TẦM NHÌN 37 GIÂY` (the legend's noun label: *Trong tầm nhìn 37 giây* pushed the end clock off a 390 px phone; never a bare *Trong tầm*) |

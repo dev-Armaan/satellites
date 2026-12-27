@@ -7,6 +7,9 @@ import { fieldRadiusKm, findApproaches, findPassesForSat, passTargetFor, type Pa
 import { subPointAt } from './propagate'
 import { loadTestCatalog, TOKYO, WATERLOO } from './testing'
 
+/** The brute force is seconds of arithmetic: over vitest's 5 s when several suites share the machine. */
+const SLOW = { timeout: 30_000 }
+
 let cat: LoadedCatalog
 let tEnd: number
 beforeAll(() => {
@@ -60,7 +63,7 @@ const CASES: { name: string; norad: number; place: LatLon; days: number }[] = [
 
 describe('findApproaches vs 1-second brute force', () => {
   for (const c of CASES) {
-    it(c.name, () => {
+    it(c.name, SLOW, () => {
       const t0 = tEnd - c.days * 86_400_000
       const satrec = satrecFor(c.norad)!
       const target = targetFor(c.norad)
@@ -83,7 +86,7 @@ describe('findApproaches vs 1-second brute force', () => {
     ['Landsat (185 km swath)', /^LANDSAT/],
     ['Gaofen-1 (60 km swath)', /^GAOFEN-1( 0[2-4])?$/],
   ] as const) {
-    it(`${label}: no missed passes over 7 days`, () => {
+    it(`${label}: no missed passes over 7 days`, SLOW, () => {
       const t0 = tEnd - 7 * 86_400_000
       let checked = 0
       for (const s of cat.sats.filter((x) => re.test(x.name))) {
@@ -149,7 +152,7 @@ describe('awkward places', () => {
     ['Null Island', { lat: 0, lon: 0 }],
   ]
   for (const [name, place] of PLACES) {
-    it(`${name}: finite geometry for every pass and agreement with brute force`, () => {
+    it(`${name}: finite geometry for every pass and agreement with brute force`, SLOW, () => {
       const t0 = tEnd - 86_400_000
       for (const norad of [43013, 25544, 40115]) {
         const passes = findPassesForSat(satrecFor(norad)!, targetFor(norad), { place, t0, t1: tEnd })

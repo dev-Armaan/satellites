@@ -271,9 +271,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time}\u00a0UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: 'Planetary Computer i\u00a0NASA renderują obrazy na żądanie; ten krok może potrwać kilka sekund.',
-    verySlow:
-      'Archiwa obrazów odpowiadają powoli. Jeśli nie odpowiedzą, pokażemy przeloty z\u00a0samej geometrii orbit i\u00a0powiemy o\u00a0tym.',
+    slow: 'Wciąż wczytujemy. Kosmos jest dość daleko.',
+    verySlow: 'Zdjęciom satelitarnym wyraźnie się nie spieszy.',
     // The place before a colon; «udostępniony» agrees with «obraz».
     sharedAlt: (sat: string | undefined, place: string) => `${place}: obraz z ${ofSat(sat)}, udostępniony ci.`,
     // The day already holds its own comma («niedz., 1 lis»), so the clock follows it with a space, as in the pass list.

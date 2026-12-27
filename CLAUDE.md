@@ -177,6 +177,14 @@
   lazy and must not import `src/app/*`: pass callbacks in through `GlobeCanvas` props. A WebGL context the browser took
   and gave back (a phone's background tab) gets a whole new canvas (`contextLoss.ts`: the sharper maps keep no pixels
   to re-upload, so the Earth came back black); to see it, `WEBGL_lose_context` in the console.
+- First light (the loading screen lifts when the globe has drawn; it is the site's LCP) is a queue: the globe's code,
+  then its four 1k maps, and nothing else ahead of them (2026-12-27: a slow phone's globe came 2.5 s sooner for the
+  order alone and a leaner chunk). Keep these true: the build preloads the 1k maps at high priority after the code
+  (`vite.config.ts`; a plain image preload ties with the 0.5 MB orbit catalog), the sharper maps' `fetch` waits for them
+  on a slow line (`textures.ts prefetchMap`: a fetch outranks an image), a new three.js JSX element goes on
+  `src/globe/elements.ts` (the build registers only those with Fiber, which otherwise ships all of three), and an
+  overlay's shader is never drawn before it has linked (`Scene.tsx ShaderWarmup`: the frame would wait for the driver).
+  Chromium in a cloud container has no `KHR_parallel_shader_compile`, so that last one does not show in timings there.
 - Lazy chunks of the app shell go through `src/app/chunks.ts` (asked again after a failure, and the last failure
   reported): a results panel that cannot load ends in the fault notice, never a globe with nothing beside it. A render
   exception anywhere shows the same notice (`AppBoundary`).
@@ -265,6 +273,10 @@
   before `runReport`, and it never starts before the globe's code (at 1.6 Mbit/s a search begun at the first moment
   of boot pushed first light from 7.3 s to 10.2 s for no earlier results, 2026-11-27). On a slow connection a link's
   results wait for the orbit catalog (0.5 MB, low priority behind the sharp day map), not for the archives.
+- A typed search is begun while the suggestions are up (`src/app/likelySearch.ts`, `suggestSearch` in `controller.ts`):
+  the scene list and one likely lead photo of the place Enter would choose, which `runReport` takes over. Keep a guess
+  that small (most typed places are never searched, and the archive is a free service), and nothing of it on screen or
+  in the stats. `e_photo` leaves out a photo begun this way, and `e_archive` is only what was left of that wait.
 - Back button: layers register with `src/lib/backStack.ts`. Never call `history.pushState` directly. The address is
   written through `addressOf` / `homePath` (`src/lib/placePage.ts`): a place page keeps its own path only while its
   place is on screen.

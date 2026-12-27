@@ -76,6 +76,8 @@ interface OverviewHeaderProps {
   onOpenSearch?: () => void
   onCloseSearch: () => void
   onSearch?: (p: Place) => void
+  /** The place its suggestion list would choose now */
+  onLikely?: (p: Place | undefined) => void
   onRetry?: () => void
   /** Phones: the headline's Share (the week's summary) */
   onShareWeek?: () => void
@@ -124,7 +126,7 @@ export function OverviewHeader(props: OverviewHeaderProps) {
       {showPlaceRow && place ? <PlaceRow place={place} tz={tz} /> : null}
 
       {searching ? (
-        <InlineSearch onSearch={props.onSearch} onClose={props.onCloseSearch} current={place} />
+        <InlineSearch onSearch={props.onSearch} onLikely={props.onLikely} onClose={props.onCloseSearch} current={place} />
       ) : mobile && model && !computing ? (
         <div className={s.mHead}>
           <Headline model={model} compact enter={enter} />
@@ -312,7 +314,7 @@ function ComputeClock({ t0 }: { t0: number }) {
 }
 
 /** R16: a second place in one step. The first Esc closes the field (a second one leaves, as ever). */
-function InlineSearch({ onSearch, onClose, current }: { onSearch?: (p: Place) => void; onClose: () => void; current?: Place }) {
+function InlineSearch({ onSearch, onLikely, onClose, current }: { onSearch?: (p: Place) => void; onLikely?: (p: Place | undefined) => void; onClose: () => void; current?: Place }) {
   const chips = recent.filter((p) => !current || Math.abs(p.lat - current.lat) > 1e-4 || Math.abs(p.lon - current.lon) > 1e-4).slice(0, 3)
   const m = useMsgs(enResults)
   const onKey = (e: KeyboardEvent) => {
@@ -328,7 +330,7 @@ function InlineSearch({ onSearch, onClose, current }: { onSearch?: (p: Place) =>
   }
   return (
     <div className={s.inlineSearch} onKeyDownCapture={onKey}>
-      <SearchBox onSubmit={submit} autoFocus placeholder={m.searchAnother} />
+      <SearchBox onSubmit={submit} onLikely={onLikely} autoFocus placeholder={m.searchAnother} />
       {chips.length ? (
         <div className={s.recent}>
           <span className={s.recentLabel}>{m.head.recent}</span>

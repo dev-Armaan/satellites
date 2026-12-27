@@ -88,6 +88,8 @@ const CREDIT_URL = 'https://x.com/armaangupt0'
 
 interface LandingProps {
   onSubmit: (place: Place) => void
+  /** The place the suggestion list would choose now (SearchBox); a stable function */
+  onLikely?: (place: Place | undefined) => void
   /** ms to wait before the entrance (after the boot curtain) */
   enterDelay?: number
 }
@@ -98,7 +100,7 @@ interface LandingProps {
  */
 export const Landing = memo(LandingImpl, (a, b) => a.enterDelay === b.enterDelay)
 
-function LandingImpl({ onSubmit: onSubmitProp, enterDelay = 0 }: LandingProps) {
+function LandingImpl({ onSubmit: onSubmitProp, onLikely, enterDelay = 0 }: LandingProps) {
   const m = useMsgs(enLanding)
   const submitRef = useRef(onSubmitProp)
   submitRef.current = onSubmitProp
@@ -347,6 +349,7 @@ function LandingImpl({ onSubmit: onSubmitProp, enterDelay = 0 }: LandingProps) {
           >
             <SearchBox
               onSubmit={submit}
+              onLikely={onLikely}
               metaHidden={liftable && !searching && locate.state.kind === 'idle'}
               onBeforeFocus={liftable ? enterSearch : undefined}
               onFocusChange={(focused) => {

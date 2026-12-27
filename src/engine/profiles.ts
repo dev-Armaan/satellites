@@ -693,7 +693,7 @@ export const PROFILES: readonly (SatProfile & { blurb: SatBlurb })[] = [
     blurb: 'gaofen2',
   },
   {
-    // 'GAOFEN-7' until its twin was launched (2026-12-11); 'GAOFEN-7 01' and 'GAOFEN-7 02' in the catalog since.
+    // "GAOFEN-7" until a second one flew; the catalog now numbers both.
     namePattern: '^GAOFEN-7( 0\\d)?$',
     operator: 'CNSA',
     category: 'commercial-optical',

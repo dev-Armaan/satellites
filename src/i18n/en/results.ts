@@ -327,9 +327,9 @@ export default ns('results', {
     /** The progress bar's percentage (mono) */
     percent: (pct: number) => `${en.int(pct)}%`,
     /** After 7 s on the archive step (body text under the readout) */
-    slow: 'Planetary Computer and NASA render on demand; this step can take a few seconds.',
+    slow: 'Still loading. Space is pretty far away.',
     /** …after 16 s */
-    verySlow: 'The image archives are slow to answer. If they don’t, the passes will still be shown from orbital geometry, and we’ll say so.',
+    verySlow: 'The satellite photos are taking their sweet time.',
     /**
      * A shared link's picture, shown while the recipient's own report computes. `sat` is the satellite's name, absent
      * when the share did not say: write your own words for "a satellite" then

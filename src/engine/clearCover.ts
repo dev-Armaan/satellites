@@ -125,6 +125,8 @@ export interface ClearCoverLeg {
    * so it is usually the cover, and its photo can download while the check runs.
    */
   pick: (onLikely?: (candidate: Capture) => void) => Promise<Capture | undefined>
+  /** The newest candidate, unchecked: the likeliest cover (see `onLikely`). Never rejects. */
+  likely: () => Promise<Capture | undefined>
   /** Whether pick() has been called (the spot checks are under way or done). */
   readonly started: boolean
 }
@@ -153,6 +155,7 @@ export function startClearCover(place: LatLon, windowStart: number, signal?: Abo
     }
   }
   const listed = scenes
+  const newest = (list: Capture[]): Capture | undefined => coverCandidates(list, windowStart)[0]
   let picked: Promise<Capture | undefined> | undefined
   return {
     pick: (onLikely) =>
@@ -162,10 +165,11 @@ export function startClearCover(place: LatLon, windowStart: number, signal?: Abo
         } catch {
           /* no User Timing */
         }
-        const likely = coverCandidates(list, windowStart)[0]
+        const likely = newest(list)
         if (likely && !signal?.aborted) onLikely?.(likely)
         return pickClearCover(list, place, windowStart, deps.spot, signal)
       })),
+    likely: () => listed.then(newest),
     get started() {
       return picked !== undefined
     },

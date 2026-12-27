@@ -602,8 +602,8 @@ numbers with `fmt('ko')`. "(same)" means the English stays as it is.
 | computing.stages | 궤도 카탈로그 / 카탈로그 준비됨 · 궤도 계산 · [N]일 / 궤도 계산됨 · Sentinel-2 + Landsat 아카이브 / 아카이브 검색됨 · 장면과 통과 대조 / 장면 대조됨 |
 | computing.ready / ok / seconds / percent | 보고서 준비됨 / OK / 1.84초 / 42% |
 | computing.window | `[strong('7일 · '), '[DAY] [TIME] → [DAY] [TIME] UTC']` (the rest reads alone on phones; no 기간: with it the line's end was cut on a 1280 px laptop) |
-| computing.slow | Planetary Computer와 NASA는 요청이 올 때마다 이미지를 렌더링한다. 이 단계는 몇 초 걸릴 수 있다. |
-| computing.verySlow | 이미지 아카이브의 응답이 느리다. 끝내 응답하지 않으면 통과는 궤도 계산만으로 보여 주고, 그렇다고 밝힌다. |
+| computing.slow | 아직 불러오는 중이다. 우주는 꽤 멀다. |
+| computing.verySlow | 위성 사진이 한껏 여유를 부리고 있다. |
 | computing.sharedAlt | [SAT] 위성이 찍은 [PLACE] 일대 이미지. 공유받은 이미지다. (no name: 이름 미상 위성이 …) |
 | computing.sharedCaption | `[strong('공유받음'), ' · [SAT] 위성이 [PLACE] 일대를 지켜봤다 · [DAY], [TIME]']` |
 | geo.none | 운용 중인 정지궤도 기상위성 중 이곳을 고도각 5° 이상에서 보는 것은 없다. |

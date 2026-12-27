@@ -205,9 +205,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time} UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: 'Planetary Computer dan NASA memproses citra saat diminta; langkah ini bisa butuh beberapa detik.',
-    verySlow:
-      'Arsip citra lambat merespons. Jika arsip tidak juga merespons, lintasan tetap ditampilkan dari geometri orbit, dan kami akan menyebutkannya.',
+    slow: 'Masih memuat. Luar angkasa memang jauh.',
+    verySlow: 'Foto satelitnya sedang santai rupanya.',
     sharedAlt: (sat: string | undefined, place: string) => `${sat ? `Citra ${sat}` : 'Citra satelit'} dari ${place}, dibagikan kepadamu.`,
     /** "… · Min, 1 Nov 16:14": the day and its clock as a pass row's spoken label sets them */
     sharedCaption: (sat: string | undefined, place: string, when?: PlaceWhen): Rich => [

@@ -1,5 +1,5 @@
 /**
- * Real stars (Hipparcos, V ≤ 5.2) as sparse, dim points in a few magnitude classes. No twinkle, no nebulae.
+ * Real stars (Hipparcos, V ≤ 4.6) as sparse, dim points in a few magnitude classes. No twinkle, no nebulae.
  * They are inertial: placed in ECI from RA/Dec and rotated about the world Y axis by −GMST (see geo.ts), and
  * centred on the camera every frame so they sit at infinity with no parallax.
  */
@@ -13,7 +13,7 @@ import { STAR_STRIDE, STARS } from './starData'
 import { FRAME, useRuntime } from './runtime'
 
 const SKY_RADIUS = 90
-/** Faintest magnitude drawn. Sparse on purpose: the satellites, not the sky, are the subject. */
+/** Faintest magnitude drawn. Sparse on purpose: the satellites, not the sky, are the subject. starData.ts holds no fainter one. */
 const MAG_LIMIT = 4.6
 
 /** Magnitude classes → CSS px size and alpha. Brightest stars are still quieter than the UI's bone. */

@@ -219,9 +219,8 @@ const results: typeof en = {
     ],
     percent: (pct: number) => `%${f.int(pct)}`,
     // A comma after the subject (§5.1, §6.1), or *NASA görüntüleri* reads first as "NASA images".
-    slow: 'Planetary Computer ve NASA, görüntüleri istek üzerine işliyor; bu adım birkaç saniye sürebilir.',
-    verySlow:
-      'Görüntü arşivleri geç yanıt veriyor. Yanıt gelmezse geçişler yine de yörünge geometrisinden gösterilir; bunu da belirtiriz.',
+    slow: 'Hâlâ yükleniyor. Uzay epey uzak.',
+    verySlow: 'Uydu fotoğrafları hiç acele etmiyor.',
     // A nameless satellite: the frame writes *Bir uydu* / *bir uydu* itself (§5.2).
     sharedAlt: (sat: string | undefined, place: string) => `${sat ?? 'Bir uydu'} görüntüsü: ${place}. Seninle paylaşıldı.`,
     sharedCaption: (sat: string | undefined, place: string, when?: PlaceWhen): Rich => [

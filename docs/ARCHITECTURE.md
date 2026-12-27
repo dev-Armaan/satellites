@@ -171,7 +171,7 @@ full stop, painted before any script runs (DESIGN §10). React never renders a b
 - Boot leaves no sooner than 650 ms after navigation start and once the globe's first light and the first faces are
   in, waiting at most 12 s for first light and 4 s more for the faces once the script runs (the script's own download
   comes first: measured on a 40 KB/s link, the wordmark held ~19 s, its "Slow connection" line from 6 s); deep and
-  share links wait up to 1.2 s more for the sharp day map (R2K2).
+  share links wait up to 1.5 s more for the sharp day map (R2K2).
 
 ### Overlays over the globe: `<html data-overlay>`
 A full-screen overlay that covers the globe sets `document.documentElement.dataset.overlay` to `'lightbox'`, `'about'`,
@@ -303,6 +303,10 @@ has answered too), and `runReport` takes the run over when the curtain lifts (`s
 said meanwhile: the newest partial report, the newest report, each step's progress with its time, so the readout
 shows true durations and its clock counts from the search's real start). The dwell and the camera still set the
 earliest arrival of the results.
+A typed search starts before it is pressed: once a place has been the one Enter would choose for a quarter of a second,
+its scene list and its likely lead photo are asked for (`src/app/likelySearch.ts`, `beginArchive` in
+`src/engine/report.ts`), and `runReport` takes them over if that place is searched. Nothing else is begun for a guess,
+nothing of it is shown or counted, a guess another place replaces is stopped, and there are none under Save-Data or 2G.
 URL state: `/?q=<lat>,<lon>&n=<label>` deep-links straight to results; adding `&p=<passId>` and the optional pass facts
 (`sat, norad, verdict, t, alt, off, hdg, collection, item, cloud, gsd, spot`; see the share fallback deep link under backend)
 opens that pass; `/?s=<shareId>` opens a shared pass.

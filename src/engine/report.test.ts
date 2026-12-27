@@ -28,7 +28,7 @@ import { getRow, getSatInfo } from './catalog'
 import { scanAngleAt, scanAngleOf, scanSeatOf } from './geostationary'
 import { satrecFor } from './sgp4'
 import { findPassesForSat, passTargetFor } from './passes'
-import { computeReport, OCEAN_NOTE } from './report'
+import { beginArchive, computeReport, OCEAN_NOTE } from './report'
 import { _resetClearCoverCache } from './clearCover'
 import { loadTestCatalog, TOKYO, WATERLOO } from './testing'
 
@@ -75,6 +75,49 @@ beforeEach(() => {
   imagery.searchRadar.mockReset().mockResolvedValue([])
   imagery.searchNisar.mockReset().mockResolvedValue([])
   _resetClearCoverCache()
+})
+
+describe('a search begun before the report (beginArchive)', () => {
+  const recent = (over: Partial<Capture> = {}) => capture({ id: 'S2_NOW', platform: 'sentinel-2c', collection: 'sentinel-2-l2a', datetime: now - 86_400_000, cloudCoverPct: 5, ...over })
+
+  it('is the report\'s own: same window, one search', async () => {
+    const scene = recent()
+    imagery.searchCapturesDetailed.mockResolvedValue({ captures: [scene], degraded: [] })
+    imagery.weatherCaptures.mockResolvedValue([])
+    const onLead = vi.fn()
+    const archive = beginArchive(waterloo, now, { onLead })
+    await archive
+    expect(onLead).toHaveBeenCalledWith([scene])
+    expect(imagery.spotCheck).not.toHaveBeenCalled()
+    expect(imagery.searchClearScenes).not.toHaveBeenCalled()
+    const onArchive = vi.fn()
+    const report = await computeReport(waterloo, { now, archive, onArchive })
+    expect(imagery.searchCapturesDetailed).toHaveBeenCalledTimes(1)
+    expect(imagery.searchCapturesDetailed.mock.calls[0].slice(1, 3)).toEqual([report.windowStart, report.windowEnd])
+    expect(onArchive).toHaveBeenCalledWith([scene], true)
+    expect(report.captures.map((c) => c.id)).toContain('S2_NOW')
+  })
+
+  it('names the last clear look in a clouded week, and lists those scenes once', async () => {
+    const old = recent({ id: 'S2_OLD', datetime: now - 20 * 86_400_000 })
+    imagery.searchCapturesDetailed.mockResolvedValue({ captures: [recent({ cloudCoverPct: 98 })], degraded: [] })
+    imagery.searchClearScenes.mockResolvedValue([old])
+    imagery.weatherCaptures.mockResolvedValue([])
+    const onLead = vi.fn()
+    const archive = beginArchive(waterloo, now, { onLead })
+    await vi.waitFor(() => expect(onLead).toHaveBeenCalledWith([old]))
+    await computeReport(waterloo, { now, archive })
+    expect(imagery.searchClearScenes).toHaveBeenCalledTimes(1)
+  })
+
+  it('that failed leaves the report to search for itself', async () => {
+    imagery.searchCapturesDetailed.mockRejectedValueOnce(new Error('down')).mockResolvedValue({ captures: [recent()], degraded: [] })
+    imagery.weatherCaptures.mockResolvedValue([])
+    const archive = beginArchive(waterloo, now)
+    const report = await computeReport(waterloo, { now, archive })
+    expect(report.archiveFailed).toBe(false)
+    expect(report.captures.map((c) => c.id)).toContain('S2_NOW')
+  })
 })
 
 describe('computeReport', () => {
@@ -178,7 +221,7 @@ describe('computeReport', () => {
     expect(imaged[0].norad).toBe(43013)
     expect(imaged[0].captureId).toBe('VIIRS@day')
     expect(report.captures.map((c) => c.id)).toEqual(['VIIRS@day'])
-    // One call per (GIBS satellite, UTC day): NOAA-20, NOAA-21, Aqua over 7–8 days.
+    // One call per (GIBS satellite, UTC day): NOAA-20, NOAA-21, Aqua over 7–8 days (Suomi NPP is retired).
     for (const c of calls) expect(c).toHaveLength(1)
     expect(new Set(calls.flat())).toEqual(new Set([43013, 54234, 27424]))
     expect(calls.length).toBeGreaterThanOrEqual(21)
@@ -218,7 +261,9 @@ describe('computeReport', () => {
     expect(report.counts.imaged).toBe(report.passes.filter((p) => p.verdict === 'imaged').length)
   })
 
-  it('counts VIIRS stragglers by rule only with evidence, never an explicit no-data answer', async () => {
+  // NOAA-21 never verifies a day. It answers "no data here", or it hangs throughout, which is what a satellite that has
+  // stopped looks like (Suomi NPP, switched off on 2026-11-02, was in the catalog until 2026-12-21).
+  it.each(['no data', 'hangs'])('counts VIIRS stragglers by rule only with evidence (NOAA-21: %s)', async (noaa21) => {
     imagery.searchCapturesDetailed.mockResolvedValue({ captures: [], degraded: [] })
     const day = (t: number) => new Date(t).toISOString().slice(0, 10)
     const noaa20Days = [...new Set(passesOf(43013, WATERLOO).filter((x) => x.inSwath && x.sunElevationDeg >= 5).map((x) => day(x.tClosest)))].sort()
@@ -227,18 +272,16 @@ describe('computeReport', () => {
     imagery.weatherCaptures.mockImplementation((_place: LatLon, passes: Pass[], signal?: AbortSignal) => {
       const p = passes.find((x) => x.inSwath && x.sunElevationDeg >= 5)
       if (!p) return Promise.resolve([])
-      // NOAA-20 (VIIRS): its latest day verifies, every earlier day hangs. Aqua
-      // (MODIS) hangs throughout. NOAA-21 answers "no data here".
+      // NOAA-20 (VIIRS): its latest day verifies, every earlier day hangs. Aqua (MODIS) hangs throughout.
       if (p.norad === 43013 && day(p.tClosest) === latest)
         return Promise.resolve([capture({ id: `VIIRS@${latest}`, provider: 'gibs', platform: 'noaa-20', collection: 'gibs-viirs-noaa20', norad: 43013, datetime: p.tClosest, gsdM: 375 })])
-      if (p.norad === 43013 || p.norad === MODIS) return hang(signal)
+      if (p.norad === 43013 || p.norad === MODIS || noaa21 === 'hangs') return hang(signal)
       return Promise.resolve([])
     })
     const report = await computeReport(waterloo, { now, budgetMs: 200 })
     const imaged = report.passes.filter((p) => p.verdict === 'imaged')
-    // Aqua never verified a day (an outage looks exactly like this): nothing by rule. NOAA-21's
-    // explicit no-data answers stay likely. NOAA-20 days before its verified day count; the last
-    // 24 hours never do (not processed yet).
+    // NOAA-21 never verified a day: nothing by rule, whether it said "no data" or nothing.
+    // NOAA-20 days before its verified day count; the last 24 hours never do (not processed yet).
     expect(new Set(imaged.map((p) => p.norad))).toEqual(new Set([43013]))
     const ruleDays = imaged.map((p) => day(p.tClosest)).filter((d) => d !== latest)
     expect(ruleDays.length).toBeGreaterThan(0)

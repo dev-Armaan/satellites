@@ -276,9 +276,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time} UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)} %`,
-    slow: 'Planetary Computer und die NASA berechnen Bilder auf Anfrage; dieser Schritt kann einige Sekunden dauern.',
-    verySlow:
-      'Die Bildarchive antworten langsam. Bleibt die Antwort aus, zeigen wir die Überflüge trotzdem aus der Bahngeometrie und sagen das dazu.',
+    slow: 'Lädt noch. Das All ist ziemlich weit weg.',
+    verySlow: 'Die Satellitenfotos lassen sich ganz schön Zeit.',
     // A colon frame for the place; a nameless satellite in the genitive.
     sharedAlt: (sat: string | undefined, place: string) =>
       `${sat !== undefined ? `Bild von ${sat}` : 'Bild eines Satelliten'}: ${place}, mit dir geteilt.`,

@@ -59,7 +59,7 @@
 - Analytics props are allow-listed in SQL (`overflight_private.event_props`, latest definition in
   `supabase/migrations/0034_*`: 0029 adds `support_click`, the Buy Me a Coffee link's presses by place, 0030
   two more places, and 0031 where a search's wait went: eight numbers on `results`, from a quarter of tabs,
-  `searchLegs` in `src/app/telemetry.ts`, on the admin page beside SPEED; 0034 two more support places, `welcome`, the
+  `searchLegs` in `src/app/telemetry.ts`, on the admin page beside SPEED; 0041 adds `e_photo`, how long the lead photo took; 0034 two more support places, `welcome`, the
   landing's banner for a returning browser, and `bar_early`, the results' bar on a first or second result). A new enum value (a search source, an
   action) is silently stored as null until a migration adds it. So is a tab's language: `log_events` lists the app's
   locales (latest definition in `supabase/migrations/0036_*`, 0033's list: 0033 put Thai in Persian's place, as 0032 put
@@ -160,7 +160,10 @@
   (`cardUrl` / `thumbUrl` / `hiResUrl` in `src/ui/results/lib/photos.ts`): a slightly different URL is a second
   download and a second decode. One `<img>` element per view, per photo (`images.ts`). Owner rule: a photo never
   reloads, re-fades or flickers.
-- Planetary Computer renders every crop on demand (1–2 s, no cache on its side). The results screen deliberately
+- Planetary Computer renders every crop on demand (2–3 s in December 2026, no cache on its side), so the lead photo is
+  asked for before it is certain (`lib/likelyLeads.ts`, the runner-up too; `onCoverLikely`), and the results wait up to
+  2.2 s for it (`HERO_RACE_MS`): `t_hero` piling up at that limit on the admin page means photos come late again, and
+  `e_photo` says how long they take. The results screen deliberately
   waits for the final report and the hero photo before it appears (R-M1, `controller.ts showFirst`). Don't "speed it
   up" by painting earlier: the headline would change after it is shown.
 - NASA GIBS: the ~35 "is there an image of this place that day" checks a search makes read GIBS's pre-cut tiles

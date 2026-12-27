@@ -74,7 +74,7 @@
   and a `pg_cron` extension that is only a control file and an empty script (0005 creates the extension); `admin_stats_compute` then hashes the same as
   production's, and the tests run as on production (`begin; <migration>; <test>; rollback`).
 - Shares keep a capture only from an allow-list of collections in `create_share` (latest definition in
-  `supabase/migrations/0012_*`, which adds Sentinel-1 radar); an unknown collection is dropped and the share made
+  `supabase/migrations/0042_*`, which adds NISAR; 0014 the Meteosats); an unknown collection is dropped and the share made
   without its image. The collection lists in `api/_lib/share.ts` and `src/lib/backend.ts` must match it.
 - Admin stats are precomputed hourly at :00 by pg_cron (`admin_stats_cache`, migration 0009; 0019), and the refresh
   skips itself while the rollups are behind. The page reads the stored row whatever its age and never recomputes
@@ -298,6 +298,15 @@
   never lead or get a cloud check, and their crops are toned by `radarTone.ts` (route new radar URLs through
   `isRadarUrl`). The radar search must never be awaited by the report: it is used only if it has already answered.
   The second line counts every image in one number ("N images were made public"; owner).
+- NISAR radar images (`nisar-gcov`, `src/imagery/nisar.ts`, tone in `api/_lib/radar.ts`; owner, 2026-12-27): NASA's
+  catalogue (CMR) says when it passed, NASA GIBS has the picture, one a UTC DAY. Keep these true: two passes on one day
+  are neither claimed; a day is looked at in one pre-cut tile, never by WMS; like Sentinel-1's search it is never
+  awaited, each of the two is matched on its own, and one that answers after the final report patches it (NISAR's
+  usually does). Its URL is a GIBS URL that must be toned, not checked: test
+  `isRadarUrl` before `isGibsUrl`. Shares keep its picture from migration 0042 on.
+- A satellite added to or renamed in `src/engine/profiles.ts` needs the catalog file re-encoded in the same commit
+  (`npx tsx scripts/fetch-catalog.ts public/data/catalog.json --from public/data/catalog.json`, no request sent): the
+  file names only profiled satellites, so a pattern for one it left nameless matches nothing (a test fails).
 - Geostationary images: each public watcher's newest frame is a capture plus a pass flagged `geostationary`
   (`engine/geostationary.ts geoScanPass`: its track, heading and speed are the SCAN LINE's, not the satellite's). The
   line is where the plane the mirror sweeps cuts the Earth (`scanLine`: a circle the width of the disc, straight seen

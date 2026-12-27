@@ -9,9 +9,9 @@ each one.
 
 | Label | What it means |
 |:--|:--|
-| ◆&nbsp;**Watched** | A real image of this place exists in a public archive.<br>*A Sentinel-2, Landsat or weather photo, or a Sentinel-1 radar image, was matched to the pass. A VIIRS daily mosaic still unchecked after 2.5 s also counts, if the same satellite has a verified mosaic on a later day.* |
+| ◆&nbsp;**Watched** | A real image of this place exists in a public archive.<br>*A Sentinel-2, Landsat or weather photo, or a Sentinel-1 or NISAR radar image, was matched to the pass. A VIIRS daily mosaic still unchecked after 2.5 s also counts, if the same satellite has a verified mosaic on a later day.* |
 | ◇&nbsp;**Likely watched** | A fixed camera's swath covered this place. No photo of it is published.<br>*Sentinel-2 or Landsat in daylight, or a polar weather satellite, with no photo found.* |
-| □&nbsp;**Could have pointed here** | A steerable or private camera was in range. Its operator doesn't say whether it looked.<br>*A commercial camera in daylight, or a radar satellite at any hour (for Sentinel-1, whose images are public: none of this pass shows the place).* |
+| □&nbsp;**Could have pointed here** | A steerable or private camera was in range. Its operator doesn't say whether it looked.<br>*A commercial camera in daylight, or a radar satellite at any hour (for Sentinel-1 and NISAR, whose images are public: none of this pass shows the place).* |
 | +&nbsp;**Passed overhead** | Crossed your sky, with no camera known to be recording this place.<br>*The ISS or Tiangong at least 10° above the horizon, or a Sentinel-2 or Landsat pass over open ocean (outside Sentinel-2's acquisition plan).* |
 
 The results headline (*260 satellites watched Palm Jumeirah*) counts every satellite with at least one pass,
@@ -38,10 +38,12 @@ number, and the newest of each is shown. The app says *watched*, never *photogra
   brightness curve, a little extra saturation, smoothed compression blocks and light sharpening. Nothing is added or
   removed. Opened full size, a Landsat 8 or 9 photo is sharpened with the same capture's 15 m panchromatic band (real
   detail the satellite recorded, from Landsat Level-1), and its labels then say 15 m.
-- Sentinel-1 radar images are shown at 20 m, the radar's own resolution, in grey with a faint ice tint: brightness is
+- Sentinel-1 radar images are shown at 20 m, the radar's own resolution, and NISAR's at 20 m too, in grey with a faint ice tint: brightness is
   how strongly the ground echoes the radar (rough ground and buildings bright, calm water dark), not light. Each
-  image gets its own contrast. They never lead the photos, and the radar search never delays the results: the
-  report takes them if they have answered by the time it is ready (they nearly always have).
+  image gets its own contrast. They never lead the photos, and the radar searches never delay the results: images that
+  come in later are added when they do.
+- NISAR's images come from NASA's picture of the day, which does not say which pass it shows. Where NISAR crossed a place
+  twice in one UTC day, neither pass is marked as watched. Its images are published one to five days after the pass.
 
 - The geostationary weather satellites that watch a place all week are listed with their newest image where a public
   map service carries it: GOES and Himawari from NASA, the two Meteosats from EUMETSAT. That image closes the gallery

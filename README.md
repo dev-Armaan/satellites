@@ -30,9 +30,9 @@
 
 ## What it does
 
-- **Finds the passes.** Your browser replays the week's orbits for about 400 imaging, weather, radar and crewed
+- **Finds the passes.** Your browser replays the week's orbits for about 500 imaging, weather, radar and crewed
   satellites and notes every time one could see your spot.
-- **Finds the images.** It searches the Sentinel-2, Landsat and Sentinel-1 radar archives and NASA's and EUMETSAT's
+- **Finds the images.** It searches the Sentinel-2, Landsat, and Sentinel-1 and NISAR radar archives and NASA's and EUMETSAT's
   weather imagery, matches each image to the pass that took it, and checks whether your spot was under cloud.
 - **Replays a pass.** The satellite flies its real track while its swath sweeps the place, then the photo develops
   line by line in the direction of flight, the way the camera recorded it.

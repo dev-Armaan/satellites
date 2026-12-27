@@ -44,13 +44,15 @@
  * pixels patches the report through `onUpdate` (counts only ever go up). VIIRS stragglers count as imaged
  * by rule at the budget (see weather.ts), so the headline doesn't depend on how fast GIBS answered.
  *
- * Sentinel-1's radar images (searchRadar) are asked for alongside the archive search and NEVER waited for: they are
- * matched into whichever report is built after they answer (one search, usually in before the Sentinel-2 / Landsat
- * one), turning those radar passes from 'could' into 'imaged'. Late (the archive slow or down), they are left out and
- * the radar passes stay what geometry says. They are never the lead photo, so they hold nothing else either.
+ * The radar images, Sentinel-1's (searchRadar) and NISAR's (searchNisar), are asked for alongside the archive search and
+ * NEVER waited for: each search's are matched into whichever report is built after it answers, turning those radar
+ * passes from 'could' into 'imaged'. One that answers after the final report patches it through `onUpdate`, like a GIBS
+ * straggler. NISAR's often does, by 0.1 to 0.5 s (its check is a tile from the same GIBS that is answering the week's
+ * weather checks), which is before the results are on screen: they wait for the lead photo. An archive that fails
+ * leaves its radar passes what geometry says. Radar images never lead, so they hold nothing else either.
  */
 import { MS_PER_DAY } from '@/lib/geo'
-import { ensureTz, geoCapture, geoCaptureFromItem, latestGeoFrame, searchCapturesDetailed, searchRadar, sentinel2PlanCovers, spotCheck } from '@/imagery'
+import { ensureTz, geoCapture, geoCaptureFromItem, latestGeoFrame, searchCapturesDetailed, searchNisar, searchRadar, sentinel2PlanCovers, spotCheck } from '@/imagery'
 import type { Capture, GeoWatcher, LatLon, MessageRef, Pass, Place, ProgressEvent, Report } from '@/types'
 import type enEngine from '@/i18n/en/engine'
 import { refMaker } from '@/i18n/messageRef'
@@ -289,9 +291,9 @@ export function passTargets(cat: LoadedCatalog): PassTarget[] {
 
 /** An archive scene contains the place, so its pass came this close at least (half swath + scene slop). */
 const ORPHAN_MAX_GROUND_KM = 300
-/** Sentinel-1 looks to one side: its IW swath lies 345–617 km from the ground track. */
-const ORPHAN_MAX_GROUND_KM_RADAR = 650
-const isRadarCapture = (c: Capture) => c.collection === 'sentinel-1-rtc'
+/** A radar looks to one side: Sentinel-1's IW swath lies 345–617 km from the ground track, NISAR's reaches 690 km. */
+const ORPHAN_MAX_GROUND_KM_RADAR = 700
+const isRadarCapture = (c: Capture) => c.collection === 'sentinel-1-rtc' || c.collection === 'nisar-gcov'
 
 /**
  * Scenes that matched no predicted pass (low sun, place at the scene edge): resolve the overflight
@@ -364,15 +366,21 @@ export async function computeReport(place: Place, opts: ReportOptions = {}): Pro
     })
   // It only rejects on abort, possibly while we await something else: never leave that unhandled.
   archive.catch(noop)
-  // Sentinel-1's radar images: a search of their own, matched into whichever report is built after they answer.
-  let radarScenes: Capture[] | undefined
-  withTimeout((s) => searchRadar(latLon, windowStart, windowEnd, s), ARCHIVE_TIMEOUT_MS, signal).then(
-    (caps) => {
-      radarScenes = caps
-      mark('radar')
-    },
-    () => (radarScenes = []),
-  )
+  // The radar images, Sentinel-1's and NISAR's: searches of their own, each matched into whichever report is built after
+  // it answers (one that fails has nothing to match).
+  const radarIn: Capture[][] = []
+  /** Set once the final report is out: an answer from then on patches it. */
+  let onRadar: (() => void) | undefined
+  for (const [search, name] of [
+    [searchRadar, 'radar'],
+    [searchNisar, 'nisar'],
+  ] as const) {
+    withTimeout((s) => search(latLon, windowStart, windowEnd, s), ARCHIVE_TIMEOUT_MS, signal).then((caps) => {
+      radarIn.push(caps)
+      mark(name)
+      onRadar?.()
+    }, noop)
+  }
   if (opts.onArchive)
     archive.then((caps) => {
       if (caps.length && !signal?.aborted) safely((c: Capture[]) => opts.onArchive?.(c, true), [...caps])
@@ -602,16 +610,16 @@ export async function computeReport(place: Place, opts: ReportOptions = {}): Pro
   mark('archive-in')
   const orphans = attachCaptures(passes, stac)
   passes.push(...passesForOrphanScenes(cat, latLon, orphans, passes))
-  /** The radar images matched to a pass so far (once, as soon as the radar search has answered). */
-  let radar: Capture[] = []
-  let radarMatched = false
-  const matchRadar = () => {
-    if (radarMatched || radarScenes === undefined || signal?.aborted) return
-    radarMatched = true
-    const unmatched = attachCaptures(passes, radarScenes)
-    passes.push(...passesForOrphanScenes(cat, latLon, unmatched, passes))
-    const used = new Set(passes.map((p) => p.captureId))
-    radar = radarScenes.filter((c) => used.has(c.id))
+  /** The radar images matched to a pass so far: each search's, once, as soon as it has answered. */
+  const radar: Capture[] = []
+  const matchRadar = (into = passes) => {
+    if (signal?.aborted) return
+    for (const scenes of radarIn.splice(0)) {
+      const unmatched = attachCaptures(into, scenes)
+      into.push(...passesForOrphanScenes(cat, latLon, unmatched, into))
+      const used = new Set(into.map((p) => p.captureId))
+      radar.push(...scenes.filter((c) => used.has(c.id)))
+    }
   }
   matchRadar()
   /** Every scene of the window the report shows: Sentinel-2 / Landsat, and the radar images matched so far. */
@@ -708,8 +716,7 @@ export async function computeReport(place: Place, opts: ReportOptions = {}): Pro
   throwIfAborted(signal)
   partialSnapshot = undefined
   matchRadar()
-  const shown = scenes()
-  let latest = build(passes, [...shown, ...weatherMatched], false, firstMs)
+  let latest = build(passes, [...scenes(), ...weatherMatched], false, firstMs)
   mark('final')
   emit('done', ref('progress.done', { passes: latest.counts.passes, images: latest.counts.imaged }), 1)
 
@@ -723,7 +730,7 @@ export async function computeReport(place: Place, opts: ReportOptions = {}): Pro
     if (coverP && latest.coverPending) {
       void coverP.then(() => {
         if (signal?.aborted) return
-        latest = build(current, [...shown, ...weatherCaps], false, firstMs)
+        latest = build(current, [...scenes(), ...weatherCaps], false, firstMs)
         safely(opts.onUpdate, latest)
       })
     }
@@ -733,7 +740,7 @@ export async function computeReport(place: Place, opts: ReportOptions = {}): Pro
         // Already counted: the image is confirmed now, so the footnote shrinks (the counts don't move).
         unconfirmed = Math.max(0, unconfirmed - 1)
         weatherNotes = gibsNotes()
-        latest = build(current, [...shown, ...weatherCaps], false, firstMs)
+        latest = build(current, [...scenes(), ...weatherCaps], false, firstMs)
         safely(opts.onUpdate, latest)
         return
       }
@@ -746,19 +753,30 @@ export async function computeReport(place: Place, opts: ReportOptions = {}): Pro
       weatherCaps.push(c)
       missing = Math.max(0, missing - 1)
       weatherNotes = gibsNotes()
-      latest = build(current, [...shown, ...weatherCaps], false, firstMs)
+      latest = build(current, [...scenes(), ...weatherCaps], false, firstMs)
+      safely(opts.onUpdate, latest)
+    }
+    // Radar images that came in after the final report: only the passes they were matched to are new objects.
+    onRadar = () => {
+      if (signal?.aborted) return
+      const before = radar.length
+      const next = current.map(clonePass)
+      matchRadar(next)
+      if (radar.length === before) return
+      current = next.map((p, i) => (current[i] && current[i].captureId === p.captureId ? current[i] : p))
+      latest = build(current, [...scenes(), ...weatherCaps], false, firstMs)
       safely(opts.onUpdate, latest)
     }
     // A geostationary image that came in after the final report: the same report, plus it.
     onGeoShot = () => {
       if (signal?.aborted) return
-      latest = build(current, [...shown, ...weatherCaps], false, firstMs)
+      latest = build(current, [...scenes(), ...weatherCaps], false, firstMs)
       safely(opts.onUpdate, latest)
     }
     // The last straggler settled with nothing to add (no data, a failure, the late cut): the same report, now final.
     onLateSettled = (left) => {
       if (signal?.aborted || left > 0 || !latest.lateChecks) return
-      latest = build(current, [...shown, ...weatherCaps], false, firstMs)
+      latest = build(current, [...scenes(), ...weatherCaps], false, firstMs)
       safely(opts.onUpdate, latest)
     }
   }

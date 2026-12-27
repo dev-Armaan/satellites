@@ -858,7 +858,11 @@ export const PROFILES: readonly (SatProfile & { blurb: SatBlurb })[] = [
     operator: 'NASA / ISRO',
     category: 'radar',
     swathKm: 242,
-    maxOffNadirDeg: 40,
+    // The picture as it is shown (imagery/nisar.ts), like Sentinel-1's.
+    resolutionM: 20,
+    // Its swath's far edge, measured: places on the edge of its images were 40.8° and 40.9° off nadir.
+    maxOffNadirDeg: 41.5,
+    openArchive: true,
     blurb: 'nisar',
   },
   {

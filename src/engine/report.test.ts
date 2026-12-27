@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Capture, LatLon, MessageRef, Pass, Place } from '@/types'
+import type { Capture, LatLon, MessageRef, Pass, Place, Report } from '@/types'
 import enEngine from '@/i18n/en/engine'
 import { refText } from '@/i18n/messageRef'
 
@@ -13,6 +13,7 @@ const imagery = vi.hoisted(() => ({
   sentinel2PlanCovers: vi.fn(),
   searchClearScenes: vi.fn(),
   searchRadar: vi.fn(),
+  searchNisar: vi.fn(),
   latestGeoFrame: vi.fn(async (..._args: unknown[]): Promise<unknown> => null),
   geoCapture: vi.fn(),
   geoCaptureFromItem: vi.fn(),
@@ -72,6 +73,7 @@ beforeEach(() => {
   imagery.sentinel2PlanCovers.mockReset().mockResolvedValue(true)
   imagery.searchClearScenes.mockReset().mockResolvedValue([])
   imagery.searchRadar.mockReset().mockResolvedValue([])
+  imagery.searchNisar.mockReset().mockResolvedValue([])
   _resetClearCoverCache()
 })
 
@@ -833,6 +835,40 @@ describe('computeReport: Sentinel-1 radar images', () => {
     const report = await computeReport(waterloo, { now })
     expect(report.captures.some((c) => c.collection === 'sentinel-1-rtc')).toBe(false)
     expect(report.notes).toEqual([])
+  })
+
+  it('matches NISAR on its own: with Sentinel-1 down or silent, its image still makes its pass watched', async () => {
+    const NISAR = 65053
+    const target = passesOf(NISAR, WATERLOO)[0]
+    imagery.searchCapturesDetailed.mockResolvedValue({ captures: [], degraded: [] })
+    imagery.weatherCaptures.mockResolvedValue([])
+    imagery.searchRadar.mockReturnValue(new Promise(() => undefined))
+    imagery.searchNisar.mockResolvedValue([{ ...radarScene(target, 'NISAR@1'), provider: 'gibs', platform: 'nisar', norad: NISAR, collection: 'nisar-gcov' }])
+    const report = await computeReport(waterloo, { now })
+    expect(report.passes.filter((p) => p.norad === NISAR && p.verdict === 'imaged').map((p) => p.captureId)).toEqual(['NISAR@1'])
+    expect(report.captures.map((c) => c.id)).toContain('NISAR@1')
+    expect(report.notes).toEqual([])
+  })
+
+  it('a radar search that answers after the final report patches it, and leaves the delivered one as it was', async () => {
+    const NISAR = 65053
+    const target = passesOf(NISAR, WATERLOO)[0]
+    imagery.searchCapturesDetailed.mockResolvedValue({ captures: [], degraded: [] })
+    imagery.weatherCaptures.mockResolvedValue([])
+    let answer: (c: Capture[]) => void = () => undefined
+    imagery.searchNisar.mockReturnValue(new Promise<Capture[]>((r) => (answer = r)))
+    const updates: Report[] = []
+    const report = await computeReport(waterloo, { now, onUpdate: (r) => updates.push(r) })
+    const imaged = report.counts.imaged
+    answer([{ ...radarScene(target, 'NISAR@1'), provider: 'gibs', platform: 'nisar', norad: NISAR, collection: 'nisar-gcov' }])
+    await vi.waitFor(() => expect(updates.some((r) => r.captures.some((c) => c.id === 'NISAR@1'))).toBe(true))
+    const patched = updates[updates.length - 1]
+    expect(patched.counts.imaged).toBe(imaged + 1)
+    expect(patched.passes.find((p) => p.captureId === 'NISAR@1')).toMatchObject({ norad: NISAR, verdict: 'imaged' })
+    expect(report.passes.some((p) => p.captureId === 'NISAR@1')).toBe(false)
+    // One pass is new; the others are the delivered report's own.
+    const old = new Set(report.passes)
+    expect(patched.passes.filter((p) => !old.has(p))).toHaveLength(1)
   })
 
   it('lists only the radar images a pass shows (an image that matched none is not in the report)', async () => {

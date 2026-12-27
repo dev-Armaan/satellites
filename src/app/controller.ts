@@ -27,8 +27,9 @@
  *    camera arrives, so the headline has settled just before the reticle locks.
  *  - R-M1, one coherent arrival: the first paint waits up to 1.5 s more for the settled report (the final one,
  *    with its clear cover when the week needs one; up to 1 s more while that cover is still being checked), and
- *    up to 1.2 s for its hero to be decoded, so the hero is chosen once and never mounts on an empty frame. The engine finds the clear cover while the passes are
- *    computed and says so (onCover), and its photo starts downloading then. After the first paint the hero is
+ *    up to 1.2 s for its hero to be decoded, so the hero is chosen once and never mounts on an empty frame. The
+ *    engine finds the clear cover while the passes are computed: the photo of its likeliest candidate starts
+ *    downloading before that one's cloud check (onCoverLikely), the cover's own once it is known (onCover). After the first paint the hero is
  *    never swapped without a user action (results pins the first-painted photo).
  *  - The submit and handoff frames carry only what they must (R2K3): the address bar is written in idle time,
  *    and the results model is built in idle time before the report lands.
@@ -470,11 +471,15 @@ function startEngine(place: Place, opts: RunOpts, ctrl: AbortController, now: nu
       // Computer renders it on demand, 1–2.5 s cold), so it is decoded by the time results land. Sentinel-2's scenes
       // come first, alone, the moment that archive answers: a clear one leads whatever Landsat has, so its crop
       // starts then (the second call, with every scene, finds the same URL in flight: one request).
-      onArchive: (caps) => {
+      onArchive: (caps, all) => {
         if (ctrl.signal.aborted) return
-        void warmLikelyHero(caps, opts)
+        void warmLikelyHero(caps, opts, all)
         if (!pairBegun) void warmPair(place, ctrl.signal)
         pairBegun = true
+      },
+      // …and before that look's cloud check: its newest candidate is nearly always the one (a check is 0.5 to 1.5 s).
+      onCoverLikely: (c) => {
+        if (!ctrl.signal.aborted && !leadsWithPass(opts) && !frugal()) void warmPhoto(c)
       },
       // R-M1: the week has no clear photo and the last clear look is found (usually before the first report):
       // its photo will lead the panel, so it downloads now, while the camera flies.
@@ -853,8 +858,8 @@ function prewarmModel(r: Report): Promise<void> {
  * gallery's first frame shows the photo with no "acquiring" state and no fade, from the one request (owner A2).
  */
 const loadHeroTools = () =>
-  Promise.all([import('@/ui/results/bestLook'), import('@/ui/results/lib/captures'), import('@/ui/results/lib/photos'), import('@/ui/results/images')]).then(
-    ([best, caps, photos, images]) => ({ ...best, ...caps, ...photos, ...images }),
+  Promise.all([import('@/ui/results/bestLook'), import('@/ui/results/lib/captures'), import('@/ui/results/lib/photos'), import('@/ui/results/lib/likelyLeads'), import('@/ui/results/images')]).then(
+    ([best, caps, photos, likely, images]) => ({ ...best, ...caps, ...photos, ...likely, ...images }),
   )
 
 /** A share or a pass deep link leads with that pass's own photo, not the cover. */
@@ -870,38 +875,31 @@ async function warmPhoto(capture: Capture): Promise<void> {
   }
 }
 
-/** Scene cloud at or above this reads as clouded over (the results' isClouded threshold). */
-const CLOUDED_PCT = 70
-
 /**
  * Before any pass is matched: download the photo most likely to lead the panel. The shared pass's own scene
- * for a share link; otherwise the gallery's cover rule (owner B1 + D1) without the spot check: the most
- * zoomed-in scene that isn't clouded over (smallest gsdM), the clearer scene cloud (under 20 % is likely
- * clear at the spot), then the newest. With only clouded scenes nothing: the clear cover will lead (R-M1).
- * A wrong guess costs one crop download; the right one is a cache hit for preloadHero and the hero (same
- * URL). Never rejects.
+ * for a share link; otherwise the gallery's cover rule (owner B1 + D1) without the spot check (likelyLeads.ts).
+ * With only clouded scenes nothing: the clear cover will lead (R-M1). Once every scene is in (`all`), the runner-up's
+ * photo goes out too where the first guess may turn out to be cloud at the place; not where data is to be saved.
+ * A wrong guess costs one crop download, of a photo the gallery shows anyway; the right one is a cache hit for
+ * preloadHero and the hero (same URL). Never rejects.
  */
-async function warmLikelyHero(caps: Capture[], opts: RunOpts): Promise<void> {
+async function warmLikelyHero(caps: Capture[], opts: RunOpts, all: boolean): Promise<void> {
   try {
-    const { cardUrl, isDetailed, loadPhoto } = await loadHeroTools()
+    const { cardUrl, isDetailed, likelyLeads, loadPhoto } = await loadHeroTools()
     const detailed = caps.filter(isDetailed)
     // A preselected pass (share, or a ?p=<norad>-<minute> deep link): its own scene, the one nearest in time.
     const fromId = opts.selectPassId ? /^(\d+)-(\d+)$/.exec(opts.selectPassId) : null
     const norad = opts.selectNorad ?? (fromId ? Number(fromId[1]) : undefined)
-    const cloud = (c: Capture) => c.cloudCoverPct ?? 50
-    let pick: Capture | undefined
+    let picks: Capture[]
     if (norad !== undefined) {
       const near = opts.selectNear ?? (fromId ? Number(fromId[2]) * 60_000 : Date.now())
-      pick = detailed.filter((c) => c.norad === norad).sort((a, b) => Math.abs(a.datetime - near) - Math.abs(b.datetime - near))[0]
+      picks = detailed.filter((c) => c.norad === norad).sort((a, b) => Math.abs(a.datetime - near) - Math.abs(b.datetime - near)).slice(0, 1)
     } else {
-      const clear = detailed.filter((c) => cloud(c) < CLOUDED_PCT)
-      const tier = (c: Capture) => (cloud(c) < 20 ? 0 : cloud(c) < 45 ? 1 : 2)
       // Every scene is clouded over: the engine is already looking for the last clear look, which will lead
-      // (onCover downloads it). The least cloudy scene is only the fallback; the first report preloads it.
-      if (!clear.length) return
-      pick = [...clear].sort((a, b) => a.gsdM - b.gsdM || tier(a) - tier(b) || b.datetime - a.datetime)[0]
+      // (onCoverLikely downloads it). The least cloudy scene is only the fallback; the first report preloads it.
+      picks = likelyLeads(detailed, all && !frugal() ? 2 : 1)
     }
-    if (pick) await loadPhoto(cardUrl(pick)).catch(() => undefined)
+    await Promise.all(picks.map((c) => loadPhoto(cardUrl(c)).catch(() => undefined)))
   } catch (err) {
     console.error(err)
   }

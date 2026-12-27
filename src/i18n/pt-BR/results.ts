@@ -238,9 +238,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time} UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: 'O Planetary Computer e a NASA geram as imagens na hora; esta etapa pode levar alguns segundos.',
-    verySlow:
-      'Os arquivos de imagens estão demorando a responder. Se não responderem, as passagens aparecem mesmo assim, calculadas pela geometria orbital, e avisamos.',
+    slow: 'As imagens ainda estão carregando.',
+    verySlow: 'Os arquivos de imagens estão lentos no momento.',
     // *do satélite {sat}*: the noun makes the contraction safe (§5); a shared picture never comes from a station.
     sharedAlt: (sat: string | undefined, place: string) =>
       sat ? `Imagem do satélite ${sat} compartilhada com você: ${place}.` : `Imagem de satélite compartilhada com você: ${place}.`,

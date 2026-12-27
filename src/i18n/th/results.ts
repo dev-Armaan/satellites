@@ -269,8 +269,8 @@ const results: typeof en = {
     percent: (pct: number) => f.pct(pct),
     // Two sentences where English has a semicolon. Every "can" stays «อาจ». "We'll say so" is «จะบอกไว้ด้วย»: the
     // word-for-word «บอกไว้ว่าเป็นเช่นนั้น» reads as a translation.
-    slow: 'Planetary Computer และ NASA สร้างภาพตามคำขอ ขั้นตอนนี้อาจใช้เวลาไม่กี่วินาที',
-    verySlow: 'คลังภาพตอบกลับช้า หากไม่ตอบกลับ เราจะยังแสดงการโคจรผ่านจากเรขาคณิตของวงโคจร และจะบอกไว้ด้วย',
+    slow: 'ยังโหลดภาพอยู่',
+    verySlow: 'ตอนนี้คลังภาพตอบกลับช้า',
     // «ภาพของ [PLACE] จาก [SAT]»: possession and source need no particle on the names (§5.2); a Thai word follows the
     // satellite.
     sharedAlt: (sat: string | undefined, place: string) => `ภาพของ ${place} จาก${theSat(sat)}ที่แชร์ให้คุณ`,

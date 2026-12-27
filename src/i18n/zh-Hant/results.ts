@@ -255,8 +255,8 @@ const results: typeof en = {
     },
     percent: (pct: number) => `${f.int(pct)}%`,
     /** 收到請求才產生, never 即時 (that is "Live") */
-    slow: 'Planetary Computer 和 NASA 的影像都是收到請求才產生的，這一步可能需要幾秒。',
-    verySlow: '影像庫回應很慢。如果一直沒有回應，過境仍會依軌道幾何顯示，我們也會註明。',
+    slow: '影像仍在載入。',
+    verySlow: '影像庫目前回應較慢。',
     /**
      * "Sentinel-2C 的 Waterloo 影像，有人分享給你。" (as gallery.photoAlt; no 拍攝, no 照片: it may be radar). Nameless:
      * "Waterloo 的衛星影像，有人分享給你。": "A satellite image" is the compound, not "an image of one satellite's", so

@@ -218,9 +218,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time} UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: 'Planetary Computer와 NASA는 요청이 올 때마다 이미지를 렌더링한다. 이 단계는 몇 초 걸릴 수 있다.',
-    /** "we'll say so" without 우리: the report says so */
-    verySlow: '이미지 아카이브의 응답이 느리다. 끝내 응답하지 않으면 통과는 궤도 계산만으로 보여 주고, 그렇다고 밝힌다.',
+    slow: '아직 이미지를 불러오는 중이다.',
+    verySlow: '지금 이미지 아카이브의 응답이 느리다.',
     /**
      * "Sentinel-2C 위성이 찍은 Waterloo 일대 이미지. 공유받은 이미지다." (no name: 이름 미상 위성이 찍은 …). The same
      * frame as the gallery's photoAlt ("[SAT] image of [PLACE]" in both Englishes, "who took it"), so a picture is

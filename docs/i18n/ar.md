@@ -540,7 +540,7 @@ These are the agreed forms. Write the rest of each namespace from them.
 | `computing.stages` | `كتالوج المدارات` / `حُمّل الكتالوج` · `حساب المدارات · 7 أيام` / `حُسبت المدارات` · `أرشيف Sentinel-2 + Landsat` / `اكتمل البحث في الأرشيفات` · `مطابقة المشاهد بمرات المرور` / `طوبقت المشاهد` |
 | `computing` misc | `ready` `التقرير جاهز` · `ok` `تم` · `seconds` `1.84 ث` · `percent` `42%` |
 | `computing.window` | `[strong('نافذة 7 أيام · '), '1 نوفمبر 05:47 ← 8 نوفمبر 05:47 UTC']` |
-| `computing.slow` · `verySlow` | `يرسم أرشيف Planetary Computer وناسا الصور عند الطلب؛ قد تستغرق هذه الخطوة بضع ثوانٍ.` · `أرشيفات الصور بطيئة في الرد. إن لم تستجب، فستظهر مرات المرور من الحسابات المدارية مع ذلك، وسنذكر ذلك.` |
+| `computing.slow` · `verySlow` | `ما زلنا نحمّل الصور.` · `أرشيفات الصور بطيئة الآن.` |
 | `computing.sharedAlt` · `sharedCaption` | `صورة [PLACE] من القمر الصناعي [SAT]، تمت مشاركتها معك.` · `[strong('تمت مشاركته معك'), ' · القمر الصناعي [SAT] رصد [PLACE] · الأحد، 1 نوفمبر، 11:21']` (nameless: `صورة [PLACE] من قمر صناعي…` · `رصد قمر صناعي [PLACE]`) |
 | `geo.none` | `لا يرى أي قمر طقس ثابت عامل هذا المكان فوق زاوية ارتفاع 5°.` |
 | `geo.facts` | `0.0°E · 42.3° ارتفاعًا · كل 10 د` |
@@ -937,7 +937,7 @@ A Latin service, archive, agency or company name is never a bare subject. Give i
 - `لم تستجب خدمة NASA GIBS في الوقت المناسب، لذا لا تظهر صور أقمار الطقس.`
 - `تعذّر الوصول إلى Planetary Computer.`
 - `يُرسل موقعك إلى خدمة Photon لتسمية المكان.`
-- `ينشرها موقع CelesTrak …`، `يرسم أرشيف Planetary Computer وناسا الصور عند الطلب`، `يرصد جهاز VIIRS الأرض كلها`.
+- `ينشرها موقع CelesTrak …`، `يرصد جهاز VIIRS الأرض كلها`.
 
 Never write the dual of a head noun before names (`أرشيفا`، `أرشيفي`، `قمرا`): it misreads as an accusative or as "my
 archive". Repeat the noun instead: `أرشيف Sentinel-2 وأرشيف Landsat`، `قمر الرادار Umbra وقمر الرادار Capella`.

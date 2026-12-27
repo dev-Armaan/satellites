@@ -214,9 +214,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time} UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: 'Planetary Computer và NASA tạo ảnh theo yêu cầu; bước này có thể mất vài giây.',
-    verySlow:
-      'Các kho lưu trữ ảnh đang phản hồi chậm. Nếu không có phản hồi, các lượt bay vẫn sẽ được tính theo hình học quỹ đạo, và chúng tôi sẽ ghi rõ điều đó.',
+    slow: 'Ảnh vẫn đang được tải.',
+    verySlow: 'Các kho lưu trữ ảnh đang phản hồi chậm.',
     sharedAlt: (sat: string | undefined, place: string) =>
       sat ? `Ảnh ${place} do ${sat} ghi lại, được chia sẻ với bạn.` : `Ảnh vệ tinh của ${place}, được chia sẻ với bạn.`,
     /** "… · CN, 1/11, 16:14": the day, then its clock */

@@ -1373,7 +1373,7 @@ HK overlay forms in brackets where they differ.
 | NASA GIBS did not answer in time, so weather-satellite images are not shown. | NASA GIBS 沒有及時回應，所以不顯示氣象衛星影像。 |
 | NASA GIBS did not return 2 of 35 weather-satellite images in time; those passes are shown as likely. | NASA GIBS 未能及時傳回 35 張氣象衛星影像中的 2 張；相關過境顯示為很可能注視過。 |
 | NASA GIBS could not be reached / failed to return 2 of 35… | 無法連上 NASA GIBS，所以不顯示氣象衛星影像。 / NASA GIBS 有 2 張氣象衛星影像（共 35 張）沒有傳回；相關過境顯示為很可能注視過。 |
-| Planetary Computer and NASA render on demand; this step can take a few seconds. | Planetary Computer 和 NASA 的影像都是收到請求才產生的，這一步可能需要幾秒。 |
+| Still loading images. | 影像仍在載入。 |
 | Fault / Something went wrong. / Try again / Trying… / Back | 故障 / 出了問題。 / 再試一次 / 重試中… / 返回 |
 | Could not load the orbit catalog. Check your connection and try again. | 無法載入軌道目錄。請檢查連線後再試一次。 |
 | Something went wrong computing passes for this place. Try again in a moment. | 計算這個地點的過境時出了問題。可以稍後再試一次。 |

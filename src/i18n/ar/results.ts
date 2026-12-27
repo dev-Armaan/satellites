@@ -341,8 +341,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} ← ${dayMonth(to.ms, 'UTC')} ${to.time}${nb}UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: 'يرسم أرشيف Planetary Computer وناسا الصور عند الطلب؛ قد تستغرق هذه الخطوة بضع ثوانٍ.',
-    verySlow: 'أرشيفات الصور بطيئة في الرد. إن لم تستجب، فستظهر مرات المرور من الحسابات المدارية مع ذلك، وسنذكر ذلك.',
+    slow: 'ما زلنا نحمّل الصور.',
+    verySlow: 'أرشيفات الصور بطيئة الآن.',
     // The place stands in a construct («صورة Waterloo»), the satellite after «من».
     sharedAlt: (sat: string | undefined, place: string) => `صورة ${place} من ${aSat(sat)}، تمت مشاركتها معك.`,
     sharedCaption: (sat: string | undefined, place: string, when?: PlaceWhen): Rich => [

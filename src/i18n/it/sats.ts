@@ -26,7 +26,6 @@ const sats: typeof en = {
 
     // ── Weather satellites in polar orbit ──
     noaaViirs: 'Il suo strumento VIIRS scandisce una fascia di 3040 km e copre tutto il pianeta due volte al giorno.',
-    suomiNpp: 'Il primo strumento VIIRS in orbita: scandisce una fascia di 3040 km dal 2011.',
     /** "has watched": the product verb, *osservare*, in the present with *dal* (ongoing since) */
     aqua: 'Il suo strumento MODIS osserva tutto il pianeta, 2330 km alla volta, dal 2002.',
     metop: 'Satellite meteo europeo in orbita polare; il suo strumento AVHRR copre una fascia di 2900 km con pixel da 1,1 km.',

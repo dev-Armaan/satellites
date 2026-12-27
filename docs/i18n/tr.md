@@ -521,8 +521,8 @@ Source of truth: `src/i18n/<tr>/verdicts.ts` (read through `VERDICT_META`); the 
 | computing stages (idle / done) | *Yörünge kataloğu / Katalog yüklendi · Yörünge hesabı · 7 gün / Yörüngeler hesaplandı · Sentinel-2 + Landsat arşivleri / Arşivler arandı · Sahne ve geçiş eşleştirmesi / Sahneler eşleştirildi* |
 | `computing.ready` / `ok` / `seconds` / `percent` | *Rapor hazır* / *OK* / *1,84 sn* / *%62* |
 | `computing.window` | `[strong('7 günlük aralık · '), '1 Kas 05:47 → 8 Kas 05:47 UTC']` |
-| `computing.slow` | *Görüntüler hâlâ yükleniyor.* |
-| `computing.verySlow` | *Görüntü arşivleri şu anda yavaş yanıt veriyor.* |
+| `computing.slow` | *Hâlâ yükleniyor. Uzay epey uzak.* |
+| `computing.verySlow` | *Uydu fotoğrafları hiç acele etmiyor.* |
 | `computing.sharedAlt` / `sharedCaption` | *[SAT] görüntüsü: [PLACE]. Seninle paylaşıldı.* / `[strong('Seninle paylaşıldı'), ' · [PLACE], [SAT] tarafından izlendi · 1 Kas Paz, 11:21']` (no name: *Bir uydu görüntüsü*, *bir uydu tarafından*) |
 | `geo.none` | *Bu yeri ufkunun 5°’den fazla üzerinden gören, çalışır durumda hiçbir yerdurağan meteoroloji görüntüleyicisi yok.* (5° is fixed text; *ufkunun* says what the angle measures) |
 | `geo.facts` | *0.0°E · 41,2° yukarıda · 10 dk’da bir* |

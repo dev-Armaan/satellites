@@ -218,8 +218,8 @@ const results: typeof en = {
       return [strong(`${count(days, '天')} · `), `${zhTime.dayMonth(from.ms, 'UTC', a)} ${from.time} → ${end} ${to.time} UTC`]
     },
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: '图像仍在加载。',
-    verySlow: '图像库目前响应较慢。',
+    slow: '仍在加载。太空有点远。',
+    verySlow: '卫星照片正在慢悠悠地赶来。',
     /** "Sentinel-2C 获取的 Waterloo 图像，有人分享给你。" */
     sharedAlt: (sat: string | undefined, place: string) =>
       withName(withName('', sat ?? '一颗卫星', '获取的'), place, '图像，有人分享给你。'),

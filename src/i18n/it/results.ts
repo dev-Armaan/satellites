@@ -279,8 +279,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time} UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: 'Le immagini sono ancora in caricamento.',
-    verySlow: 'Gli archivi delle immagini sono lenti in questo momento.',
+    slow: 'Ancora in caricamento. Lo spazio è piuttosto lontano.',
+    verySlow: 'Le foto dei satelliti se la prendono comoda.',
     sharedAlt: (sat: string | undefined, place: string) => `Immagine di ${sat ?? 'un satellite'}, condivisa con te: ${place}.`,
     sharedCaption: (sat: string | undefined, place: string, when?: PlaceWhen): Rich => [
       strong('Condiviso con te'),

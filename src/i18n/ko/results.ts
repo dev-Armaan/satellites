@@ -218,8 +218,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time} UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: '아직 이미지를 불러오는 중이다.',
-    verySlow: '지금 이미지 아카이브의 응답이 느리다.',
+    slow: '아직 불러오는 중이다. 우주는 꽤 멀다.',
+    verySlow: '위성 사진이 한껏 여유를 부리고 있다.',
     /**
      * "Sentinel-2C 위성이 찍은 Waterloo 일대 이미지. 공유받은 이미지다." (no name: 이름 미상 위성이 찍은 …). The same
      * frame as the gallery's photoAlt ("[SAT] image of [PLACE]" in both Englishes, "who took it"), so a picture is

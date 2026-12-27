@@ -525,8 +525,8 @@ objetos* · *Calculando 412 órbitas · 7 dias* · *Calculando órbitas · 120 /
 *38 passagens · 27 imagens*. Stages (`results.computing.stages`): *Catálogo orbital* / *Catálogo carregado*; *Cálculo
 das órbitas · 7 dias* / *Órbitas calculadas*; *Arquivos Sentinel-2 + Landsat* / *Arquivos consultados*; *Associação de
 cenas e passagens* / *Cenas associadas*; *Relatório pronto*; *OK*; *1,84 s*; window `[strong('Janela de 7 dias · '),
-'1 nov 05:47 → 8 nov 05:47 UTC']`; slow *As imagens ainda estão carregando.*; verySlow
-*Os arquivos de imagens estão lentos no momento.*; header *Verificando mosaicos*.
+'1 nov 05:47 → 8 nov 05:47 UTC']`; slow *Ainda carregando. O espaço fica bem longe.*; verySlow
+*As fotos dos satélites estão sem pressa nenhuma.*; header *Verificando mosaicos*.
 
 **Engine footnotes** (`engine.note`): *Os arquivos do Sentinel-2 e do Landsat demoraram demais para responder; as
 passagens aparecem só pela geometria orbital.* · *Não foi possível acessar os arquivos do Sentinel-2 e do Landsat; as

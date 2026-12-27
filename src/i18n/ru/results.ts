@@ -258,8 +258,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time}\u00a0UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}%`,
-    slow: 'Снимки ещё загружаются.',
-    verySlow: 'Архивы снимков сейчас отвечают медленно.',
+    slow: 'Ещё загружаем. Космос довольно далеко.',
+    verySlow: 'Спутниковые снимки никуда не торопятся.',
     sharedAlt: (sat: string | undefined, place: string) => `Снимок ${fromSat(sat)}: ${title(place)} С тобой поделились этим снимком.`,
     // The day goes before the sentence, so the sentence about the place keeps its full stop at the end.
     sharedCaption: (sat: string | undefined, place: string, when?: PlaceWhen): Rich => [

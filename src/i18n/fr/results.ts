@@ -289,8 +289,8 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time}\u00a0UTC`,
     ],
     percent: (pct: number) => `${f.int(pct)}\u00a0%`,
-    slow: 'Les images sont encore en cours de chargement.',
-    verySlow: 'Les archives d’images sont lentes en ce moment.',
+    slow: 'Ça charge encore. L’espace, c’est plutôt loin.',
+    verySlow: 'Les photos des satellites prennent tout leur temps.',
     // Never *image de [PLACE]* or *de [SAT]* (fr.md §5.1, §5.2).
     sharedAlt: (sat: string | undefined, place: string) => `Image prise par ${sat ?? 'un satellite'}, centrée sur ${place}, partagée avec vous.`,
     sharedCaption: (sat: string | undefined, place: string, when?: PlaceWhen): Rich => [

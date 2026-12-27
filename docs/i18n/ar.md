@@ -540,7 +540,7 @@ These are the agreed forms. Write the rest of each namespace from them.
 | `computing.stages` | `كتالوج المدارات` / `حُمّل الكتالوج` · `حساب المدارات · 7 أيام` / `حُسبت المدارات` · `أرشيف Sentinel-2 + Landsat` / `اكتمل البحث في الأرشيفات` · `مطابقة المشاهد بمرات المرور` / `طوبقت المشاهد` |
 | `computing` misc | `ready` `التقرير جاهز` · `ok` `تم` · `seconds` `1.84 ث` · `percent` `42%` |
 | `computing.window` | `[strong('نافذة 7 أيام · '), '1 نوفمبر 05:47 ← 8 نوفمبر 05:47 UTC']` |
-| `computing.slow` · `verySlow` | `ما زلنا نحمّل الصور.` · `أرشيفات الصور بطيئة الآن.` |
+| `computing.slow` · `verySlow` | `ما زلنا نحمّل الصور. الفضاء بعيد جدًا.` · `صور الأقمار الصناعية تأخذ كل وقتها.` |
 | `computing.sharedAlt` · `sharedCaption` | `صورة [PLACE] من القمر الصناعي [SAT]، تمت مشاركتها معك.` · `[strong('تمت مشاركته معك'), ' · القمر الصناعي [SAT] رصد [PLACE] · الأحد، 1 نوفمبر، 11:21']` (nameless: `صورة [PLACE] من قمر صناعي…` · `رصد قمر صناعي [PLACE]`) |
 | `geo.none` | `لا يرى أي قمر طقس ثابت عامل هذا المكان فوق زاوية ارتفاع 5°.` |
 | `geo.facts` | `0.0°E · 42.3° ارتفاعًا · كل 10 د` |

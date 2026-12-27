@@ -721,8 +721,8 @@ genitive plural.
 | `stages` | catalog *Katalog orbit* / *Katalog wczytany* · propagate *Propagacja orbit · 7 dni* / *Orbity wyliczone* · archive *Archiwa Sentinel-2 + Landsat* / *Archiwa przeszukane* · match *Dopasowywanie scen do przelotów* / *Sceny dopasowane* |
 | `ready` / `ok` / `seconds` / `percent` | *Raport gotowy* / *OK* / *1,84 s* / *42%* |
 | `window` | `[strong('Okno 7 dni · '), '1 lis 05:47 → 8 lis 05:47 UTC']` |
-| `slow` | *Obrazy wciąż się wczytują.* |
-| `verySlow` | *Archiwa obrazów odpowiadają teraz powoli.* |
+| `slow` | *Wciąż wczytujemy. Kosmos jest dość daleko.* |
+| `verySlow` | *Zdjęciom satelitarnym wyraźnie się nie spieszy.* |
 | `progress.loadingCatalog` | *Wczytywanie katalogu orbit* |
 | `progress.catalog` | *Katalog · 16 893 obiekty* |
 | `progress.propagateStart` | *Propagacja 412 orbit · 7 dni* (`one` *1 orbity*) |

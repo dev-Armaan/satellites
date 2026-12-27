@@ -29,6 +29,7 @@ const sats: typeof en = {
 
     noaaViirs: 'De VIIRS-camera bestrijkt een strook van 3.040 km en brengt twee keer per dag de hele planeet in beeld.',
     /** nl.md §2, word for word */
+    suomiNpp: 'De eerste VIIRS-camera in een baan om de aarde, die sinds 2011 een strook van 3.040 km bestrijkt.',
     /** nl.md §2, word for word: present tense with `sinds` */
     aqua: 'De MODIS-camera kijkt sinds 2002 naar de hele planeet, 2.330 km tegelijk.',
     metop: 'Europese weersatelliet in een polaire baan; de AVHRR-camera bestrijkt een strook van 2.900 km met 1,1 km per pixel.',

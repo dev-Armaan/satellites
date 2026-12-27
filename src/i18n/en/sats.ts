@@ -33,6 +33,8 @@ export default ns('sats', {
 
     /** NOAA-20 and NOAA-21: "Its" is the satellite named above; VIIRS is the instrument */
     noaaViirs: 'Its VIIRS imager sweeps a 3,040 km swath, covering the whole planet twice a day.',
+    /** Suomi NPP */
+    suomiNpp: 'The first VIIRS imager in orbit, sweeping a 3,040 km swath since 2011.',
     /** Aqua: "has watched": the product's word for photographing (see the results' verdicts) */
     aqua: 'Its MODIS imager has watched the whole planet, 2,330 km at a time, since 2002.',
     /** MetOp-B and MetOp-C: "at 1.1 km": its pixels are 1.1 km across */

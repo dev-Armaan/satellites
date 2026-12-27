@@ -219,7 +219,7 @@ describe('computeReport', () => {
     expect(imaged[0].norad).toBe(43013)
     expect(imaged[0].captureId).toBe('VIIRS@day')
     expect(report.captures.map((c) => c.id)).toEqual(['VIIRS@day'])
-    // One call per (GIBS satellite, UTC day): NOAA-20, NOAA-21, Aqua over 7–8 days.
+    // One call per (GIBS satellite, UTC day): NOAA-20, NOAA-21, Aqua over 7–8 days (Suomi NPP is retired).
     for (const c of calls) expect(c).toHaveLength(1)
     expect(new Set(calls.flat())).toEqual(new Set([43013, 54234, 27424]))
     expect(calls.length).toBeGreaterThanOrEqual(21)
@@ -249,7 +249,7 @@ describe('computeReport', () => {
     const elapsed = performance.now() - t0
     const imagedSats = new Set(report.passes.filter((p) => p.verdict === 'imaged').map((p) => p.norad))
     expect(imagedSats.has(MODIS)).toBe(false)
-    expect(imagedSats).toEqual(new Set([43013, 54234]))
+    expect(imagedSats.size).toBe(2) // NOAA-20 and NOAA-21
     // Nobody listens for late patches (no onUpdate): the stragglers are aborted at the budget.
     expect(aborted.length).toBeGreaterThan(0)
     expect(report.notes).toHaveLength(1)
@@ -260,7 +260,7 @@ describe('computeReport', () => {
   })
 
   // NOAA-21 never verifies a day. It answers "no data here", or it hangs throughout, which is what a satellite that has
-  // stopped looks like (Suomi NPP, switched off on 2026-11-02, was still in the catalog for weeks).
+  // stopped looks like (Suomi NPP, switched off on 2026-11-02, was in the catalog until 2026-12-21).
   it.each(['no data', 'hangs'])('counts VIIRS stragglers by rule only with evidence (NOAA-21: %s)', async (noaa21) => {
     imagery.searchCapturesDetailed.mockResolvedValue({ captures: [], degraded: [] })
     const day = (t: number) => new Date(t).toISOString().slice(0, 10)

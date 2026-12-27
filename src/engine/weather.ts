@@ -14,12 +14,12 @@
  * are collected as they land, and the report can `stop()` at its time budget: everything verified by
  * then is kept, and the stragglers are handled so the headline count doesn't depend on GIBS's speed:
  *
- *  - VIIRS (NOAA-20, NOAA-21): the CorrectedReflectance product is global and daily with no
+ *  - VIIRS (NOAA-20, NOAA-21, Suomi NPP): the CorrectedReflectance product is global and daily with no
  *    gaps between swaths, so a daylight in-swath pass whose probe is still out at the budget counts as
  *    imaged BY RULE (`byRule()`), but only with evidence that the instrument was producing data and the
  *    day is fully processed: the same satellite has a verified mosaic on a LATER mosaic day in this report,
  *    and the pass is over a day old. Measured 2026-11-08 at Waterloo: Suomi NPP's mosaics were empty from
- *    2 Nov (the satellite had been switched off) and today's were not processed yet, so an unconditional rule claimed six
+ *    2 Nov (instrument outage) and today's were not processed yet, so an unconditional rule claimed six
  *    photographs that do not exist (and named a satellite in the headline that took none). An explicit
  *    "no data" answer (an empty probe) never counts.
  *  - MODIS (Terra, Aqua) has equatorial gaps between swaths: a straggler stays 'likely'.

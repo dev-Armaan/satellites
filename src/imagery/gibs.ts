@@ -79,7 +79,7 @@ function frameLayer(collection: GibsCollection): GibsFrameLayer {
 export const GIBS_DAILY_BY_NORAD: Readonly<Record<number, GibsCollection>> = {
   43013: 'gibs-viirs-noaa20', // NOAA 20 (JPSS-1)
   54234: 'gibs-viirs-noaa21', // NOAA 21 (JPSS-2)
-  37849: 'gibs-viirs-snpp', // Suomi NPP: switched off 2026-11-02, so it has no profile and no search asks for it
+  37849: 'gibs-viirs-snpp', // Suomi NPP
   25994: 'gibs-modis-terra', // Terra: its science ended 2026-12-01 and it has no profile, so no search asks for it
   27424: 'gibs-modis-aqua', // Aqua
 }

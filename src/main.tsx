@@ -8,12 +8,15 @@ import './styles/static.css'
 import { App } from './app/App'
 import * as telemetryDeps from './app/telemetryDeps'
 import { startLocale } from './i18n/runtime'
+import { installPageTranslation } from './lib/pageTranslation'
 import { showTextToReader } from './lib/reader'
 import { installStaleBuildReload } from './lib/staleBuild'
 
 // A search engine or an assistant reads the page's own text (the build wrote it into #root), and the app never starts:
 // its results take longer than a crawler's renderer waits (src/lib/reader.ts). Everyone else gets the app.
 if (!showTextToReader(navigator.userAgent, document)) {
+  // Before React holds a single node: a browser translating the page swaps them out from under it.
+  installPageTranslation()
   // Page views are counted by the host (Cloudflare Web Analytics adds its own beacon), so the app loads no analytics
   // script of its own. Production only.
   if (import.meta.env.PROD) {

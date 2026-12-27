@@ -16,7 +16,7 @@ import { useApp } from '@/state/store'
 import { CameraDirector } from './CameraDirector'
 import { Clock } from './Clock'
 import { useCatalogBuffers } from './data'
-import { Atmosphere, Clouds, Earth, EarthFallback, useSphere } from './Earth'
+import { Atmosphere, Clouds, createAtmosphereMaterial, createCloudsMaterial, createEarthMaterial, Earth, EarthFallback, useSphere } from './Earth'
 import { Hairline } from './hairline'
 import {
   createCurtainMaterial,
@@ -141,11 +141,17 @@ function PostAndWarmup() {
 
 /**
  * One instance of every overlay material (from the same factories the real components use), each on a
- * single-vertex geometry so nothing rasterises, rendered through the composer for two real frames under the boot
- * curtain. three caches programs by source + parameters (including the composer target's colour space, which is
- * why this goes through the composer and not a bare gl.compile against the canvas). Where the browser can
- * compile in parallel (KHR_parallel_shader_compile), compileAsync starts the work against the composer's input
- * buffer first. Afterwards the objects are hidden but the materials stay alive, so the programs stay cached.
+ * single-vertex geometry so nothing rasterises, rendered through the composer for two real frames. three caches
+ * programs by source + parameters (including the composer target's colour space, which is why this goes through the
+ * composer and not a bare gl.compile against the canvas). Afterwards the objects are hidden but the materials stay
+ * alive, so the programs stay cached.
+ *
+ * Where the browser can compile in parallel (KHR_parallel_shader_compile), nothing here holds first light: the
+ * planet's own programs are handed to the driver first, as soon as the scene mounts (its maps are often still on their
+ * way), then the overlays'. An overlay is drawn only once every program has linked, because drawing one that has not
+ * makes this thread wait for it: all eight used to be in the scene from its first frame, so first light waited for
+ * them all. They are then drawn one a frame, so that a late one costs no visible frame. Elsewhere they compile in the
+ * first frames, under the boot curtain.
  */
 function ShaderWarmup({ composer }: { composer: EffectComposer }) {
   const rt = useRuntime()
@@ -189,11 +195,14 @@ function ShaderWarmup({ composer }: { composer: EffectComposer }) {
       if (m.uniforms?.uOpacity) m.uniforms.uOpacity.value = 0
       if (m.uniforms?.uReveal) m.uniforms.uReveal.value = 0
     }
-    return { objects }
+    // First light's own programs: compiled here, never drawn (the real meshes draw them once their maps are in).
+    const quad = new PlaneGeometry(1, 1)
+    const planet = [createEarthMaterial(rt), createCloudsMaterial(rt), createAtmosphereMaterial(rt)].map((m) => new Mesh(quad, m))
+    return { objects, planet }
   }, [rt])
   useEffect(
     () => () => {
-      for (const o of kit.objects) {
+      for (const o of [...kit.planet, ...kit.objects]) {
         o.geometry.dispose()
         ;(o.material as Material).dispose()
       }
@@ -201,35 +210,42 @@ function ShaderWarmup({ composer }: { composer: EffectComposer }) {
     [kit],
   )
 
-  const st = useRef({ frames: 0, compiled: false, started: false })
+  // `drawn`: frames of overlays drawn so far; -1 until they may be (see above).
+  const st = useRef({ drawn: -1, together: false, started: false })
   useEffect(() => {
     const g = group.current
     if (!g || st.current.started) return
     st.current.started = true
     const parallel = gl.extensions.get('KHR_parallel_shader_compile') !== null
+    const draw = () => void (st.current.drawn = 0)
     if (!parallel) {
-      st.current.compiled = true
+      st.current.together = true
+      draw()
       return
     }
     const prev = gl.getRenderTarget()
     gl.setRenderTarget(composer.inputBuffer)
+    const planet = new Group()
+    planet.add(...kit.planet)
+    gl.compile(planet, camera, scene)
     const done = gl.compileAsync(g, camera, scene)
     gl.setRenderTarget(prev)
-    done.then(
-      () => (st.current.compiled = true),
-      () => (st.current.compiled = true),
-    )
-  }, [gl, camera, scene, composer])
+    done.then(draw, draw)
+  }, [gl, camera, scene, composer, kit])
 
   useFrame(() => {
     const g = group.current
-    if (!g || !g.visible) return
-    // Two real frames through the composer once compiled, then hide (materials stay alive).
-    if (st.current.compiled && ++st.current.frames > 2) g.visible = false
+    const s = st.current
+    if (!g || s.drawn < 0) return
+    // Two real frames each through the composer, then hidden for good (the materials stay alive).
+    const turn = s.together ? -1 : Math.floor(s.drawn / 2)
+    g.visible = s.together ? s.drawn < 2 : turn < kit.objects.length
+    kit.objects.forEach((o, i) => (o.visible = s.together || i === turn))
+    s.drawn++
   }, FRAME.scene)
 
   return (
-    <group ref={group}>
+    <group ref={group} visible={false}>
       {kit.objects.map((o, i) => (
         <primitive key={i} object={o} />
       ))}

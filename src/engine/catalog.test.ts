@@ -114,8 +114,11 @@ describe('profiles', () => {
   const cat = loadTestCatalog()
 
   it('every exact NORAD id exists in the catalog under the expected name', () => {
+    // Suomi NPP was decommissioned on 2026-11-02 and left the catalog on 2026-12-21. Its profile stays: shares made
+    // from its images still name it.
+    const retired = new Set([37849])
     const missing: string[] = []
-    for (const p of PROFILES) for (const id of p.norad ?? []) if (!cat.byNorad.has(id)) missing.push(`${p.displayName ?? p.namePattern} ${id}`)
+    for (const p of PROFILES) for (const id of p.norad ?? []) if (!retired.has(id) && !cat.byNorad.has(id)) missing.push(`${p.displayName ?? p.namePattern} ${id}`)
     expect(missing).toEqual([])
     expect(cat.byNorad.get(40697)?.name).toBe('SENTINEL-2A')
     expect(cat.byNorad.get(49260)?.name).toBe('LANDSAT 9')

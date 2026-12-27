@@ -219,11 +219,11 @@ describe('computeReport', () => {
     expect(imaged[0].norad).toBe(43013)
     expect(imaged[0].captureId).toBe('VIIRS@day')
     expect(report.captures.map((c) => c.id)).toEqual(['VIIRS@day'])
-    // One call per (GIBS satellite, UTC day): NOAA-20, NOAA-21, Suomi NPP, Aqua over 7–8 days.
+    // One call per (GIBS satellite, UTC day): NOAA-20, NOAA-21, Aqua over 7–8 days (Suomi NPP is retired).
     for (const c of calls) expect(c).toHaveLength(1)
-    expect(new Set(calls.flat())).toEqual(new Set([43013, 54234, 37849, 27424]))
-    expect(calls.length).toBeGreaterThanOrEqual(28)
-    expect(calls.length).toBeLessThanOrEqual(32)
+    expect(new Set(calls.flat())).toEqual(new Set([43013, 54234, 27424]))
+    expect(calls.length).toBeGreaterThanOrEqual(21)
+    expect(calls.length).toBeLessThanOrEqual(24)
     expect(report.notes).toEqual([])
   })
 
@@ -249,7 +249,7 @@ describe('computeReport', () => {
     const elapsed = performance.now() - t0
     const imagedSats = new Set(report.passes.filter((p) => p.verdict === 'imaged').map((p) => p.norad))
     expect(imagedSats.has(MODIS)).toBe(false)
-    expect(imagedSats.size).toBe(3)
+    expect(imagedSats.size).toBe(2) // NOAA-20 and NOAA-21
     // Nobody listens for late patches (no onUpdate): the stragglers are aborted at the budget.
     expect(aborted.length).toBeGreaterThan(0)
     expect(report.notes).toHaveLength(1)

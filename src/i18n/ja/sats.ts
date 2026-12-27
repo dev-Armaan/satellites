@@ -25,7 +25,6 @@ const sats: typeof en = {
 
     // ── Weather satellites in polar orbit ──
     noaaViirs: 'VIIRSイメージャーが観測幅3,040 kmで走査し、1日2回地球全体を覆う。',
-    suomiNpp: '軌道に上がった最初のVIIRSイメージャーで、2011年から観測幅3,040 kmで走査している。',
     /** "has watched": the product's verb, 見る */
     aqua: 'MODISイメージャーが2002年から、観測幅2,330 kmで地球全体を見続けている。',
     metop: '欧州の極軌道気象衛星。AVHRRイメージャーは観測幅2,900 km、1ピクセル1.1 km。',

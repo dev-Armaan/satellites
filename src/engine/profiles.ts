@@ -14,8 +14,8 @@
  *    boot, which shows no words, and the pass view reads the blurb in the visitor's language (`profileBlurb`).
  *  - Display names, operators and agencies are proper names: the same in every language (shares carry them).
  *  - A satellite that stops imaging leaves this table, or the app would show its passes as likely pictures. Terra
- *    left when NASA ended its science (2026-12-01); its GIBS layer stays in src/imagery/gibs.ts for the shares that
- *    hold one of its pictures.
+ *    left when NASA ended its science (2026-12-01), Suomi NPP when NOAA switched it off (2026-11-02, no VIIRS picture
+ *    since); their GIBS layers stay in src/imagery/gibs.ts for the shares that hold one of their pictures.
  *
  * Resolution order: an exact NORAD id wins; otherwise the FIRST matching name pattern in table order.
  * Every catalog object that matches nothing is category 'other' (ambient only).
@@ -109,16 +109,6 @@ export const PROFILES: readonly (SatProfile & { blurb: SatBlurb })[] = [
     resolutionM: 375,
     gibs: { collection: 'gibs-viirs-noaa21', layer: 'VIIRS_NOAA21_CorrectedReflectance_TrueColor', kind: 'daily' },
     blurb: 'noaaViirs',
-  },
-  {
-    norad: [37849],
-    displayName: 'Suomi NPP',
-    operator: 'NASA / NOAA',
-    category: 'weather-leo',
-    swathKm: 3040,
-    resolutionM: 375,
-    gibs: { collection: 'gibs-viirs-snpp', layer: 'VIIRS_SNPP_CorrectedReflectance_TrueColor', kind: 'daily' },
-    blurb: 'suomiNpp',
   },
   {
     norad: [27424],

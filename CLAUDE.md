@@ -30,9 +30,10 @@
   to any other branch runs `npm run build` and `wrangler versions upload`, which gives that branch a preview at
   `https://<branch, non-alphanumerics as ->-watched.<account subdomain>.workers.dev` (the subdomain: Cloudflare API,
   `/accounts/<id>/workers/subdomain`; a build takes about two minutes:
-  `/accounts/<id>/builds/workers/<tag>/builds`). Previews are `noindex` and write no events. Vercel no longer builds:
-  `vercel.json` is only the switch that tells it not to. Don't delete the Vercel project: it is what redirects the
-  launch address (`overflight-psi.vercel.app`) to the site. `wrangler.jsonc` names the KV namespace by id on purpose:
+  `/accounts/<id>/builds/workers/<tag>/builds`). Previews are `noindex` and write no events. Vercel is not used, and
+  its Git connection to this repository was removed (owner, 2027-01-02). Don't delete the Vercel project: it holds the
+  launch address (`overflight-psi.vercel.app`), which redirected here until the Vercel account was blocked (on
+  2027-01-02 it answered 402 `DEPLOYMENT_DISABLED`). `wrangler.jsonc` names the KV namespace by id on purpose:
   without one a build takes the binding from the Worker's LAST UPLOADED version, and a branch from before the frame
   cache uploads one that has none, after which every build fails ("a namespace with this account ID and title already
   exists", 2026-11-21), production's too. A build that fails that way: merge `main` into the branch.

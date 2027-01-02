@@ -99,9 +99,6 @@ Locally, after `npm run build`, `npm run dev:worker` runs the Worker in Cloudfla
 With Workers Builds, a second trigger for every branch but `main` (deploy command `npx wrangler versions upload`)
 gives each push a preview URL on `workers.dev`. Previews are marked `noindex` and write no usage events.
 
-`vercel.json` is not a deployment: the site ran on Vercel until November 2026, and the file's one setting tells
-Vercel's Git integration not to build this repository. A fork that never used Vercel can delete it.
-
 ### Usage telemetry
 
 In-app usage events are only sent from the hosts listed in `PRODUCTION_HOSTS` in `src/lib/telemetry.ts`, which is
